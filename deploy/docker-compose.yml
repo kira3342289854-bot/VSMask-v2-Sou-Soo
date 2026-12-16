@@ -1,0 +1,13 @@
+services:
+  vsmask-v2:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: vsmask-v2-studio
+    ports:
+      - "8000:8000"
+    environment:
+      - VSMASK_DEVICE=cpu
+      - VSMASK_PORT=8000
+      - HF_HUB_OFFLINE=1
+    restart: unless-stopped

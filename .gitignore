@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model weights & checkpoints (upload separately to cloud drive / Baidu Netdisk)
+code/target_models/weights/
+code/checkpoints/
+*.ckpt
+*.pth
+*.pt
+*.pkl
+
+# Large generated outputs, datasets & runtime sessions
+data/
+outputs/*
+!outputs/figures/
+!outputs/figures/**
+frontend/sessions/
+deploy/*.tar.gz
+*.flac
+*.tar.gz
+*.zip
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
