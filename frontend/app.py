@@ -245,7 +245,7 @@ class EngineManager:
             ck = torch.load(str(uni_ckpt), map_location=self.device, weights_only=False)
             self.uni_net = UniversalFiLMVSMaskNet(512).to(self.device)
             self.uni_net.load_state_dict(ck["state_dict"])
-            self.uni_net.eval()
+            self.uni_net.float().eval()
 
         # Lazy caches
         self._v2_ac_cache: Dict[str, tuple] = {}
@@ -349,7 +349,10 @@ class EngineManager:
             p = CODE_DIR / "checkpoints" / "v2_step4_sub8" / "V2_MechA_plus_C" / f"{spk}.pt"
             if not p.exists():
                 raise FileNotFoundError(f"Checkpoint not found: {p}")
-            self._v2_ac_cache[spk] = load_v2_checkpoint(p, device=self.device)
+            net, u_h, u_b, meta = load_v2_checkpoint(p, device=self.device)
+            u_h = u_h.float() if u_h is not None else None
+            u_b = u_b.float() if u_b is not None else None
+            self._v2_ac_cache[spk] = (net.float(), u_h, u_b, meta)
         return self._v2_ac_cache[spk]
 
     def get_orig(self, spk: str):
@@ -357,7 +360,8 @@ class EngineManager:
             p = CODE_DIR / "checkpoints" / "exp3_robust_eps010" / "orig_eps010" / f"{spk}.pt"
             if not p.exists():
                 raise FileNotFoundError(f"Checkpoint not found: {p}")
-            self._orig_cache[spk] = load_vsmask_checkpoint(p, device=self.device)
+            net, dh, meta = load_vsmask_checkpoint(p, device=self.device)
+            self._orig_cache[spk] = (net.float(), dh.float(), meta)
         return self._orig_cache[spk]
 
     def get_robust_v1(self, spk: str):
@@ -365,7 +369,8 @@ class EngineManager:
             p = CODE_DIR / "checkpoints" / "exp3_robust_eps010" / "full" / f"{spk}.pt"
             if not p.exists():
                 raise FileNotFoundError(f"Checkpoint not found: {p}")
-            self._robust_cache[spk] = load_vsmask_checkpoint(p, device=self.device)
+            net, dh, meta = load_vsmask_checkpoint(p, device=self.device)
+            self._robust_cache[spk] = (net.float(), dh.float(), meta)
         return self._robust_cache[spk]
 
     def protect(self, wav_24k: np.ndarray, engine: str, speaker: str, alpha_db: float, eps: float):
