@@ -3,963 +3,1291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VSMask v2 · 实时防 AI 语音克隆内容保护演示平台</title>
+  <title>VSMask v2 — 实时防语音克隆</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --sub: #0f172a;
-      --border: #263554;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --accent: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --ok-bg: rgba(16, 185, 129, 0.14);
-      --bad-bg: rgba(239, 68, 68, 0.14);
-      --info-bg: rgba(56, 189, 248, 0.12);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-      line-height: 1.55;
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px 18px 64px; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
-    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .pill.ok { border-color: rgba(16,185,129,0.5); background: var(--ok-bg); color: #34d399; }
-    .pill.info { border-color: rgba(56,189,248,0.5); background: var(--info-bg); color: var(--accent); }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      padding: 9px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.18));
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card h3 { margin: 14px 0 8px; font-size: 14px; color: var(--accent); }
-    .muted { color: var(--muted); font-size: 13px; }
-
-    .sample-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--sub);
-      color: var(--text);
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .chip-btn:hover { border-color: var(--accent); }
-    .chip-btn.selected { border-color: var(--primary); background: var(--ok-bg); color: #34d399; font-weight: 600; }
-
-    .upload-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      background: var(--sub);
-      text-align: center;
-      margin-bottom: 10px;
-    }
-    .upload-box input[type="file"] { color: var(--muted); font-size: 13px; max-width: 100%; }
-    .mic-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
+      --ground: #F4F6F7;
+      --paper: #FFFFFF;
+      --wash: #EAEFF2;
+      --ink: #111518;
+      --slate: #364D63;
+      --oxblood: #7A2E2E;
+      --rule: #C6CFD5;
+      --rule-strong: #111518;
+      --font-serif: "Georgia", "Palatino Linotype", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace;
+      --max-w: 1240px;
+      --gutter: clamp(20px, 3.6vw, 48px);
     }
 
-    .engine-list { display: grid; gap: 8px; margin-bottom: 12px; }
-    .engine-opt {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--sub);
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .engine-opt:hover { border-color: var(--accent); }
-    .engine-opt.active { border-color: var(--primary); background: rgba(16,185,129,0.10); }
-    .engine-opt input { margin-top: 3px; accent-color: var(--primary); }
-    .engine-name { font-size: 13.5px; font-weight: 600; }
-    .engine-desc { font-size: 12px; color: var(--muted); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { background: var(--ground); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    a { color: var(--ink); text-decoration: none; }
+    button, input, select { font-family: inherit; color: var(--ink); }
 
-    .ctrl-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
+    /* TOP BAR */
+    .masthead {
+      position: sticky; top: 0; z-index: 90;
+      background: rgba(244, 246, 247, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule-strong);
     }
-    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
-    select, input[type="range"] {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--sub);
-      color: var(--text);
-      font-size: 13px;
+    .masthead-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter);
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
     }
-    input[type="range"] { padding: 4px 0; border: none; accent-color: var(--primary); }
+    .brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; flex-shrink: 0; }
+    .brand-title { font-family: var(--font-serif); font-size: 18px; font-weight: 600; }
+    .brand-sub { font-size: 12.5px; }
 
+    .nav-tabs { display: flex; align-items: stretch; height: 64px; gap: clamp(14px, 2vw, 28px); overflow-x: auto; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      position: relative; background: none; border: none; padding: 0 2px; cursor: pointer;
+      display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap;
+    }
+    .nav-tab::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: var(--ink); transform: scaleX(0); transform-origin: left center; transition: transform 0.2s ease;
+    }
+    .nav-tab:hover::after, .nav-tab.active::after { transform: scaleX(1); }
+    .nav-tab.active { font-weight: 600; }
+    .nav-tab:focus:not(:focus-visible), .btn:focus:not(:focus-visible), .sub-tab:focus:not(:focus-visible), .clip-btn:focus:not(:focus-visible) { outline: none; }
+
+    .top-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; font-size: 12.5px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }
+    .sq-dot { width: 7px; height: 7px; border: 1px solid var(--ink); background: transparent; display: inline-block; }
+    .sq-dot.online { background: var(--ink); }
+    .peer-link { font-family: var(--font-mono); font-size: 12px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 1px; }
+
+    /* SHELL */
+    .shell { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter) 88px; }
+    .view { display: none; animation: fadeUp 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-header {
+      padding: 40px 0 20px; border-bottom: 1px solid var(--rule-strong);
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    }
+    .page-header h1 { font-family: var(--font-serif); font-size: clamp(24px, 2.8vw, 34px); font-weight: 500; }
+    .section-block { margin-top: 46px; }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .section-head h2 { font-family: var(--font-serif); font-size: clamp(19px, 2vw, 24px); font-weight: 500; }
+    .mono { font-family: var(--font-mono); font-size: 12.5px; }
+    .serif-strong { font-family: var(--font-serif); font-weight: 600; }
+
+    /* BUTTONS */
+    .btn-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 20px; font-size: 13.5px; border: 1px solid var(--ink);
+      background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .btn-primary { background: var(--primary); color: #052e16; width: 100%; }
-    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; width: 100%; }
-    .btn-danger:hover { opacity: 0.92; }
-    .btn-secondary { background: var(--sub); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; }
-    .btn-secondary:hover { border-color: var(--accent); }
+    .btn:hover { background: var(--ink); color: var(--paper); }
+    .btn-primary { background: var(--ink); color: var(--paper); }
+    .btn-primary:hover { background: var(--slate); border-color: var(--slate); color: var(--paper); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+    /* HERO */
+    .hero-spread {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.65fr);
+      gap: clamp(28px, 4.5vw, 64px); padding: 50px 0 44px;
+      border-bottom: 1px solid var(--rule-strong); align-items: center;
     }
-    .kpi {
-      background: var(--sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .hero-title { font-family: var(--font-serif); font-size: clamp(32px, 4vw, 48px); font-weight: 500; line-height: 1.2; margin-bottom: 14px; }
+    .hero-subtitle { font-size: 15.5px; line-height: 1.7; margin-bottom: 26px; }
+    .hero-coords {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
+      border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 32px;
     }
-    .kpi-label { font-size: 11.5px; color: var(--muted); }
-    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 2px; color: var(--text); font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11.5px; color: var(--accent); }
+    .coord-label { font-size: 12px; margin-bottom: 4px; }
+    .coord-val { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+    .hero-plate { display: flex; justify-content: flex-end; }
+    .hero-plate img { width: 100%; max-width: 245px; height: auto; display: block; mix-blend-mode: multiply; }
 
-    .audio-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+    /* TABLE */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .booktabs {
+      width: 100%; border-collapse: collapse;
+      border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong); font-size: 14px;
     }
-    .audio-card {
-      background: var(--sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .booktabs thead th {
+      text-align: left; padding: 12px 14px; font-family: var(--font-serif); font-weight: 600;
+      border-bottom: 1px solid var(--rule-strong); white-space: nowrap;
     }
-    .audio-card.ok { border-color: var(--primary); }
-    .audio-card.bad { border-color: var(--danger); }
-    .audio-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      gap: 6px;
-    }
-    audio { width: 100%; height: 34px; }
+    .booktabs tbody td { padding: 13px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .booktabs tbody tr:last-child td { border-bottom: none; }
+    .booktabs tbody tr:hover { background: rgba(255, 255, 255, 0.65); }
 
-    .spec-img {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: block;
-      margin-top: 10px;
+    /* STUDIO */
+    .studio-grid {
+      display: grid; grid-template-columns: minmax(310px, 410px) minmax(0, 1fr);
+      gap: 30px; align-items: start; margin-top: 26px;
+    }
+    .panel { background: var(--paper); border: 1px solid var(--rule); padding: 24px; }
+    .panel-title {
+      font-family: var(--font-serif); font-size: 17px; font-weight: 600;
+      padding-bottom: 11px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .field-group { margin-bottom: 18px; }
+    .field-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+    .sub-tabs { display: flex; border-bottom: 1px solid var(--rule); margin-bottom: 14px; gap: 18px; }
+    .sub-tab { background: none; border: none; padding: 6px 0 8px; font-size: 13.5px; cursor: pointer; position: relative; }
+    .sub-tab.active { font-weight: 600; }
+    .sub-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); }
+    .source-box { display: none; }
+    .source-box.active { display: block; }
+
+    .dropzone { border: 1px dashed var(--rule-strong); background: var(--ground); padding: 22px 16px; text-align: center; cursor: pointer; }
+    .dropzone:hover, .dropzone.dragover { background: var(--wash); }
+    .dropzone input[type="file"] { display: none; }
+    .dropzone-main { font-family: var(--font-serif); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .file-pill {
+      margin-top: 10px; padding: 8px 12px; background: var(--paper); border: 1px solid var(--rule);
+      font-family: var(--font-mono); font-size: 12px; display: none; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .file-pill.show { display: flex; }
+
+    .mic-box { border: 1px solid var(--rule); background: var(--ground); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .mic-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mic-timer { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+    .mic-meter { height: 4px; width: 100%; background: var(--rule); overflow: hidden; }
+    .mic-meter-fill { height: 100%; width: 0%; background: var(--ink); transition: width 0.06s linear; }
+    .https-tip { display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); font-size: 12.5px; }
+    .https-tip.show { display: flex; }
+
+    select.mono-select {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--rule-strong);
+      background: var(--ground); font-size: 13.5px; outline: none; cursor: pointer;
+    }
+    .radio-stack { display: grid; gap: 7px; }
+    .radio-option {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--rule); cursor: pointer; background: var(--paper); font-size: 13.5px;
+    }
+    .radio-option:hover, .radio-option.selected { background: var(--ground); }
+    .radio-option.selected { border-color: var(--rule-strong); font-weight: 600; }
+    .radio-option input[type="radio"] { accent-color: var(--ink); }
+    input[type="range"].mono-range { width: 100%; accent-color: var(--slate); cursor: pointer; }
+
+    .empty-stage {
+      min-height: 410px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 32px 24px; background: var(--ground); border: 1px solid var(--rule);
+    }
+    .empty-stage img { width: 165px; height: auto; mix-blend-mode: multiply; margin-bottom: 14px; }
+    .empty-stage h3 { font-family: var(--font-serif); font-size: 19px; font-weight: 500; }
+
+    .progress-bar-box { display: none; margin-bottom: 18px; padding: 13px 16px; border: 1px solid var(--rule-strong); background: var(--ground); }
+    .progress-bar-box.show { display: block; }
+    .progress-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; margin-bottom: 8px; }
+    .progress-track { height: 3px; background: var(--rule); overflow: hidden; position: relative; }
+    .progress-fill { position: absolute; inset: 0 auto 0 0; width: 34%; background: var(--ink); animation: slideInd 1.4s ease-in-out infinite; }
+    @keyframes slideInd { 0% { left: -34%; } 100% { left: 100%; } }
+
+    .error-banner { display: none; padding: 12px 15px; border: 1px solid var(--oxblood); color: var(--oxblood); background: var(--paper); font-size: 13px; margin-bottom: 16px; }
+    .error-banner.show { display: block; }
+
+    .metrics-ledger {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong); margin-bottom: 20px;
+    }
+    .metric-cell { padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+    .metric-cell:nth-last-child(-n+3) { border-bottom: none; }
+    .metric-k { font-size: 12px; margin-bottom: 3px; }
+    .metric-v { font-family: var(--font-mono); font-size: 17px; font-weight: 600; }
+
+    .audio-pair-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .audio-card { border: 1px solid var(--rule); background: var(--ground); padding: 13px 15px; }
+    .audio-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+    .audio-card audio { width: 100%; height: 36px; filter: grayscale(1) contrast(1.06); }
+    .dl-link { font-family: var(--font-mono); font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+    .figure-frame { background: var(--paper); border: 1px solid var(--rule-strong); padding: 14px; cursor: zoom-in; }
+    .figure-frame img { width: 100%; height: auto; display: block; }
+
+    .attack-panel { margin-top: 22px; border: 1.5px solid var(--rule-strong); padding: 18px 20px; background: var(--ground); }
+    .stamp { display: inline-block; padding: 2px 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; border: 1px solid var(--ink); color: var(--ink); }
+    .stamp-breached { border-color: var(--oxblood); color: var(--oxblood); }
+
+    /* CASES */
+    .case-block { margin-top: 28px; margin-bottom: 42px; }
+    .case-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .case-header h3 { font-family: var(--font-serif); font-size: 19px; font-weight: 600; }
+    .clip-ctrl { display: flex; flex-direction: column; gap: 5px; min-width: 148px; }
+    .clip-btn {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border: 1px solid var(--rule-strong); background: var(--paper);
+      font-family: var(--font-mono); font-size: 11.5px; cursor: pointer;
+    }
+    .clip-btn:hover, .clip-btn.playing { background: var(--ink); color: var(--paper); }
+    .clip-bar { height: 2px; width: 100%; background: var(--rule); overflow: hidden; }
+    .clip-bar-fill { height: 100%; width: 0%; background: var(--ink); transition: width 0.08s linear; }
+    .clip-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
+
+    .zh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .zh-card { background: var(--paper); border: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .zh-card h4 { font-family: var(--font-serif); font-size: 15.5px; font-weight: 600; }
+
+    /* GALLERY */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 26px; }
+    .gallery-plate { background: var(--paper); border: 1px solid var(--rule); display: flex; flex-direction: column; transition: border-color 0.18s ease; }
+    .gallery-plate:hover { border-color: var(--rule-strong); }
+    .plate-top { padding: 10px 16px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; }
+    .plate-img-box { padding: 16px; background: var(--paper); cursor: zoom-in; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .plate-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .plate-body { padding: 13px 16px; border-top: 1px solid var(--rule); background: var(--ground); }
+    .plate-body h3 { font-family: var(--font-serif); font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+    /* API */
+    .code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .code-card { background: var(--paper); border: 1px solid var(--rule-strong); display: flex; flex-direction: column; }
+    .code-head {
+      padding: 11px 16px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between;
+      align-items: center; background: var(--ground); font-family: var(--font-serif); font-size: 14.5px; font-weight: 600;
+    }
+    pre.code-body { padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.65; overflow-x: auto; white-space: pre; }
+
+    /* README */
+    .readme-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; margin-top: 30px; align-items: start; }
+    .readme-toc { position: sticky; top: 88px; border-top: 1.5px solid var(--rule-strong); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .readme-toc a { font-size: 13.5px; padding: 3px 0; border-bottom: 1px solid transparent; }
+    .readme-toc a:hover { border-bottom-color: var(--ink); }
+    .readme-doc { background: var(--paper); border: 1px solid var(--rule); padding: clamp(24px, 3.6vw, 42px); }
+    .readme-sec { padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--rule); }
+    .readme-sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .readme-sec h2 { font-family: var(--font-serif); font-size: 21px; font-weight: 600; margin-bottom: 12px; }
+    .readme-sec p { font-size: 14.5px; line-height: 1.85; margin-bottom: 10px; }
+    .readme-list { list-style: none; display: grid; gap: 10px; margin-top: 10px; }
+    .readme-list li { padding-left: 14px; border-left: 2px solid var(--rule-strong); font-size: 14px; line-height: 1.75; }
+
+    /* LIGHTBOX */
+    .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(17, 21, 24, 0.88); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { background: var(--paper); border: 1px solid var(--rule-strong); max-width: 1140px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+    .lightbox-top { padding: 11px 18px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--ground); }
+    .lightbox-stage { padding: 20px; overflow: auto; display: flex; align-items: center; justify-content: center; flex: 1; }
+    .lightbox-stage img { max-width: 100%; max-height: 68vh; object-fit: contain; }
+    .lightbox-foot { padding: 13px 18px; border-top: 1px solid var(--rule); background: var(--ground); }
+    .lightbox-foot h4 { font-family: var(--font-serif); font-size: 15.5px; margin-bottom: 4px; }
+    .lightbox-foot p { font-size: 13px; }
+
+    .site-footer {
+      max-width: var(--max-w); margin: 0 auto; padding: 22px var(--gutter) 40px;
+      border-top: 1px solid var(--rule-strong); display: flex; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px;
     }
 
-    .meter-wrap { margin: 8px 0; }
-    .meter-bg {
-      height: 10px;
-      background: #1e293b;
-      border-radius: 999px;
-      position: relative;
-      overflow: hidden;
+    @media (max-width: 1024px) {
+      .hero-spread, .studio-grid, .code-grid, .readme-layout { grid-template-columns: 1fr; }
+      .hero-plate { justify-content: flex-start; }
+      .zh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .readme-toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 14px; }
+      .top-right { display: none; }
     }
-    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-    .meter-thresh {
-      position: absolute;
-      left: 25%;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #facc15;
+    @media (max-width: 720px) {
+      .gallery-grid, .zh-grid, .metrics-ledger, .hero-coords { grid-template-columns: 1fr; }
+      .masthead-inner { height: auto; padding-top: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
+      .nav-tabs { height: 42px; width: 100%; }
     }
-
-    .badge {
-      font-size: 11.5px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .badge-ok { background: var(--ok-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-    .badge-bad { background: var(--bad-bg); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
-    .badge-info { background: var(--info-bg); color: var(--accent); border: 1px solid rgba(56,189,248,0.4); }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 10px;
-    }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-    th:first-child, td:first-child { text-align: left; }
-    th { color: var(--muted); font-weight: 600; background: var(--sub); }
-    tr.best { background: rgba(16,185,129,0.10); font-weight: 700; }
-
-    .fig-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-      gap: 16px;
-    }
-    .fig-card {
-      background: var(--sub);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .fig-card img {
-      width: 100%;
-      border-radius: 8px;
-      cursor: zoom-in;
-      background: #fff;
-    }
-    .fig-caption { font-size: 13px; font-weight: 600; margin-top: 8px; color: var(--text); }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.9);
-      z-index: 999;
-      padding: 24px;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal.open { display: flex; }
-    .modal img { max-width: 96vw; max-height: 92vh; border-radius: 10px; background: #fff; }
-
-    .err-banner {
-      display: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--bad-bg);
-      border: 1px solid var(--danger);
-      color: #fca5a5;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    a.dl-link { color: var(--accent); font-size: 12px; text-decoration: none; }
-    a.dl-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>VSMask v2 · 实时防 AI 语音克隆内容保护系统</h1>
-        <p>ACM WiSec 2023 非开源从零复现 &amp; VSMask v2 五阶段机理升级（同相位乘性调音 · Bhattacharyya 人群散度 · 在线 FiLM 零注册）</p>
-      </div>
-      <div class="status-bar" id="statusBar">
-        <span class="pill">连接后端中...</span>
-      </div>
-    </header>
-
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="lab">🎙️ 实时保护与攻防实验室</button>
-      <button class="tab-btn" data-tab="bench">📊 全套实验图表与核心数据</button>
-      <button class="tab-btn" data-tab="gallery">🎧 精选对比试听台</button>
-    </nav>
-
-    <!-- TAB 1: Interactive Protection & Attack Lab -->
-    <section id="tab-lab" class="tab-panel active">
-      <div id="errBanner" class="err-banner"></div>
-
-      <div class="grid-2">
-        <!-- Input Card -->
-        <div class="card" style="margin-bottom:0">
-          <h2>1. 选择或输入语音 <span class="badge badge-info">支持任意野生音频</span></h2>
-          <div class="muted" style="margin-bottom:8px">一键加载未见测试样例（答辩演示零失误）：</div>
-          <div class="sample-row" id="sampleRow"></div>
-
-          <div class="upload-box">
-            <div style="font-size:13px;margin-bottom:6px;font-weight:600">或上传任意本地音频（.wav / .mp3 / .flac / .ogg / .m4a）</div>
-            <input type="file" id="audioFile" accept="audio/*" />
-            <div id="selectedFileInfo" class="muted" style="margin-top:6px">当前使用：内置样例（男声 p275）</div>
-          </div>
-
-          <div class="mic-row">
-            <button class="btn btn-secondary" id="recBtn" type="button">🎤 浏览器麦克风现场录音</button>
-            <span id="recStatus" class="muted">录完 3–6 秒即可用「0秒通用版」直接保护你的真实声音</span>
-          </div>
-          <div id="micPreviewWrap" style="display:none;margin-top:10px">
-            <audio id="micPreview" controls></audio>
-          </div>
-        </div>
-
-        <!-- Engine Config Card -->
-        <div class="card" style="margin-bottom:0">
-          <h2>2. 选择保护引擎与模拟信道</h2>
-          <div class="engine-list" id="engineList"></div>
-
-          <div class="ctrl-grid">
-            <label class="field" id="speakerField">
-              <span>说话人权重（定制版/原版）</span>
-              <select id="speakerSelect"></select>
-            </label>
-            <label class="field" id="alphaField">
-              <span>乘性调音强度 α：<b id="alphaVal" style="color:var(--text)">12.5 dB</b></span>
-              <input type="range" id="alphaRange" min="8.0" max="15.0" step="0.5" value="12.5" />
-            </label>
-            <label class="field" id="epsField" style="display:none">
-              <span>加性扰动预算 ε：<b id="epsVal" style="color:var(--text)">0.10</b></span>
-              <input type="range" id="epsRange" min="0.06" max="0.15" step="0.01" value="0.10" />
-            </label>
-            <label class="field">
-              <span>真实通信信道模拟（FFmpeg）</span>
-              <select id="channelSelect">
-                <option value="clean">无压缩直连 (Clean)</option>
-                <option value="opus16k" selected>微信 / VoIP 级 Opus 16 kbps</option>
-                <option value="opus12k">极低码率 Opus 12 kbps</option>
-              </select>
-            </label>
-          </div>
-
-          <button class="btn btn-primary" id="protectBtn" type="button">⚡ 立即执行实时因果保护</button>
-        </div>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand" onclick="switchTab('overview')">
+        <span class="brand-title">VSMask v2</span>
+        <span class="brand-sub">实时防语音克隆</span>
       </div>
 
-      <!-- Protection Result Section -->
-      <div class="card" id="resultCard" style="display:none;margin-top:18px">
-        <h2>
-          <span>3. 实时因果保护结果 &amp; 时频谱可视化</span>
-          <span id="resBadges"></span>
-        </h2>
+      <nav class="nav-tabs" aria-label="导航">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">首页</button>
+        <button class="nav-tab" data-tab="studio" onclick="switchTab('studio')">在线处理</button>
+        <button class="nav-tab" data-tab="cases" onclick="switchTab('cases')">案例试听</button>
+        <button class="nav-tab" data-tab="gallery" onclick="switchTab('gallery')">实验图表</button>
+        <button class="nav-tab" data-tab="api" onclick="switchTab('api')">上传接口</button>
+        <button class="nav-tab" data-tab="readme" onclick="switchTab('readme')">项目说明</button>
+      </nav>
 
-        <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="top-right">
+        <span class="status-pill" onclick="refreshHealth()" title="刷新状态">
+          <span class="sq-dot" id="dot-vs"></span>
+          <span id="status-vs-txt">检查中</span>
+        </span>
+        <a class="peer-link" id="peer-dp-link" href="/dp-voxlet/">DP-VOXLET ↗</a>
+      </div>
+    </div>
+  </header>
 
-        <div class="audio-grid">
-          <div class="audio-card">
-            <div class="audio-title"><span>原始输入音频 (Raw)</span><a id="dlRaw" class="dl-link" download>下载 .wav</a></div>
-            <audio id="audRaw" controls></audio>
+  <main class="shell">
+    <!-- 1. 首页 -->
+    <section class="view active" id="view-overview">
+      <div class="hero-spread">
+        <div>
+          <h1 class="hero-title">VSMask v2 实时防语音克隆</h1>
+          <p class="hero-subtitle">ACM WiSec 2023 无源码复现、Opus 低码率抗剥离改进与 2024 OpenVoice V2 在线攻防验证</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="switchTab('studio')">在线防护与攻击测试</button>
+            <button class="btn" onclick="switchTab('cases')">案例试听</button>
+            <button class="btn" onclick="switchTab('gallery')">实验图表 (6)</button>
+            <button class="btn" onclick="switchTab('readme')">项目说明</button>
           </div>
-          <div class="audio-card ok">
-            <div class="audio-title"><span>实时保护后音频 (Protected)</span><a id="dlProt" class="dl-link" download>下载 .wav</a></div>
-            <audio id="audProt" controls></audio>
-          </div>
-          <div class="audio-card" id="chanCard">
-            <div class="audio-title"><span id="chanCardTitle">过信道后音频</span><a id="dlChan" class="dl-link" download>下载 .wav</a></div>
-            <audio id="audChan" controls></audio>
-          </div>
-        </div>
-
-        <img id="specImg" class="spec-img" alt="Mel Spectrogram Comparison" />
-
-        <!-- One-Click Attack Simulation -->
-        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
-          <button class="btn btn-danger" id="attackBtn" type="button">🎯 一键模拟「2024 OpenVoice V2 零样本克隆攻击」+ ECAPA-TDNN 声纹打分</button>
-          <div class="muted" style="text-align:center;margin-top:6px">
-            将同时把「无保护原声」与「保护+过信道音频」喂给训练期 100% 未见的 2024 OpenVoice V2，并用独立第三方 SpeechBrain ECAPA-TDNN (k=0.25) 客观裁决！
-          </div>
-        </div>
-
-        <div id="attackResult" style="display:none;margin-top:16px">
-          <h3>攻防实战裁决结果（阈值 k = 0.25 · 低于 0.25 为防御成功，黄线标出门限）</h3>
-          <div class="audio-grid">
-            <div class="audio-card bad" id="atkRawCard">
-              <div class="audio-title">
-                <span>坏人克隆「无保护原声」</span>
-                <span class="badge badge-bad" id="atkRawBadge">--</span>
-              </div>
-              <div class="meter-wrap">
-                <div class="meter-bg"><div class="meter-fill" id="atkRawBar" style="width:0%;background:var(--danger)"></div><div class="meter-thresh"></div></div>
-              </div>
-              <div class="muted" id="atkRawMeta" style="margin-bottom:8px"></div>
-              <audio id="audAtkRaw" controls></audio>
+          <div class="hero-coords">
+            <div>
+              <div class="coord-label">OV2 + Opus16k 突破率</div>
+              <div class="coord-val">54.2% → 8.3%</div>
             </div>
-            <div class="audio-card ok" id="atkProtCard">
-              <div class="audio-title">
-                <span>坏人克隆「VSMask 保护音频」</span>
-                <span class="badge badge-ok" id="atkProtBadge">--</span>
-              </div>
-              <div class="meter-wrap">
-                <div class="meter-bg"><div class="meter-fill" id="atkProtBar" style="width:0%;background:var(--primary)"></div><div class="meter-thresh"></div></div>
-              </div>
-              <div class="muted" id="atkProtMeta" style="margin-bottom:8px"></div>
-              <audio id="audAtkProt" controls></audio>
+            <div>
+              <div class="coord-label">语音质量 PESQ</div>
+              <div class="coord-val">2.04 → 2.65</div>
+            </div>
+            <div>
+              <div class="coord-label">流式时延（GPU / CPU）</div>
+              <div class="coord-val">3.7 / 57 ms</div>
             </div>
           </div>
         </div>
+        <div class="hero-plate">
+          <img id="hero-art" src="/portal-assets/art/art_tall_fern_card.png" alt="Illustration" />
+        </div>
       </div>
-    </section>
 
-    <!-- TAB 2: Benchmarks & Figures -->
-    <section id="tab-bench" class="tab-panel">
-      <div class="card">
-        <h2>全量 8 说话人主实验成绩单（SUB8 = 4M + 4F，24 条未见语料，零现代克隆模型训练）</h2>
-        <div style="overflow-x:auto">
-          <table id="benchTable">
+      <div class="section-block">
+        <div class="section-head">
+          <h2>核心版本对比（VCTK SUB8 未见语句）</h2>
+          <button class="btn btn-sm" onclick="switchTab('readme')">详细原理 →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="booktabs">
             <thead>
               <tr>
-                <th>方法</th>
-                <th>注册耗时</th>
-                <th>STOI ↑</th>
+                <th>防御方案</th>
+                <th>OV2 无损突破率 ↓</th>
+                <th>OV2 + Opus 16k 突破率 ↓</th>
                 <th>PESQ ↑</th>
-                <th>WER% ↓</th>
-                <th>SNR (dB) ↑</th>
-                <th>OV2 Clean ↓</th>
-                <th>OV2 Opus16k ↓</th>
-                <th>OV2 Opus12k ↓</th>
-                <th>OV2 MetricGAN ↓</th>
-                <th>2024 NS3 Op16 ↓</th>
+                <th>时域 SNR ↑</th>
               </tr>
             </thead>
-            <tbody id="benchTbody">
-              <tr><td colspan="11" style="text-align:center;color:var(--muted)">加载中...</td></tr>
+            <tbody>
+              <tr>
+                <td class="serif-strong">无防护原声</td>
+                <td class="mono">100.0%</td>
+                <td class="mono">100.0%</td>
+                <td class="mono">3.87</td>
+                <td class="mono">+71.0 dB</td>
+              </tr>
+              <tr>
+                <td class="serif-strong">2023 原版 VSMask</td>
+                <td class="mono">37.5%</td>
+                <td class="mono">54.2%</td>
+                <td class="mono">2.04</td>
+                <td class="mono">-1.58 dB</td>
+              </tr>
+              <tr>
+                <td class="serif-strong">VSMask v2 机制 A+C</td>
+                <td class="mono">12.5%</td>
+                <td class="mono">8.3%</td>
+                <td class="mono">2.65</td>
+                <td class="mono">+3.69 dB</td>
+              </tr>
+              <tr>
+                <td class="serif-strong">VSMask v2 0秒通用版</td>
+                <td class="mono">45.8%</td>
+                <td class="mono">50.0%</td>
+                <td class="mono">2.58</td>
+                <td class="mono">+4.12 dB</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <h2>全套高清论文级实验配图（点击任意图片放大查看）</h2>
-        <div class="fig-grid" id="figGrid"></div>
+    <!-- 2. 在线处理 -->
+    <section class="view" id="view-studio">
+      <div class="page-header">
+        <h1>在线处理</h1>
+        <button class="btn btn-sm" onclick="switchTab('readme')">参数与克隆验证说明 →</button>
+      </div>
+
+      <div class="studio-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>输入与参数</span>
+            <span class="mono" id="vs-ep-tag">POST /vs/api/protect</span>
+          </div>
+
+          <div class="field-group">
+            <div class="sub-tabs">
+              <button class="sub-tab active" data-vs-src="upload" onclick="setSource('upload')">上传文件</button>
+              <button class="sub-tab" data-vs-src="mic" onclick="setSource('mic')">麦克风录音</button>
+              <button class="sub-tab" data-vs-src="preset" onclick="setSource('preset')">预置样例</button>
+            </div>
+
+            <div class="source-box active" id="vs-src-upload">
+              <div class="dropzone" id="vs-dropzone" onclick="document.getElementById('vs-file-input').click()">
+                <input type="file" id="vs-file-input" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm" />
+                <div class="dropzone-main">点击或拖拽上传音频</div>
+                <div class="mono">WAV / MP3 / M4A / FLAC / OGG</div>
+              </div>
+              <div class="file-pill" id="vs-file-pill">
+                <span id="vs-file-name">未选择</span>
+                <button class="btn btn-sm" type="button" onclick="clearFile()">清除</button>
+              </div>
+              <div id="vs-local-preview-wrap" style="display:none; margin-top:10px;">
+                <audio id="vs-local-preview" controls style="width:100%; height:34px; filter:grayscale(1);"></audio>
+              </div>
+            </div>
+
+            <div class="source-box" id="vs-src-mic">
+              <div class="mic-box">
+                <div class="mic-row">
+                  <button class="btn btn-sm" id="vs-mic-btn" type="button" onclick="toggleMic()">开始录音</button>
+                  <span class="mic-timer" id="vs-mic-timer">00:00</span>
+                </div>
+                <div class="mic-meter"><div class="mic-meter-fill" id="vs-mic-level"></div></div>
+                <div class="mono" id="vs-mic-status">就绪</div>
+                <div class="https-tip" id="vs-https-tip">
+                  <span>当前为 HTTP 页面，浏览器禁止访问麦克风。请切换至 HTTPS 加密地址（首次进入点「高级 → 继续前往」即可录音）：</span>
+                  <a class="btn btn-primary btn-sm" id="vs-https-link" href="https://119.3.239.200/vsmask/#studio">切换至 HTTPS 开启录音 →</a>
+                </div>
+                <audio id="vs-mic-audio" controls style="display:none; width:100%; height:34px; filter:grayscale(1);"></audio>
+              </div>
+            </div>
+
+            <div class="source-box" id="vs-src-preset">
+              <select class="mono-select" id="vs-sample-select">
+                <option value="p275_en">加载中...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>防御模型</span></div>
+            <div class="radio-stack" id="vs-engine-stack">
+              <label class="radio-option selected">
+                <input type="radio" name="vs_engine" value="v2_universal" checked onchange="onParamsChange()" />
+                <span>VSMask v2 通用版（无需注册）</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="vs_engine" value="v2_mech_ac" onchange="onParamsChange()" />
+                <span>VSMask v2 机制 A+C（注册说话人）</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="vs_engine" value="orig_vsmask" onchange="onParamsChange()" />
+                <span>VSMask 2023 原版</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="vs_engine" value="robust_v1" onchange="onParamsChange()" />
+                <span>Robust-VSMask v1</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group" id="vs-speaker-group" style="display:none;">
+            <div class="field-label"><span>说话人权重</span></div>
+            <select class="mono-select" id="vs-speaker-select">
+              <option value="p275">p275 — 男声</option>
+              <option value="p266">p266 — 女声</option>
+              <option value="p254">p254 — 男声</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>压缩信道（FFmpeg）</span></div>
+            <select class="mono-select" id="vs-channel-select">
+              <option value="opus16k" selected>Opus 16 kbps</option>
+              <option value="clean">无损 PCM</option>
+              <option value="opus12k">Opus 12 kbps</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="vs-alpha-group">
+            <div class="field-label">
+              <span>调制强度 α_dB</span>
+              <span class="mono" id="vs-alpha-val">12.5 dB</span>
+            </div>
+            <input type="range" class="mono-range" id="vs-alpha" min="6" max="18" step="0.5" value="12.5" oninput="onParamsChange()" />
+          </div>
+
+          <div class="field-group" id="vs-eps-group" style="display:none;">
+            <div class="field-label">
+              <span>扰动上限 ε</span>
+              <span class="mono" id="vs-eps-val">0.10</span>
+            </div>
+            <input type="range" class="mono-range" id="vs-eps" min="0.02" max="0.16" step="0.01" value="0.10" oninput="onParamsChange()" />
+          </div>
+
+          <button class="btn btn-primary" id="vs-submit-btn" style="width:100%;" onclick="runProtect()">开始防护</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>防护结果与克隆验证</span>
+            <span class="mono" id="vs-out-tag">就绪</span>
+          </div>
+
+          <div class="error-banner" id="vs-error"></div>
+
+          <div class="progress-bar-box" id="vs-progress">
+            <div class="progress-head"><span>处理中...</span><span id="vs-progress-time">00.0s</span></div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+
+          <div class="empty-stage" id="vs-empty">
+            <img id="empty-art" src="/portal-assets/art/art_ginkgo_wave.png" alt="Standby" />
+            <h3>等待输入语音</h3>
+          </div>
+
+          <div id="vs-result" style="display:none;">
+            <div class="metrics-ledger">
+              <div class="metric-cell"><div class="metric-k">单块时延</div><div class="metric-v" id="vs-m-chunk">--</div></div>
+              <div class="metric-cell"><div class="metric-k">实时倍率</div><div class="metric-v" id="vs-m-rt">--</div></div>
+              <div class="metric-cell"><div class="metric-k">STOI</div><div class="metric-v" id="vs-m-stoi">--</div></div>
+              <div class="metric-cell"><div class="metric-k">PESQ</div><div class="metric-v" id="vs-m-pesq">--</div></div>
+              <div class="metric-cell"><div class="metric-k">静默 L1 残噪</div><div class="metric-v" id="vs-m-quiet">--</div></div>
+              <div class="metric-cell"><div class="metric-k">原声保持度</div><div class="metric-v" id="vs-m-nsim">--</div></div>
+            </div>
+
+            <div class="audio-pair-grid">
+              <div class="audio-card">
+                <div class="audio-card-head"><span>原始音频</span><a class="dl-link" id="vs-dl-raw" href="#" download>下载 WAV</a></div>
+                <audio id="vs-audio-raw" controls></audio>
+              </div>
+              <div class="audio-card">
+                <div class="audio-card-head"><span>防护音频</span><a class="dl-link" id="vs-dl-prot" href="#" download>下载 WAV</a></div>
+                <audio id="vs-audio-prot" controls></audio>
+              </div>
+              <div class="audio-card" id="vs-ch-card" style="display:none;">
+                <div class="audio-card-head"><span id="vs-ch-label">压缩后音频</span><a class="dl-link" id="vs-dl-ch" href="#" download>下载 WAV</a></div>
+                <audio id="vs-audio-ch" controls></audio>
+              </div>
+            </div>
+
+            <div class="figure-frame" onclick="openSingleLightbox(this.querySelector('img').src, '实时频谱与残差图', '原声、防护音频与调制残差频谱')">
+              <img id="vs-spec-img" src="" alt="Spectrogram" />
+            </div>
+
+            <div class="attack-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+                <h3 style="font-family:var(--font-serif); font-size:17px;">OpenVoice V2 克隆攻击验证</h3>
+                <button class="btn btn-primary btn-sm" id="vs-attack-btn" onclick="runAttack()">发起克隆测试</button>
+              </div>
+
+              <div class="progress-bar-box" id="vs-atk-progress" style="margin-top:14px; margin-bottom:0;">
+                <div class="progress-head"><span>克隆与验证中...</span><span id="vs-atk-time">00.0s</span></div>
+                <div class="progress-track"><div class="progress-fill"></div></div>
+              </div>
+
+              <div id="vs-atk-result" style="display:none; margin-top:14px;">
+                <div class="audio-pair-grid" style="margin-bottom:0;">
+                  <div class="audio-card" style="background:var(--paper);">
+                    <div class="audio-card-head"><span>原声被克隆</span><span class="stamp stamp-breached" id="vs-atk-raw-verdict">--</span></div>
+                    <div class="mono" style="margin-bottom:8px;" id="vs-atk-raw-score">--</div>
+                    <audio id="vs-audio-atk-raw" controls></audio>
+                  </div>
+                  <div class="audio-card" style="background:var(--paper);">
+                    <div class="audio-card-head"><span>防护后被克隆</span><span class="stamp" id="vs-atk-prot-verdict">--</span></div>
+                    <div class="mono" style="margin-bottom:8px;" id="vs-atk-prot-score">--</div>
+                    <audio id="vs-audio-atk-prot" controls></audio>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: Curated Listening Gallery -->
-    <section id="tab-gallery" class="tab-panel">
-      <div class="card">
-        <h2>精选 A/B 盲听对比台（保护后原声 vs 2024 现代克隆伪造声）</h2>
-        <p class="muted">所有音频均来自阶段 4/5 未见测试集落盘回环实测；点击任意一条自动暂停其他音频。</p>
-        <div id="galleryBody">加载中...</div>
+    <!-- 3. 案例试听 -->
+    <section class="view" id="view-cases">
+      <div class="page-header">
+        <h1>案例试听</h1>
+        <span class="mono">VCTK & 中文跨语种 / ECAPA 阈值 k = 0.25</span>
+      </div>
+      <div id="vs-cases-container"><p class="mono" style="margin-top:24px;">加载中...</p></div>
+    </section>
+
+    <!-- 4. 实验图表 -->
+    <section class="view" id="view-gallery">
+      <div class="page-header">
+        <h1>实验图表</h1>
+        <span class="mono">共 6 幅 300-DPI 实验图（点击放大查看说明）</span>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- 5. 上传接口 -->
+    <section class="view" id="view-api">
+      <div class="page-header">
+        <h1>上传接口</h1>
+        <a class="btn btn-sm" id="swagger-link" href="/vs/docs" target="_blank" rel="noopener">Swagger 在线文档 ↗</a>
+      </div>
+
+      <div class="section-block" style="margin-top:26px;">
+        <div class="section-head">
+          <h2>接口列表</h2>
+          <span class="mono" id="api-origin-label">http://119.3.239.200</span>
+        </div>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>路径</th><th>请求参数</th><th>返回内容</th></tr></thead>
+            <tbody id="api-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head"><h2>调用示例</h2></div>
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span>curl 上传语音 + Opus 16k</span>
+              <button class="btn btn-sm" onclick="copyCode('code-curl-prot', this)">复制</button>
+            </div>
+            <pre class="code-body" id="code-curl-prot"></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head">
+              <span>curl 发起 OpenVoice V2 克隆验证</span>
+              <button class="btn btn-sm" onclick="copyCode('code-curl-atk', this)">复制</button>
+            </div>
+            <pre class="code-body" id="code-curl-atk"></pre>
+          </div>
+          <div class="code-card" style="grid-column: 1 / -1;">
+            <div class="code-head">
+              <span>Python 上传语音并下载防护音频</span>
+              <button class="btn btn-sm" onclick="copyCode('code-py', this)">复制</button>
+            </div>
+            <pre class="code-body" id="code-py"></pre>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- 6. 项目说明 (README) -->
+    <section class="view" id="view-readme">
+      <div class="page-header">
+        <h1>项目说明 (README)</h1>
+        <span class="mono">VSMask v2 复现、四项改进与使用指南</span>
+      </div>
+
+      <div class="readme-layout">
+        <aside class="readme-toc">
+          <a href="#rm-1">1. 背景与无源码复现</a>
+          <a href="#rm-2">2. 诊断发现与四项机制</a>
+          <a href="#rm-3">3. 在线处理与攻击验证</a>
+          <a href="#rm-4">4. 案例试听要点</a>
+          <a href="#rm-5">5. 部署结构</a>
+        </aside>
+
+        <article class="readme-doc">
+          <section class="readme-sec" id="rm-1">
+            <h2>1. 背景与无源码复现</h2>
+            <p>
+              VSMask（ACM WiSec 2023）是一篇未开源的实时抗语音克隆论文，利用因果声谱预测网络提前预测声纹保护扰动，在不显著破坏听感的前提下阻止语音克隆模型提取说话人音色。本项目在无官方代码的前提下从零重建了完整训练、流式推理与评测流水线。
+            </p>
+          </section>
+
+          <section class="readme-sec" id="rm-2">
+            <h2>2. 诊断发现与四项机制改进</h2>
+            <p>
+              将 2023 原版加性机制迁移至 2024 现代零样本克隆模型（OpenVoice V2、NaturalSpeech 3）与真实 VoIP 压缩（FFmpeg Opus 16 kbps）后，加性扰动被大幅剥离，OV2+Opus16k 克隆突破率高达 54.2%、NS3+Opus16k 达 66.7%，且静音停顿段存在明显底噪。为此我们设计了 VSMask v2 的四项核心改进：
+            </p>
+            <ul class="readme-list">
+              <li><strong>机制 A（同相位乘性调制）：</strong>放弃加性噪声，改为临界频带内的同相位乘性幅度调制，使扰动与语音能量绑定，抵抗 Opus 16k 低码率压缩剥离。</li>
+              <li><strong>机制 B（黑盒自监督训练）：</strong>引入多分辨率声学目标，避免对单一白盒声纹编码器过拟合。</li>
+              <li><strong>机制 C（人群声纹散度）：</strong>以人群散度替代固定单点目标说话人，破解困难样本（如男声 p275）100% 翻车问题。</li>
+              <li><strong>机制 D（静音门控与 0 秒 Online-FiLM）：</strong>在语音停顿段关闭调制（残噪降幅 95%+），并支持未知说话人免注册 0 秒泛化（含跨语种中文测试）。</li>
+            </ul>
+            <p style="margin-top:10px;">
+              实测结果：机制 A+C 将 OpenVoice V2 + Opus 16k 克隆突破率压低至 <strong>8.3%</strong>，PESQ 提升至 <strong>2.65</strong>，SNR 提升至 <strong>+3.69 dB</strong>，GPU 流式推演 3.7 ms/窗（156× 实时），纯 CPU 57 ms/窗（11.8× 实时）。
+            </p>
+          </section>
+
+          <section class="readme-sec" id="rm-3">
+            <h2>3. 在线处理与攻击验证说明</h2>
+            <ul class="readme-list">
+              <li><strong>模型选择：</strong>上传任意自己的录音或测试音频，推荐选「VSMask v2 通用版（无需注册）」；验证预设说话人（p275 / p266 / p254）最强防御效果可选「机制 A+C」；「2023 原版」用于听感底噪与抗压缩对照。</li>
+              <li><strong>压缩信道：</strong>服务端调用真实的 <code>FFmpeg libopus</code> 对防护音频做 16 kbps 或 12 kbps 编码再解码。</li>
+              <li><strong>克隆攻击验证：</strong>防护完成后点击「发起克隆测试」，云端会调用 2024 OpenVoice V2 分别克隆原始语音与经信道后的防护语音，再由 ECAPA-TDNN 以阈值 <code>k = 0.25</code> 裁决（低于 0.25 记为拦截成功）。</li>
+              <li><strong>浏览器录音：</strong>录制后在本地转为 16 kHz PCM WAV 上传；若 HTTP 环境下浏览器禁用麦克风，请直接使用上传文件功能。</li>
+            </ul>
+          </section>
+
+          <section class="readme-sec" id="rm-4">
+            <h2>4. 案例试听要点</h2>
+            <ul class="readme-list">
+              <li><strong>男声 p275 与女声 p266：</strong>第一列听防护后音质（对比 2023 原版明显底噪与 v2 的干净音质），右侧三列听经 OV2 无损、Opus 16k、NS3 克隆后的声音，对比原声克隆高度还原与机制 A+C 克隆音色彻底偏离。</li>
+              <li><strong>中文跨语种 0 秒防克隆：</strong>模型仅在英文数据上训练，仍能在免注册条件下干扰中文普通话的 OpenVoice V2 克隆。</li>
+            </ul>
+          </section>
+
+          <section class="readme-sec" id="rm-5">
+            <h2>5. 部署结构</h2>
+            <ul class="readme-list">
+              <li>独立访问地址：<code>http://119.3.239.200/vsmask/</code> 与 <code>http://119.3.239.200:8000/</code></li>
+              <li>后端服务：<code>vsmask-demo.service</code>（FastAPI，运行于 <code>8000</code> 端口，Nginx 在 80 端口通过 <code>/vs/*</code> 转发）。</li>
+              <li>另一篇论文独立站点：<a class="dl-link" id="readme-dp-link" href="/dp-voxlet/">/dp-voxlet/（DP-VOXLET 说话人匿名化）</a></li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>VSMask v2 / 实时防语音克隆</span>
+    <span><a class="dl-link" id="foot-root-link" href="/">返回双项目入口</a> / <a class="dl-link" id="foot-dp-link" href="/dp-voxlet/">前往 DP-VOXLET</a></span>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <span class="mono" id="lb-index">图 01 / 06</span>
+        <div class="btn-row" style="gap:8px;">
+          <button class="btn btn-sm" id="lb-prev" onclick="stepLightbox(-1)">← 上一幅</button>
+          <button class="btn btn-sm" id="lb-next" onclick="stepLightbox(1)">下一幅 →</button>
+          <a class="btn btn-sm" id="lb-raw" href="#" target="_blank" rel="noopener">查看原图 ↗</a>
+          <button class="btn btn-sm" onclick="closeLightbox()">关闭</button>
+        </div>
+      </div>
+      <div class="lightbox-stage"><img id="lb-img" src="" alt="" /></div>
+      <div class="lightbox-foot"><h4 id="lb-title"></h4><p id="lb-caption"></p></div>
+    </div>
   </div>
 
-  <!-- Image Lightbox Modal -->
-  <div class="modal" id="imgModal" onclick="this.classList.remove('open')">
-    <img id="modalImg" src="" alt="zoomed figure" />
-  </div>
+  <audio id="shared-case-audio" preload="none"></audio>
 
   <script>
-    const state = {
-      sampleId: "p275_en",
-      uploadedFile: null,
-      recordedBlob: null,
-      engine: "v2_mech_ac",
-      sessionId: null,
-      recording: false,
-      audioCtx: null,
-      mediaStream: null,
-      pcmChunks: [],
-      recTimer: null,
-      recSeconds: 0,
-    };
+    const IS_DIRECT = !window.location.pathname.startsWith("/vsmask");
+    const VS_BASE = IS_DIRECT ? "" : "/vs";
+    const ART_BASE = IS_DIRECT ? "/static/assets" : "/portal-assets/art";
+    const PORT80_ORIGIN = window.location.protocol + "//" + window.location.hostname;
 
-    const FIG_TITLES = {
-      "fig1_spectrogram_4panel.png": "图 1：原始 vs 原版 vs V2 机制 A+C 时频谱、残差热图与跨代攻防对比（男声 p275）",
-      "fig2_exp2_reproduction_overview.png": "图 2：原论文 VSMask 从零全量复现（Table 1 五方法 + 3×3 Table 2 热力图 + WaveGuard）",
-      "fig3_cliff_and_stripping.png": "图 3：清晰度–鲁棒性悬崖与真实信道频带剥离机理（V2 高频留存跃升 2.66×–3.78×）",
-      "fig4_v2_five_stage_evolution.png": "图 4：VSMask v2 五阶段演进（阶段 1 归因诊断 → 阶段 3 正交消融 → 阶段 4 8 人反超白盒 v1）",
-      "fig5_mech_c_variance_and_tsne.png": "图 5：机制 C 人群散度逐说话人收敛（p275 100%→0%）与真实声纹 PCA 移位轨迹",
-      "fig6_mech_d_pause_and_latency.png": "图 6：机制 D 长停顿中途截断压力测试（OV2 狂降 -41.7 pp）与 GPU/纯 CPU 实时延迟",
-    };
+    function cleanDots(s) { return s ? String(s).replace(/\s*[·•]\s*/g, " / ") : ""; }
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function vsUrl(p) { return !p ? "" : (p.startsWith("http") ? p : VS_BASE + (p.startsWith("/") ? p : "/" + p)); }
+    function vsDemoAudioUrl(rel) { return !rel ? "" : `${VS_BASE}/demo_audio/${encodeURIComponent(rel.replace(/^audio\//, ""))}`; }
 
-    // Exclusive audio playback across entire page
-    document.addEventListener("play", (e) => {
-      if (e.target.tagName !== "AUDIO") return;
-      document.querySelectorAll("audio").forEach(a => {
-        if (a !== e.target && !a.paused) a.pause();
-      });
-    }, true);
-
-    // Tab switching
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    function showErr(msg) {
-      const el = document.getElementById("errBanner");
-      if (!msg) { el.style.display = "none"; return; }
-      el.textContent = "⚠️ " + msg;
-      el.style.display = "block";
+    function switchTab(id) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + id));
+      if (window.location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function updateEngineControls() {
-      const isV2 = state.engine === "v2_universal" || state.engine === "v2_mech_ac";
-      document.getElementById("alphaField").style.display = isV2 ? "flex" : "none";
-      document.getElementById("epsField").style.display = isV2 ? "none" : "flex";
-      document.getElementById("speakerField").style.display = state.engine === "v2_universal" ? "none" : "flex";
-    }
-
-    document.getElementById("alphaRange").addEventListener("input", e => {
-      document.getElementById("alphaVal").textContent = parseFloat(e.target.value).toFixed(1) + " dB";
-    });
-    document.getElementById("epsRange").addEventListener("input", e => {
-      document.getElementById("epsVal").textContent = parseFloat(e.target.value).toFixed(2);
-    });
-
-    document.getElementById("audioFile").addEventListener("change", e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      state.uploadedFile = f;
-      state.recordedBlob = null;
-      state.sampleId = null;
-      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
-      document.getElementById("selectedFileInfo").textContent = `当前使用上传文件：${f.name}（自动推荐切换至「V2 0秒通用版」）`;
-      selectEngine("v2_universal");
-    });
-
-    function selectEngine(eid) {
-      state.engine = eid;
-      document.querySelectorAll(".engine-opt").forEach(el => {
-        const active = el.dataset.eid === eid;
-        el.classList.toggle("active", active);
-        el.querySelector("input").checked = active;
-      });
-      updateEngineControls();
-    }
-
-    // Pure JS PCM WAV Microphone Recorder (works cleanly without WebM codec bugs)
-    function encodeWav(samples, sampleRate) {
-      const buf = new ArrayBuffer(44 + samples.length * 2);
-      const view = new DataView(buf);
-      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + samples.length * 2, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, samples.length * 2, true);
-      let off = 44;
-      for (let i = 0; i < samples.length; i++, off += 2) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-      }
-      return new Blob([view], { type: "audio/wav" });
-    }
-
-    document.getElementById("recBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("recBtn");
-      const status = document.getElementById("recStatus");
-      if (!state.recording) {
-        try {
-          showErr("");
-          state.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const src = state.audioCtx.createMediaStreamSource(state.mediaStream);
-          const proc = state.audioCtx.createScriptProcessor(4096, 1, 1);
-          state.pcmChunks = [];
-          proc.onaudioprocess = (ev) => {
-            state.pcmChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
-          };
-          src.connect(proc);
-          proc.connect(state.audioCtx.destination);
-          state._recNodes = { src, proc };
-          state.recording = true;
-          state.recSeconds = 0;
-          btn.textContent = "⏹️ 停止录音";
-          status.textContent = "正在录音：0s（建议说 3–6 秒）...";
-          state.recTimer = setInterval(() => {
-            state.recSeconds++;
-            status.textContent = `正在录音：${state.recSeconds}s ...`;
-          }, 1000);
-        } catch (err) {
-          showErr("无法打开麦克风（请确保浏览器已授权，或直接上传音频/点选内置样例）：" + err.message);
+    async function refreshHealth() {
+      try {
+        const res = await fetch(`${VS_BASE}/api/health`);
+        if (res.ok) {
+          const h = await res.json();
+          document.getElementById("dot-vs").classList.add("online");
+          document.getElementById("status-vs-txt").textContent = `在线 (${String(h.device || "cpu").toUpperCase()})`;
+          if (h.speakers?.length) {
+            const sel = document.getElementById("vs-speaker-select");
+            sel.innerHTML = h.speakers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(cleanDots(s.label))}</option>`).join("");
+            if (h.speakers.some(s => s.id === "p275")) sel.value = "p275";
+          }
+          if (h.samples?.length) {
+            document.getElementById("vs-sample-select").innerHTML = h.samples.map(s =>
+              `<option value="${escapeHtml(s.id)}">${escapeHtml(cleanDots(s.label))}</option>`
+            ).join("");
+          }
         }
+      } catch (_) {
+        document.getElementById("dot-vs").classList.remove("online");
+        document.getElementById("status-vs-txt").textContent = "离线";
+      }
+    }
+
+    const state = { source: "upload", uploadedFile: null, recordedFile: null, lastSessionId: null };
+
+    function setSource(src) {
+      state.source = src;
+      document.querySelectorAll("[data-vs-src]").forEach(b => b.classList.toggle("active", b.dataset.vsSrc === src));
+      ["upload", "mic", "preset"].forEach(k => document.getElementById("vs-src-" + k).classList.toggle("active", k === src));
+    }
+
+    function setupDropzone() {
+      const dz = document.getElementById("vs-dropzone"), inp = document.getElementById("vs-file-input");
+      const pick = (file) => {
+        if (!file) return;
+        state.uploadedFile = file;
+        document.getElementById("vs-file-name").textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        document.getElementById("vs-file-pill").classList.add("show");
+        document.getElementById("vs-local-preview").src = URL.createObjectURL(file);
+        document.getElementById("vs-local-preview-wrap").style.display = "block";
+      };
+      inp.addEventListener("change", () => pick(inp.files[0]));
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+    }
+
+    function clearFile() {
+      state.uploadedFile = null;
+      document.getElementById("vs-file-input").value = "";
+      document.getElementById("vs-file-pill").classList.remove("show");
+      document.getElementById("vs-local-preview-wrap").style.display = "none";
+    }
+
+    function encodePcmWav16k(chunks, inputSampleRate, filename) {
+      let totalLen = 0;
+      for (const c of chunks) totalLen += c.length;
+      const merged = new Float32Array(totalLen);
+      let off = 0;
+      for (const c of chunks) { merged.set(c, off); off += c.length; }
+
+      const targetRate = 16000;
+      let pcm = merged;
+      if (inputSampleRate !== targetRate && totalLen > 0) {
+        const ratio = inputSampleRate / targetRate;
+        const newLen = Math.max(1, Math.round(totalLen / ratio));
+        pcm = new Float32Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const pos = i * ratio;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const s0 = merged[idx] || 0;
+          const s1 = merged[Math.min(idx + 1, totalLen - 1)] || 0;
+          pcm[i] = s0 + (s1 - s0) * frac;
+        }
+      }
+
+      const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+      const ws = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, targetRate, true); v.setUint32(28, targetRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, "data"); v.setUint32(40, pcm.length * 2, true);
+      for (let i = 0, o = 44; i < pcm.length; i++, o += 2) {
+        const x = Math.max(-1, Math.min(1, pcm[i]));
+        v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true);
+      }
+      return new File([buf], filename, { type: "audio/wav" });
+    }
+
+    const mic = { recording: false, ctx: null, stream: null, proc: null, src: null, chunks: [], sampleRate: 48000, timerInt: null, startTs: 0 };
+
+    function checkMicSecurityUI() {
+      const tip = document.getElementById("vs-https-tip");
+      const btn = document.getElementById("vs-mic-btn");
+      const st = document.getElementById("vs-mic-status");
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        tip.classList.add("show");
+        btn.disabled = true;
+        st.textContent = "需 HTTPS 加密访问以启用麦克风";
       } else {
-        clearInterval(state.recTimer);
-        state.recording = false;
-        btn.textContent = "🎤 浏览器麦克风现场录音";
-        const sr = state.audioCtx.sampleRate;
-        state._recNodes.proc.disconnect();
-        state._recNodes.src.disconnect();
-        state.mediaStream.getTracks().forEach(t => t.stop());
-        const totalLen = state.pcmChunks.reduce((a, b) => a + b.length, 0);
-        const merged = new Float32Array(totalLen);
-        let offset = 0;
-        state.pcmChunks.forEach(c => { merged.set(c, offset); offset += c.length; });
-        state.recordedBlob = encodeWav(merged, sr);
-        state.uploadedFile = null;
-        state.sampleId = null;
-        document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
-        const url = URL.createObjectURL(state.recordedBlob);
-        document.getElementById("micPreview").src = url;
-        document.getElementById("micPreviewWrap").style.display = "block";
-        status.textContent = `录音完成（${(totalLen / sr).toFixed(1)}s）！已自动切换至「V2 0秒通用版」`;
-        document.getElementById("selectedFileInfo").textContent = "当前使用：麦克风现场录音 (mic_recording.wav)";
-        selectEngine("v2_universal");
-      }
-    });
-
-    // Run real-time protection
-    document.getElementById("protectBtn").addEventListener("click", async () => {
-      showErr("");
-      const btn = document.getElementById("protectBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> 正在执行实时因果流式保护与频谱分析...';
-      try {
-        const fd = new FormData();
-        fd.append("engine", state.engine);
-        fd.append("speaker", document.getElementById("speakerSelect").value || "p275");
-        fd.append("alpha_db", document.getElementById("alphaRange").value);
-        fd.append("eps", document.getElementById("epsRange").value);
-        fd.append("channel", document.getElementById("channelSelect").value);
-
-        if (state.recordedBlob) {
-          fd.append("file", state.recordedBlob, "mic_recording.wav");
-        } else if (state.uploadedFile) {
-          fd.append("file", state.uploadedFile, state.uploadedFile.name);
-        } else if (state.sampleId) {
-          fd.append("sample_id", state.sampleId);
-        } else {
-          throw new Error("请先选择内置样例、上传音频或现场录音");
-        }
-
-        const resp = await fetch("/api/protect", { method: "POST", body: fd });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || "保护请求失败");
-
-        state.sessionId = data.session_id;
-        document.getElementById("resultCard").style.display = "block";
-        document.getElementById("attackResult").style.display = "none";
-
-        document.getElementById("resBadges").innerHTML =
-          `<span class="badge badge-ok">${data.engine_label}</span> <span class="badge badge-info">${data.channel_label}</span>`;
-
-        const t = data.timing;
-        const q = data.quality;
-        const pesqTxt = q.pesq_prot !== null ? `${q.pesq_prot.toFixed(2)}` : "N/A";
-        const pesqSub = (q.pesq_raw !== null && q.pesq_prot !== null) ? `原声 ${q.pesq_raw.toFixed(2)}` : "离线跳过";
-        document.getElementById("kpiGrid").innerHTML = `
-          <div class="kpi"><div class="kpi-label">单窗预测延迟 (预算 400ms)</div><div class="kpi-val">${t.chunk_ms} ms</div><div class="kpi-sub">${data.device.toUpperCase()} 实时推理</div></div>
-          <div class="kpi"><div class="kpi-label">整句耗时 / 实时倍率</div><div class="kpi-val">${t.realtime_x}× 实时</div><div class="kpi-sub">${t.total_ms} ms / ${t.audio_dur_s}s 语音</div></div>
-          <div class="kpi"><div class="kpi-label">语音可懂度 STOI ↑</div><div class="kpi-val">${q.stoi.toFixed(3)}</div><div class="kpi-sub">正常对话高清晰度</div></div>
-          <div class="kpi"><div class="kpi-label">客观听感 SQUIM-PESQ ↑</div><div class="kpi-val">${pesqTxt}</div><div class="kpi-sub">${pesqSub}</div></div>
-          <div class="kpi"><div class="kpi-label">时域信噪比 SNR ↑</div><div class="kpi-val">${q.snr_db > 0 ? "+" : ""}${q.snr_db} dB</div><div class="kpi-sub">静默帧 L1 = ${q.quiet_mel_l1}</div></div>
-          <div class="kpi"><div class="kpi-label">直检声纹保留 (非合成)</div><div class="kpi-val">${q.non_syn_sim.toFixed(3)}</div><div class="kpi-sub">仍可正常辨认说话人</div></div>
-        `;
-
-        const ts = "?t=" + Date.now();
-        document.getElementById("audRaw").src = data.urls.raw_wav + ts;
-        document.getElementById("dlRaw").href = data.urls.raw_wav;
-        document.getElementById("audProt").src = data.urls.protected_wav + ts;
-        document.getElementById("dlProt").href = data.urls.protected_wav;
-        document.getElementById("audChan").src = data.urls.channel_wav + ts;
-        document.getElementById("dlChan").href = data.urls.channel_wav;
-        document.getElementById("chanCardTitle").textContent = "过信道后：" + data.channel_label;
-        document.getElementById("specImg").src = data.urls.spectrogram_png + ts;
-        document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
-      } catch (err) {
-        showErr(err.message);
-      } finally {
+        tip.classList.remove("show");
         btn.disabled = false;
-        btn.innerHTML = "⚡ 立即执行实时因果保护";
       }
-    });
+    }
 
-    // Run 2024 OpenVoice V2 attack simulation
-    document.getElementById("attackBtn").addEventListener("click", async () => {
-      if (!state.sessionId) return;
-      showErr("");
-      const btn = document.getElementById("attackBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> 正在调用 2024 OpenVoice V2 实施双路克隆 + ECAPA-TDNN 裁决（首次加载约 5–10 秒）...';
-      try {
-        const resp = await fetch("/api/simulate_attack", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: state.sessionId }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.detail || "克隆攻击模拟失败");
+    async function toggleMic() {
+      const btn = document.getElementById("vs-mic-btn"), tEl = document.getElementById("vs-mic-timer"),
+            stEl = document.getElementById("vs-mic-status"), aEl = document.getElementById("vs-mic-audio"),
+            lvlEl = document.getElementById("vs-mic-level");
 
-        const r = data.raw_attack;
-        const p = data.protected_attack;
-        document.getElementById("attackResult").style.display = "block";
-
-        const rawPct = Math.max(0, Math.min(100, r.score * 100));
-        const protPct = Math.max(0, Math.min(100, p.score * 100));
-
-        document.getElementById("atkRawBadge").textContent = `${r.verdict} (${r.score.toFixed(3)})`;
-        document.getElementById("atkRawBadge").className = "badge " + (r.breached ? "badge-bad" : "badge-ok");
-        document.getElementById("atkRawBar").style.width = rawPct + "%";
-        document.getElementById("atkRawMeta").textContent = `ECAPA 声纹相似度 = ${r.score.toFixed(3)}（门限 k = 0.25）`;
-        document.getElementById("audAtkRaw").src = r.wav_url + "?t=" + Date.now();
-
-        document.getElementById("atkProtCard").className = "audio-card " + (p.breached ? "bad" : "ok");
-        document.getElementById("atkProtBadge").textContent = `${p.verdict} (${p.score.toFixed(3)})`;
-        document.getElementById("atkProtBadge").className = "badge " + (p.breached ? "badge-bad" : "badge-ok");
-        document.getElementById("atkProtBar").style.width = protPct + "%";
-        document.getElementById("atkProtBar").style.background = p.breached ? "var(--warn)" : "var(--primary)";
-        document.getElementById("atkProtMeta").textContent =
-          `ECAPA 相似度 = ${p.score.toFixed(3)}（较无保护下降 ${p.score_drop >= 0 ? "-" : "+"}${Math.abs(p.score_drop).toFixed(3)} · 信道：${data.channel_label} · 耗时 ${data.elapsed_ms} ms）`;
-        document.getElementById("audAtkProt").src = p.wav_url + "?t=" + Date.now();
-        document.getElementById("attackResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } catch (err) {
-        showErr(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '🎯 一键模拟「2024 OpenVoice V2 零样本克隆攻击」+ ECAPA-TDNN 声纹打分';
+      if (mic.recording) {
+        mic.recording = false;
+        clearInterval(mic.timerInt);
+        if (mic.proc) { mic.proc.disconnect(); mic.proc = null; }
+        if (mic.src) { mic.src.disconnect(); mic.src = null; }
+        if (mic.stream) { mic.stream.getTracks().forEach(t => t.stop()); mic.stream = null; }
+        if (mic.ctx) { mic.ctx.close().catch(() => {}); mic.ctx = null; }
+        lvlEl.style.width = "0%";
+        btn.textContent = "重新录音";
+        if (!mic.chunks.length) { stEl.textContent = "未采集到有效音频"; return; }
+        const wav = encodePcmWav16k(mic.chunks, mic.sampleRate, `mic_vs_${Date.now()}.wav`);
+        state.recordedFile = wav;
+        aEl.src = URL.createObjectURL(wav);
+        aEl.style.display = "block";
+        stEl.textContent = `已就绪 (${(wav.size / 1024).toFixed(1)} KB / 16 kHz WAV)`;
+        return;
       }
-    });
 
-    async function init() {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        checkMicSecurityUI();
+        return;
+      }
+
       try {
-        const h = await (await fetch("/api/health")).json();
-        document.getElementById("statusBar").innerHTML = `
-          <span class="pill ok">运行设备：${h.device.toUpperCase()} (${h.gpu_name})</span>
-          <span class="pill ${h.universal_ready ? "ok" : ""}">0秒通用模型：${h.universal_ready ? "就绪" : "缺失"}</span>
-          <span class="pill ${h.ffmpeg ? "info" : ""}">FFmpeg Opus：${h.ffmpeg ? "就绪" : "未安装"}</span>
-        `;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const src = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        mic.stream = stream; mic.ctx = ctx; mic.src = src; mic.proc = proc;
+        mic.sampleRate = ctx.sampleRate || 48000;
+        mic.chunks = []; mic.recording = true; mic.startTs = Date.now();
 
-        // Populate speakers
-        const spkSel = document.getElementById("speakerSelect");
-        spkSel.innerHTML = h.speakers.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-        spkSel.value = "p275";
+        proc.onaudioprocess = (e) => {
+          if (!mic.recording) return;
+          const input = e.inputBuffer.getChannelData(0);
+          mic.chunks.push(new Float32Array(input));
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+          const rms = Math.sqrt(sum / input.length);
+          lvlEl.style.width = Math.min(100, Math.round(rms * 380)) + "%";
+        };
 
-        // Populate curated samples
-        const sRow = document.getElementById("sampleRow");
-        sRow.innerHTML = h.samples.map((s, idx) =>
-          `<button class="chip-btn ${idx === 0 ? "selected" : ""}" data-sid="${s.id}" data-spk="${s.speaker}" data-lang="${s.lang}">${s.label}</button>`
-        ).join("");
-        sRow.querySelectorAll(".chip-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            sRow.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
-            btn.classList.add("selected");
-            state.sampleId = btn.dataset.sid;
-            state.uploadedFile = null;
-            state.recordedBlob = null;
-            document.getElementById("audioFile").value = "";
-            document.getElementById("selectedFileInfo").textContent = "当前使用内置样例：" + btn.textContent;
-            if (btn.dataset.lang === "zh") {
-              selectEngine("v2_universal");
-            } else {
-              spkSel.value = btn.dataset.spk;
-              if (state.engine === "v2_universal") selectEngine("v2_mech_ac");
-            }
-          });
+        const silent = ctx.createGain();
+        silent.gain.value = 0;
+        src.connect(proc);
+        proc.connect(silent);
+        silent.connect(ctx.destination);
+        btn.textContent = "停止录音";
+        stEl.textContent = "录音中...";
+        mic.timerInt = setInterval(() => {
+          const s = Math.floor((Date.now() - mic.startTs) / 1000);
+          tEl.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        }, 200);
+      } catch (e) {
+        stEl.textContent = "麦克风启动失败：" + (e.message || e.name);
+      }
+    }
+
+    function onParamsChange() {
+      document.querySelectorAll("#vs-engine-stack .radio-option").forEach(o => o.classList.toggle("selected", o.querySelector("input").checked));
+      const eng = document.querySelector("input[name='vs_engine']:checked").value;
+      const isV2 = eng === "v2_universal" || eng === "v2_mech_ac";
+      document.getElementById("vs-speaker-group").style.display = (eng === "v2_universal") ? "none" : "block";
+      document.getElementById("vs-alpha-group").style.display = isV2 ? "block" : "none";
+      document.getElementById("vs-eps-group").style.display = isV2 ? "none" : "block";
+      document.getElementById("vs-alpha-val").textContent = `${parseFloat(document.getElementById("vs-alpha").value).toFixed(1)} dB`;
+      document.getElementById("vs-eps-val").textContent = parseFloat(document.getElementById("vs-eps").value).toFixed(2);
+    }
+
+    async function runProtect() {
+      const errBox = document.getElementById("vs-error"); errBox.classList.remove("show");
+      const btn = document.getElementById("vs-submit-btn"), prog = document.getElementById("vs-progress"), pTime = document.getElementById("vs-progress-time");
+      const fd = new FormData();
+      if (state.source === "upload") {
+        if (!state.uploadedFile) { errBox.textContent = "请先上传音频文件，或切换至「预置样例」。"; errBox.classList.add("show"); return; }
+        fd.append("file", state.uploadedFile, state.uploadedFile.name);
+      } else if (state.source === "mic") {
+        if (!state.recordedFile) { errBox.textContent = "请先完成录音。"; errBox.classList.add("show"); return; }
+        fd.append("file", state.recordedFile, state.recordedFile.name);
+      } else {
+        fd.append("sample_id", document.getElementById("vs-sample-select").value || "p275_en");
+      }
+      fd.append("engine", document.querySelector("input[name='vs_engine']:checked").value);
+      fd.append("speaker", document.getElementById("vs-speaker-select").value || "p275");
+      fd.append("channel", document.getElementById("vs-channel-select").value || "opus16k");
+      fd.append("alpha_db", document.getElementById("vs-alpha").value);
+      fd.append("eps", document.getElementById("vs-eps").value);
+
+      btn.disabled = true; prog.classList.add("show");
+      document.getElementById("vs-out-tag").textContent = "处理中";
+      document.getElementById("vs-atk-result").style.display = "none";
+      const t0 = Date.now(), tick = setInterval(() => { pTime.textContent = ((Date.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+      try {
+        const res = await fetch(`${VS_BASE}/api/protect`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        state.lastSessionId = data.session_id;
+        document.getElementById("vs-empty").style.display = "none";
+        document.getElementById("vs-result").style.display = "block";
+        document.getElementById("vs-out-tag").textContent = `#${data.session_id}`;
+        const tm = data.timing || {}, q = data.quality || {};
+        document.getElementById("vs-m-chunk").textContent = tm.chunk_ms != null ? `${Number(tm.chunk_ms).toFixed(1)} ms` : "--";
+        document.getElementById("vs-m-rt").textContent = tm.realtime_x != null ? `${Number(tm.realtime_x).toFixed(1)}×` : "--";
+        document.getElementById("vs-m-stoi").textContent = q.stoi != null ? Number(q.stoi).toFixed(3) : "--";
+        document.getElementById("vs-m-pesq").textContent = q.pesq_prot != null ? Number(q.pesq_prot).toFixed(2) : "--";
+        document.getElementById("vs-m-quiet").textContent = q.quiet_mel_l1 != null ? Number(q.quiet_mel_l1).toFixed(4) : "--";
+        document.getElementById("vs-m-nsim").textContent = q.non_syn_sim != null ? Number(q.non_syn_sim).toFixed(3) : "--";
+
+        const urls = data.urls || {}, rU = vsUrl(urls.raw_wav), pU = vsUrl(urls.protected_wav);
+        document.getElementById("vs-audio-raw").src = rU; document.getElementById("vs-dl-raw").href = rU;
+        document.getElementById("vs-audio-prot").src = pU; document.getElementById("vs-dl-prot").href = pU;
+        if (urls.channel_wav && urls.channel_wav !== urls.protected_wav) {
+          const cU = vsUrl(urls.channel_wav);
+          document.getElementById("vs-ch-card").style.display = "block";
+          document.getElementById("vs-ch-label").textContent = cleanDots(data.channel_label || "压缩音频");
+          document.getElementById("vs-audio-ch").src = cU; document.getElementById("vs-dl-ch").href = cU;
+        } else { document.getElementById("vs-ch-card").style.display = "none"; }
+        if (urls.spectrogram_png) document.getElementById("vs-spec-img").src = vsUrl(urls.spectrogram_png);
+      } catch (e) {
+        errBox.textContent = "处理失败：" + e.message; errBox.classList.add("show");
+        document.getElementById("vs-out-tag").textContent = "失败";
+      } finally { clearInterval(tick); prog.classList.remove("show"); btn.disabled = false; }
+    }
+
+    async function runAttack() {
+      if (!state.lastSessionId) return;
+      const errBox = document.getElementById("vs-error"); errBox.classList.remove("show");
+      const btn = document.getElementById("vs-attack-btn"), prog = document.getElementById("vs-atk-progress"), pTime = document.getElementById("vs-atk-time");
+      btn.disabled = true; prog.classList.add("show");
+      const t0 = Date.now(), tick = setInterval(() => { pTime.textContent = ((Date.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+      try {
+        const res = await fetch(`${VS_BASE}/api/simulate_attack`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: state.lastSessionId })
         });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        const ra = data.raw_attack || {}, pa = data.protected_attack || {};
+        const rV = document.getElementById("vs-atk-raw-verdict");
+        rV.textContent = ra.breached ? "突破" : "拦截"; rV.className = "stamp " + (ra.breached ? "stamp-breached" : "");
+        document.getElementById("vs-atk-raw-score").textContent = `ECAPA: ${Number(ra.score).toFixed(3)}`;
+        document.getElementById("vs-audio-atk-raw").src = vsUrl(ra.wav_url);
 
-        // Populate engine options
-        const eList = document.getElementById("engineList");
-        eList.innerHTML = h.engines.filter(e => e.ready).map(e => `
-          <div class="engine-opt ${e.id === state.engine ? "active" : ""}" data-eid="${e.id}">
-            <input type="radio" name="engine" value="${e.id}" ${e.id === state.engine ? "checked" : ""} />
-            <div>
-              <div class="engine-name">${e.name}</div>
-              <div class="engine-desc">${e.desc}</div>
+        const pV = document.getElementById("vs-atk-prot-verdict");
+        pV.textContent = pa.breached ? "突破" : "拦截"; pV.className = "stamp " + (pa.breached ? "stamp-breached" : "");
+        document.getElementById("vs-atk-prot-score").textContent = `ECAPA: ${Number(pa.score).toFixed(3)}${pa.score_drop != null ? ` (Δ -${Number(pa.score_drop).toFixed(3)})` : ""}`;
+        document.getElementById("vs-audio-atk-prot").src = vsUrl(pa.wav_url);
+        document.getElementById("vs-atk-result").style.display = "block";
+      } catch (e) {
+        errBox.textContent = "克隆验证失败：" + e.message; errBox.classList.add("show");
+      } finally { clearInterval(tick); prog.classList.remove("show"); btn.disabled = false; }
+    }
+
+    /* CASES */
+    const sharedAudio = document.getElementById("shared-case-audio");
+    let actBtn = null, actBar = null;
+    function resetClip() {
+      if (actBtn) { actBtn.classList.remove("playing"); actBtn.querySelector(".clip-state").textContent = "▶ 播放"; }
+      if (actBar) actBar.style.width = "0%";
+      actBtn = null; actBar = null;
+    }
+    function playClip(btn, url) {
+      const bar = btn.parentElement.querySelector(".clip-bar-fill");
+      if (actBtn === btn && !sharedAudio.paused) { sharedAudio.pause(); resetClip(); return; }
+      resetClip(); actBtn = btn; actBar = bar;
+      btn.classList.add("playing"); btn.querySelector(".clip-state").textContent = "■ 停止";
+      sharedAudio.src = url; sharedAudio.play().catch(resetClip);
+    }
+    sharedAudio.addEventListener("timeupdate", () => { if (actBar && sharedAudio.duration > 0) actBar.style.width = `${(sharedAudio.currentTime / sharedAudio.duration) * 100}%`; });
+    sharedAudio.addEventListener("ended", resetClip);
+
+    function renderClipControl(url, metaL, metaR) {
+      return `
+        <div class="clip-ctrl">
+          <button type="button" class="clip-btn" onclick="playClip(this, '${escapeHtml(url)}')">
+            <span class="clip-state">▶ 播放</span><span>WAV</span>
+          </button>
+          <div class="clip-bar"><div class="clip-bar-fill"></div></div>
+          <div class="clip-meta"><span>${metaL || ""}</span><span>${metaR || ""}</span></div>
+        </div>
+      `;
+    }
+
+    async function loadCases() {
+      const box = document.getElementById("vs-cases-container");
+      try {
+        const res = await fetch(`${VS_BASE}/api/benchmarks`);
+        if (!res.ok) throw new Error();
+        const dm = (await res.json()).demo_manifest;
+        if (!dm?.cases) throw new Error();
+
+        const rows = [
+          { key: "raw", label: "无防护原声" },
+          { key: "orig", label: "2023 原版 VSMask" },
+          { key: "v2_ac", label: "VSMask v2 机制 A+C" },
+          { key: "v2_uni", label: "VSMask v2 通用版" }
+        ];
+        const st = (b) => b ? `<span class="stamp stamp-breached">突破</span>` : `<span class="stamp">拦截</span>`;
+
+        let html = dm.cases.map(c => `
+          <div class="case-block">
+            <div class="case-header"><h3>${c.spk === "p275" ? "男声 p275" : c.spk === "p266" ? "女声 p266" : escapeHtml(c.spk)}</h3></div>
+            <div class="table-wrap">
+              <table class="booktabs">
+                <thead>
+                  <tr>
+                    <th style="width:190px;">方案</th>
+                    <th>防护后音频</th>
+                    <th>OV2 无损克隆</th>
+                    <th>OV2 + Opus 16k 克隆</th>
+                    <th>NS3 克隆</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(rs => {
+                    const p = c.protected?.[rs.key], o1 = c.cloned_ov2_clean?.[rs.key], o2 = c.cloned_ov2_opus16k?.[rs.key], o3 = c.cloned_ns3_clean?.[rs.key];
+                    return `
+                      <tr>
+                        <td class="serif-strong" style="white-space:nowrap;">${escapeHtml(rs.label)}</td>
+                        <td>${p ? renderClipControl(vsDemoAudioUrl(p.file), `PESQ ${Number(p.pesq).toFixed(2)}`, "") : "--"}</td>
+                        <td>${o1 ? renderClipControl(vsDemoAudioUrl(o1.file), Number(o1.score).toFixed(3), st(o1.breached)) : "--"}</td>
+                        <td>${o2 ? renderClipControl(vsDemoAudioUrl(o2.file), Number(o2.score).toFixed(3), st(o2.breached)) : "--"}</td>
+                        <td>${o3 ? renderClipControl(vsDemoAudioUrl(o3.file), Number(o3.score).toFixed(3), st(o3.breached)) : "--"}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
             </div>
           </div>
         `).join("");
-        eList.querySelectorAll(".engine-opt").forEach(el => {
-          el.addEventListener("click", () => selectEngine(el.dataset.eid));
-        });
-        updateEngineControls();
 
-        // Load benchmark tab & listening gallery
-        const b = await (await fetch("/api/benchmarks")).json();
-        renderBenchmarks(b);
-        renderGallery(b);
-      } catch (err) {
-        showErr("初始化失败：" + err.message);
+        if (dm.zh) {
+          const z = [
+            { title: "中文原声", file: dm.zh.raw },
+            { title: "0 秒通用版防护", file: dm.zh.prot },
+            { title: "原声被 OV2 克隆", file: dm.zh.clone_raw },
+            { title: "防护后被 OV2 克隆", file: dm.zh.clone_prot }
+          ];
+          html += `
+            <div class="case-block">
+              <div class="case-header"><h3>中文跨语种 0 秒防克隆</h3></div>
+              <div class="zh-grid">
+                ${z.map(it => `<div class="zh-card"><h4>${it.title}</h4>${renderClipControl(vsDemoAudioUrl(it.file), "WAV", `<a class="dl-link" href="${escapeHtml(vsDemoAudioUrl(it.file))}" download>下载</a>`)}</div>`).join("")}
+              </div>
+            </div>
+          `;
+        }
+        box.innerHTML = html;
+      } catch (_) {
+        box.innerHTML = `<p class="mono" style="margin-top:24px;">未能加载案例数据</p>`;
       }
     }
 
-    function renderBenchmarks(b) {
-      const s4 = b.step4 || {};
-      const s5 = b.step5 || {};
-      const rows = [
-        ["D_Raw（无保护基准）", "0s", s4.D_Raw, false],
-        ["2023 原版 VSMask（基线）", "~45s/人", s4.Orig_VSMask, false],
-        ["V2 机制 A（单点目标, 0 OV2/NS3）", "~42s/人", s4.V2_MechA, false],
-        ["V2 机制 A+C（主力版, 0 OV2/NS3）", "~42s/人", s4.V2_MechA_plus_C, true],
-        ["V2 0秒通用版（Online-FiLM D-2）", "0.0s", s5.D2a_Universal_ZeroShot_SUB8, false],
-      ];
-      document.getElementById("benchTbody").innerHTML = rows.filter(r => r[2]).map(([name, t, d, best]) => `
-        <tr class="${best ? "best" : ""}">
-          <td>${name}</td>
-          <td>${t}</td>
-          <td>${d.quality.stoi.toFixed(3)}</td>
-          <td>${d.quality.squim_pesq.toFixed(2)}</td>
-          <td>${d.quality.whisper_wer_pct.toFixed(2)}%</td>
-          <td>${d.quality.wav_snr_db > 0 ? "+" : ""}${d.quality.wav_snr_db.toFixed(2)}</td>
-          <td>${d.defense.OV2_clean.asr_pct.toFixed(1)}%</td>
-          <td>${d.defense.OV2_Opus16k.asr_pct.toFixed(1)}%</td>
-          <td>${d.defense.OV2_Opus12k.asr_pct.toFixed(1)}%</td>
-          <td>${d.defense.OV2_MetricGAN.asr_pct.toFixed(1)}%</td>
-          <td>${d.defense.NS3_Opus16k.asr_pct.toFixed(1)}%</td>
+    /* GALLERY (6 FIGURES) */
+    const FIGURES = [
+      { file: "fig1_spectrogram_4panel.png", tag: "机制对比", title: "四联语谱图：同相位乘性调制消除静默底噪", caption: "对比原声、2023 原版加性噪声与 VSMask v2 机制 A+C 的时频能量分布，静音停顿段残噪降幅 95% 以上。" },
+      { file: "fig2_exp2_reproduction_overview.png", tag: "无源码复现", title: "VSMask 2023 无源码复现基线结果", caption: "从零重建因果声谱预测网络，验证经典编码器与无损信道下的基线拦截率与语音质量。" },
+      { file: "fig3_cliff_and_stripping.png", tag: "诊断实验", title: "2024 克隆模型悬崖与 Opus 16k 压缩剥离诊断", caption: "定量揭示传统加性扰动在 Opus 16 kbps 压缩下被大幅剥离的机理原因。" },
+      { file: "fig4_v2_five_stage_evolution.png", tag: "消融演进", title: "五阶段消融：突破率 78.3% → 8.3% / PESQ 2.65", caption: "逐一验证机制 A、B、C、D 带来的防克隆与音质增量收益。" },
+      { file: "fig5_mech_c_variance_and_tsne.png", tag: "机制 C", title: "机制 C 人群散度 t-SNE 流形与方差分析", caption: "解释单点目标为何在困难说话人 p275 上失效，以及人群散度的稳定驱离效果。" },
+      { file: "fig6_mech_d_pause_and_latency.png", tag: "机制 D", title: "机制 D 静音门控降噪与流式推演时延", caption: "展示停顿区 L1 残噪大幅下降与 0.4s 块 24 ms 因果推演速度。" }
+    ];
+
+    let lbIdx = -1;
+    function renderGallery() {
+      document.getElementById("gallery-grid").innerHTML = FIGURES.map((f, i) => `
+        <article class="gallery-plate">
+          <div class="plate-top"><span>图 ${String(i + 1).padStart(2, "0")}</span><span>${escapeHtml(f.tag)}</span></div>
+          <div class="plate-img-box" onclick="openLightbox(${i})"><img src="${VS_BASE}/figures/${f.file}" alt="${escapeHtml(f.title)}" loading="lazy" /></div>
+          <div class="plate-body"><h3>${escapeHtml(f.title)}</h3></div>
+        </article>
+      `).join("");
+    }
+
+    function openLightbox(i) {
+      lbIdx = i; const f = FIGURES[i]; if (!f) return;
+      const url = `${VS_BASE}/figures/${f.file}`;
+      document.getElementById("lb-prev").style.display = "inline-flex";
+      document.getElementById("lb-next").style.display = "inline-flex";
+      document.getElementById("lb-index").textContent = `图 ${String(i + 1).padStart(2, "0")} / 06  ${f.tag}`;
+      document.getElementById("lb-img").src = url; document.getElementById("lb-raw").href = url;
+      document.getElementById("lb-title").textContent = f.title; document.getElementById("lb-caption").textContent = f.caption;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function openSingleLightbox(url, title, cap) {
+      lbIdx = -1;
+      document.getElementById("lb-prev").style.display = "none";
+      document.getElementById("lb-next").style.display = "none";
+      document.getElementById("lb-index").textContent = "实时生成图表";
+      document.getElementById("lb-img").src = url; document.getElementById("lb-raw").href = url;
+      document.getElementById("lb-title").textContent = title; document.getElementById("lb-caption").textContent = cap;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function stepLightbox(d) { if (lbIdx >= 0) openLightbox((lbIdx + d + FIGURES.length) % FIGURES.length); }
+    function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("lightbox").classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    function populateApiAndLinks() {
+      document.getElementById("hero-art").src = `${ART_BASE}/art_tall_fern_card.png`;
+      document.getElementById("empty-art").src = `${ART_BASE}/art_ginkgo_wave.png`;
+      document.getElementById("vs-ep-tag").textContent = `POST ${VS_BASE}/api/protect`;
+      document.getElementById("swagger-link").href = `${VS_BASE}/docs`;
+
+      const dpHref = IS_DIRECT ? `${PORT80_ORIGIN}/dp-voxlet/` : "/dp-voxlet/";
+      const rootHref = IS_DIRECT ? `${PORT80_ORIGIN}/` : "/";
+      document.getElementById("peer-dp-link").href = dpHref;
+      document.getElementById("readme-dp-link").href = dpHref;
+      document.getElementById("foot-dp-link").href = dpHref;
+      document.getElementById("foot-root-link").href = rootHref;
+
+      const baseFull = window.location.origin + VS_BASE;
+      document.getElementById("api-origin-label").textContent = baseFull;
+
+      document.getElementById("api-table-body").innerHTML = `
+        <tr>
+          <td class="mono" style="white-space:nowrap;"><strong>POST ${VS_BASE}/api/protect</strong></td>
+          <td><code>file</code> 文件或 <code>sample_id</code>、<code>engine</code>、<code>channel</code>、<code>alpha_db</code></td>
+          <td><code>session_id</code>、防护与压缩音频链接、频谱图、时延与 STOI / PESQ</td>
         </tr>
-      `).join("");
+        <tr>
+          <td class="mono" style="white-space:nowrap;"><strong>POST ${VS_BASE}/api/simulate_attack</strong></td>
+          <td>JSON：<code>{"session_id": "..."}</code></td>
+          <td>OpenVoice V2 克隆音频、ECAPA 余弦分与拦截结果</td>
+        </tr>
+        <tr>
+          <td class="mono" style="white-space:nowrap;"><strong>GET ${VS_BASE}/api/benchmarks</strong></td>
+          <td>无</td>
+          <td>实验评测数据与案例清单</td>
+        </tr>
+        <tr>
+          <td class="mono" style="white-space:nowrap;"><strong>GET ${VS_BASE}/api/health</strong></td>
+          <td>无</td>
+          <td>运行设备、可用模型、说话人列表与 FFmpeg 状态</td>
+        </tr>
+      `;
 
-      const figs = b.figures || [];
-      document.getElementById("figGrid").innerHTML = figs.map(fn => `
-        <div class="fig-card">
-          <img src="/figures/${fn}" alt="${fn}" onclick="openModal('/figures/${fn}')" />
-          <div class="fig-caption">${FIG_TITLES[fn] || fn}</div>
-        </div>
-      `).join("");
+      document.getElementById("code-curl-prot").textContent =
+`curl -X POST "${baseFull}/api/protect" \\
+  -F "file=@./voice.wav" \\
+  -F "engine=v2_universal" \\
+  -F "channel=opus16k" \\
+  -F "alpha_db=12.5"`;
+
+      document.getElementById("code-curl-atk").textContent =
+`curl -X POST "${baseFull}/api/simulate_attack" \\
+  -H "Content-Type: application/json" \\
+  -d '{"session_id": "<上一步返回的 session_id>"}'`;
+
+      document.getElementById("code-py").textContent =
+`import requests
+
+BASE = "${baseFull}"
+with open("voice.wav", "rb") as f:
+    r = requests.post(
+        f"{BASE}/api/protect",
+        files={"file": ("voice.wav", f, "audio/wav")},
+        data={"engine": "v2_universal", "channel": "opus16k", "alpha_db": 12.5},
+        timeout=120,
+    ).json()
+
+wav = requests.get(BASE + r["urls"]["protected_wav"]).content
+open("protected.wav", "wb").write(wav)`;
     }
 
-    function openModal(src) {
-      document.getElementById("modalImg").src = src;
-      document.getElementById("imgModal").classList.add("open");
+    function copyCode(id, btn) {
+      navigator.clipboard?.writeText(document.getElementById(id).textContent).then(() => {
+        const o = btn.textContent; btn.textContent = "已复制"; setTimeout(() => btn.textContent = o, 1200);
+      }).catch(() => {});
     }
 
-    function renderGallery(b) {
-      const m = b.demo_manifest;
-      if (!m || !m.cases) {
-        document.getElementById("galleryBody").innerHTML = '<div class="muted">暂无试听样例清单</div>';
-        return;
-      }
-      const fixUrl = (p) => "/demo_audio/" + p.replace(/^audio\//, "");
-      let html = "";
-      m.cases.forEach(c => {
-        html += `
-          <h3>${c.title}</h3>
-          <div class="audio-grid">
-            <div class="audio-card">
-              <div class="audio-title"><span>原始原声 (Raw)</span><span class="badge badge-info">PESQ ${c.protected.raw.pesq}</span></div>
-              <audio controls src="${fixUrl(c.protected.raw.file)}"></audio>
-            </div>
-            <div class="audio-card bad">
-              <div class="audio-title"><span>2023 原版保护</span><span class="badge badge-bad">PESQ ${c.protected.orig.pesq}</span></div>
-              <audio controls src="${fixUrl(c.protected.orig.file)}"></audio>
-            </div>
-            <div class="audio-card ok">
-              <div class="audio-title"><span>V2 机制 A+C 保护</span><span class="badge badge-ok">PESQ ${c.protected.v2_ac.pesq}</span></div>
-              <audio controls src="${fixUrl(c.protected.v2_ac.file)}"></audio>
-            </div>
-            <div class="audio-card bad">
-              <div class="audio-title"><span>OV2+Opus16k 克隆原版</span><span class="badge badge-bad">攻破 ${c.cloned_ov2_opus16k.orig.score}</span></div>
-              <audio controls src="${fixUrl(c.cloned_ov2_opus16k.orig.file)}"></audio>
-            </div>
-            <div class="audio-card ok">
-              <div class="audio-title"><span>OV2+Opus16k 克隆 V2 A+C</span><span class="badge badge-ok">防住 ${c.cloned_ov2_opus16k.v2_ac.score}</span></div>
-              <audio controls src="${fixUrl(c.cloned_ov2_opus16k.v2_ac.file)}"></audio>
-            </div>
-            <div class="audio-card ok">
-              <div class="audio-title"><span>2024 NS3 克隆 V2 A+C</span><span class="badge badge-ok">防住 ${c.cloned_ns3_clean.v2_ac.score}</span></div>
-              <audio controls src="${fixUrl(c.cloned_ns3_clean.v2_ac.file)}"></audio>
-            </div>
-          </div>
-        `;
-      });
-      if (m.zh) {
-        html += `
-          <h3>跨语种中文 0 秒通用保护压力测试（英文模型直推中文）</h3>
-          <div class="audio-grid">
-            <div class="audio-card"><div class="audio-title"><span>原始中文原声</span><span class="badge badge-info">Raw</span></div><audio controls src="${fixUrl(m.zh.raw)}"></audio></div>
-            <div class="audio-card"><div class="audio-title"><span>0秒通用保护后中文</span><span class="badge badge-info">STOI 0.852</span></div><audio controls src="${fixUrl(m.zh.prot)}"></audio></div>
-            <div class="audio-card bad"><div class="audio-title"><span>OV2 克隆原中文</span><span class="badge badge-bad">基线 0.752</span></div><audio controls src="${fixUrl(m.zh.clone_raw)}"></audio></div>
-            <div class="audio-card"><div class="audio-title"><span>OV2 克隆保护中文</span><span class="badge badge-info">降至 0.579</span></div><audio controls src="${fixUrl(m.zh.clone_prot)}"></audio></div>
-          </div>
-        `;
-      }
-      document.getElementById("galleryBody").innerHTML = html;
-    }
-
-    init();
+    (function init() {
+      populateApiAndLinks();
+      setupDropzone();
+      checkMicSecurityUI();
+      onParamsChange();
+      renderGallery();
+      refreshHealth();
+      loadCases();
+      const h = (window.location.hash || "").replace("#", "");
+      if (["overview", "studio", "cases", "gallery", "api", "readme"].includes(h)) switchTab(h);
+    })();
   </script>
 </body>
 </html>

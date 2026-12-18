@@ -1,7 +1,8 @@
 # VSMask & VSMask v2：实时防 AI 语音克隆内容保护系统（非开源论文从零复现与前沿机理升级）
 
-> 《语音识别与合成》课程大作业 · **真非开源单题路线（表内编号 `R044 / A037`）**  
-> 原论文：**VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation**（ACM WiSec 2023, `arXiv:2305.05736`）
+> 《语音识别与合成》课程大作业 · **真非开源单题路线（表内编号 `R044 / A037`）**（姐妹开源项目见 [DP-VOXLET-Sou-Soo](https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo)）  
+> 原论文：**VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation**（ACM WiSec 2023, `arXiv:2305.05736`）  
+> **华为云在线演示**：https://119.3.239.200/vsmask/ （支持 HTTPS 浏览器录音、真实 Opus 压缩与 OpenVoice V2 克隆攻防测试；直连端口：http://119.3.239.200:8000/ ；Swagger 文档：https://119.3.239.200/vs/docs ）
 
 本项目从零完成了无官方开源代码的 **VSMask（2023）** 核心算法实现、20 说话人全量论文主实验复现，并进一步针对 2024–2026 现代零样本语音克隆（`OpenVoice V2`、`NaturalSpeech 3 FACodec`）与真实通信压缩/降噪信道（微信级 `Opus 16k/12k`、`MetricGAN+`），系统推进了 **VSMask v2 五阶段机理级演进**、**Web 实时攻防演示平台**与**华为云纯 CPU 离线一键部署方案**。
 
@@ -64,14 +65,17 @@
 │   └── exp4_generate_all_figures.py           # 案例可视化：一键生成 6 张 300 DPI 高清论文图
 ├── frontend/                                  # 交互式 Web 实时攻防演示平台（FastAPI）
 │   ├── app.py                                 # 支持 GPU/纯CPU、上传/录音、Opus模拟与 OV2 攻击裁决
-│   ├── static/index.html                      # 零外链纯离线单页前端（含实验室、图表、盲听台）
+│   ├── static/                                # 零外链冷瓷极简独立前端（在线防护/原生PCM录音/案例矩阵/6图浏览/独立README）
 │   └── test_smoke.py                          # GPU + 纯 CPU 端到端自动化接口冒烟测试
 ├── deploy/                                    # 华为云平台离线一键部署套件
+│   ├── nginx_speech_portal.conf               # Nginx 80/443 HTTPS 双论文独立前端与 API 反向代理配置
 │   ├── prepare_cloud_bundle.py                # 自动打包最小离线部署包（零海外网络依赖）
 │   ├── setup_huawei_ecs.sh                    # Ubuntu 22.04 ECS 一键装环境 + systemd 后台常驻
 │   ├── requirements_cloud_cpu.txt             # 精简纯 CPU 依赖清单
 │   ├── Dockerfile / docker-compose.yml        # 容器化部署配置
 │   └── DEPLOY_GUIDE.md                        # 华为云 ECS / Docker / ModelArts 详细部署文档
+├── report/                                    # 课程大作业完整项目报告（PDF + Markdown）
+├── slides/                                    # 最终 18 页验收 PPT（PDF + 逐页演讲稿）
 ├── outputs/
 │   ├── figures/                               # 6 张 300 DPI 高清实验配图及索引
 │   └── v2_listening_demo/                     # 离线交互对比试听台（index.html + audio/）
@@ -131,8 +135,14 @@ python frontend/app.py --host 0.0.0.0 --port 8000 --device cpu
 python frontend/test_smoke.py
 ```
 
-### 3. 一键部署至华为云 ECS
-详见完整指南 [deploy/DEPLOY_GUIDE.md](deploy/DEPLOY_GUIDE.md)：
+### 3. 华为云在线地址与一键部署
+本项目已部署上线至华为云 ECS（Ubuntu 22.04，配置 `systemd` 开机自启与 Nginx 80/443 HTTPS 反向代理）：
+- **VSMask v2 独立前端（HTTPS，支持浏览器录音）**：https://119.3.239.200/vsmask/
+- **直连端口访问**：http://119.3.239.200:8000/
+- **OpenAPI Swagger 文档**：https://119.3.239.200/vs/docs
+- **双论文总入口**：https://119.3.239.200/
+
+完整自部署指南见 [deploy/DEPLOY_GUIDE.md](deploy/DEPLOY_GUIDE.md) 及 [deploy/nginx_speech_portal.conf](deploy/nginx_speech_portal.conf)：
 ```bash
 # 本地生成 100% 离线自包含部署包（无需云端访问 HuggingFace/GitHub）
 python deploy/prepare_cloud_bundle.py
