@@ -92,21 +92,13 @@
 \sloppy
 
 % ==============================================================================
-% 论文标题与摘要区
+% 论文标题区
 % ==============================================================================
 \begin{center}
   \vspace*{1mm}
   {\zihao{-2}\heiti 生成式语音克隆时代的语音隐私保护：\\可证明说话人匿名化与实时主动微扰的复现、分析与改进}\\[3.2mm]
-  {\zihao{5}\songti 王宇豪\quad（学号：1120241065）}\\[1.0mm]
+  {\zihao{5}\songti 王宇豪\quad（学号：1120241065）}\\[2.0mm]
 \end{center}
-
-\vspace{1mm}
-\begin{quote}
-  \zihao{-5}\linespread{1.36}\selectfont
-  \noindent{\heiti 摘\quad 要：}现代零样本语音克隆模型仅需 3 至 5 秒参考语音即可合成高相似度的目标说话人声音，在离线录音公开共享与实时语音通话两类常见场景中带来声纹隐私风险。围绕这两类场景，本文分别对开源说话人匿名化方法 \textbf{DP-VOXLET}（arXiv 2026）与未开源的实时抗语音克隆方法 \textbf{VSMask}（ACM WiSec 2023）开展了复现、问题分析、改进实验与在线系统部署。在 DP-VOXLET 研究中，本文在 LibriSpeech 数据集上复现了基于 $\mu$-高斯差分隐私（$\mu$-GDP）的主实验与模块消融实验。当把该方法迁移至离散语音编解码模型 NaturalSpeech 3（FACodec）时，合成语音出现严重失真，词错误率（WER）由 $6.09\%$ 上升至 $26.43\%\text{--}30.97\%$。通过检查训练代码和统计潜变量分布，本文定位出两项原因：一是变分自编码器（VAE）训练损失中重构误差求和与 KL 散度求均值混用，导致单样本 KL 正则权重被隐式缩小 $1536$ 倍，二是加噪后的 $\pm 1$ 区间截断使 $73.3\%\text{--}74.3\%$ 的潜变量分量集中在截断边界，引起解码后的说话人嵌入向量范数偏离预训练分布。本文统一了证据下界（ELBO）损失的归一化尺度，并采用基于先验方差匹配的线性缩放替代区间硬截断，在不增加隐私预算消耗的前提下消除了边界堆积，使 $\sigma=5.0$ 下的 WER 降至 $5.79\%$。此外，本文修正了原论文误用欧氏球半径 $U$ 代替直径 $2U$ 计算全局敏感度的偏差。针对匿名语音的基频（$F_0$）特征仍保留部分说话人信息、以及对同一说话人 5 条匿名语句的嵌入取平均后等错误率（EER）降至 $4.67\%$ 的问题，本文在语音转换编码前对半音尺度的基频轨迹施加高斯差分隐私随机平移，并根据组合定理核算总隐私预算，使 3 句和 5 句平均验证下的 EER 分别提高至 $26.67\%$ 与 $13.67\%$。在 VSMask 研究中，本文根据原论文公式与网络维度表从零实现了 $8.39\text{M}$ 参数的因果滑动窗口预测网络与 $1.65\text{ s}$ 句首通用扰动头，在 VCTK 20 位说话人（160 组转换配对）上将克隆攻击成功率（ASR）从 $83.12\%$ 降至 $1.25\%$，GPU 单窗推理耗时 $4.02\text{ ms}$。针对该方法在 2024 年零样本克隆模型与 Opus 有损语音编码下攻击成功率反弹的问题，本文通过固定梅尔谱加性扰动方式、更换训练替代编码器的控制变量实验证明：改用 OpenVoice V2 训练并不能降低未见模型 NaturalSpeech 3 的攻击成功率（仍为 $58.33\%$），且使 WER 恶化至 $15.38\%$。结合频带相关性分析可知，梅尔谱加性扰动集中在高频段与静音段，经有损编码或语音降噪后高频分量大量衰减，同时静音段存在明显背景噪声（信噪比为 $-1.58\text{ dB}$）。为此，本文在全程仅使用 2019 年 AdaIN-VC 编码器监督的黑盒条件下提出三项改进：一是改用保持相位不变的短时频谱包络乘性滤波与短时能量静音门控，使扰动集中于有声段谐波与共振峰频带。二是用异性别说话人嵌入高斯分布的闭式 Bhattacharyya 距离替代单一随机目标说话人匹配，消除了个体防御效果波动，使 8 位测试说话人在 OpenVoice V2 + Opus 16 kbps 下的平均攻击成功率从 $54.17\%$ 降至 $8.33\%$，PESQ 提高至 $2.65$。三是将滤波控制量分解为静态分量与动态预测分量，并引入特征线性调制（FiLM）训练多说话人共享网络，将 $1.6\text{ s}$ 静音停顿后语段的 OpenVoice V2 攻击成功率从 $54.17\%$ 降至 $12.50\%$，同时实现无需预注册的实时保护（纯 CPU 单窗耗时 $49.3\text{--}57.0\text{ ms}$），最后通过分性别双分支实验分析了共享解码器在男女相反低频滤波方向下的梯度干扰原因。两套系统均已部署至华为云在线平台。\\[1.2mm]
-  \noindent{\heiti 关键词：}语音隐私保护\quad 零样本语音克隆\quad 说话人匿名化\quad 高斯差分隐私\quad 对抗样本\quad 频谱包络滤波\quad Bhattacharyya 距离\quad 特征线性调制
-\end{quote}
-\vspace{1.5mm}
 
 % ==============================================================================
 % 1 绪论
@@ -798,6 +790,7 @@
 % ==============================================================================
 % 4 华为云在线交互系统功能展示
 % ==============================================================================
+\newpage
 \section{华为云在线交互系统功能展示}
 
 两套论文系统已常驻部署于华为云弹性云服务器（访问地址：\url{https://119.3.239.200/}），通过 Nginx 配置 HTTPS 反向代理以支持浏览器麦克风调用，并由 \texttt{systemd} 守护进程维持双后端独立运行。在线平台按交互功能划分为以下六个模块。
@@ -805,100 +798,112 @@
 \subsection{统一导航门户}
 平台首页提供两篇论文独立子系统的统一访问入口，汇总展示离线说话人匿名化（DP-VOXLET）与实时流式抗语音克隆（VSMask）的核心指标概览与跳转链接。两个子系统的前端页面与后端推理路由相互独立，可分别进入测试。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \includegraphics[width=0.68\textwidth]{figures/cloud_01_portal.png}
+  \includegraphics[width=0.58\textwidth]{figures/cloud_01_portal.png}
   \caption{华为云双论文在线系统统一导航门户界面}
   \label{fig:cloud_m1_portal}
+  \vspace{-2.0mm}
 \end{figure}
 
 \subsection{DP-VOXLET 在线匿名化推理与声学对比分析}
 该模块支持上传常见格式音频、麦克风现场录音或选择预置样例，可在四种模型配置间切换并调节噪声尺度 $\sigma$，前端同步计算修正 $2U$ 口径下的隐私参数 $\mu$ 与理论 EER 下界。推理完成后直接输出原声与匿名音频播放器、ECAPA-TDNN 声纹相似度变化、Whisper 识别文本以及波形、基频轨迹和梅尔频谱对比图。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \begin{minipage}[t]{0.475\textwidth}
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (a) 音频输入、模型参数设置与理论下界实时计算}\\[3pt]
+    {\zihao{-5} (a) 音频输入、模型配置与理论下界计算}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_02_dpvox_input.png}
-  \end{minipage}\hspace{0.025\textwidth}%
-  \begin{minipage}[t]{0.475\textwidth}
+  \end{minipage}\hspace{0.03\textwidth}%
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (b) 匿名音频输出、声纹相似度与波形/基频/梅尔谱对比}\\[3pt]
+    {\zihao{-5} (b) 匿名语音输出与波形、基频、梅尔谱对比}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_03_dpvox_output.png}
   \end{minipage}
   \caption{DP-VOXLET 在线匿名化推理模块界面}
   \label{fig:cloud_m2_dpvox}
+  \vspace{-2.0mm}
 \end{figure}
 
 \subsection{VSMask 实时防克隆处理与在线克隆攻击验证}
 该模块支持在“0 秒免注册通用版”、“机制 A+C 主力版”与“2023 原版”之间切换，并可调用服务端 FFmpeg 模拟 Opus 16 kbps / 12 kbps 有损语音压缩信道。处理完成后同步展示单窗流式时延、PESQ/STOI 音质指标与三联时频调制残差谱，并支持一键调用 OpenVoice V2 发起在线零样本克隆测试，直观对比原声与防护音频的声纹得分与拦截结果。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \begin{minipage}[t]{0.475\textwidth}
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (a) 防护模型、说话人权重与 Opus 有损信道配置}\\[3pt]
+    {\zihao{-5} (a) 防护模型、说话人权重与有损信道设置}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_06_vsmask_input.png}
-  \end{minipage}\hspace{0.025\textwidth}%
-  \begin{minipage}[t]{0.475\textwidth}
+  \end{minipage}\hspace{0.03\textwidth}%
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (b) 三联语谱残差图与 OpenVoice V2 在线克隆拦截验证}\\[3pt]
+    {\zihao{-5} (b) 三联语谱残差图与在线克隆拦截结果}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_07_vsmask_output.png}
   \end{minipage}
   \caption{VSMask 实时防克隆处理与在线克隆攻击验证模块界面}
   \label{fig:cloud_m3_vsmask}
+  \vspace{-2.0mm}
 \end{figure}
 
 \subsection{多版本与跨压缩信道案例对比试听}
 两个子系统均内置了预生成的典型男女声对比案例库，支持无需等待直接并排试听。其中 DP-VOXLET 提供同一语句在 6 种基线、消融与改进配置下的匿名语音对比列表，VSMask 提供各防护方案在无损与 Opus 16k 压缩条件下对抗 OpenVoice V2 和 NaturalSpeech 3 的克隆音频与验证判定矩阵。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \begin{minipage}[t]{0.475\textwidth}
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (a) DP-VOXLET 六种模型配置匿名语音对比试听列表}\\[3pt]
+    {\zihao{-5} (a) DP-VOXLET 六种配置对比试听列表}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_04_dpvox_cases.png}
-  \end{minipage}\hspace{0.025\textwidth}%
-  \begin{minipage}[t]{0.475\textwidth}
+  \end{minipage}\hspace{0.03\textwidth}%
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (b) VSMask 多防护版本跨 Opus 信道克隆对比试听矩阵}\\[3pt]
+    {\zihao{-5} (b) VSMask 跨信道多模型克隆试听矩阵}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_08_vsmask_cases.png}
   \end{minipage}
   \caption{双子系统内置案例对比试听模块界面}
   \label{fig:cloud_m4_cases}
+  \vspace{-2.0mm}
 \end{figure}
 
 \subsection{在线实验图表库与浏览器麦克风录音}
 “实验图表”模块按核心复现与拓展改进分类整理了全部定量评测曲线、消融对比图与嵌入分布图，支持点击放大查看实验说明。“麦克风录音”子模块基于浏览器音频接口采集现场人声并上传推理，当检测到 HTTP 访问时自动提示一键切换至 HTTPS 加密地址以开启麦克风权限。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \begin{minipage}[t]{0.475\textwidth}
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (a) 复现与改进实验高清图表分类查阅画廊}\\[3pt]
+    {\zihao{-5} (a) 实验图表分类查阅画廊}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_05_dpvox_charts.png}
-  \end{minipage}\hspace{0.025\textwidth}%
-  \begin{minipage}[t]{0.475\textwidth}
+  \end{minipage}\hspace{0.03\textwidth}%
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (b) 浏览器麦克风实时录音采集与 HTTPS 切换引导}\\[3pt]
+    {\zihao{-5} (b) 浏览器麦克风实时录音与 HTTPS 引导}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_09_mic_record.png}
   \end{minipage}
   \caption{在线实验图表查阅与浏览器麦克风实时录音模块界面}
   \label{fig:cloud_m5_charts_mic}
+  \vspace{-2.0mm}
 \end{figure}
 
 \subsection{开放 REST 上传接口与在线项目说明文档}
 “上传接口”模块公开了音频处理、在线克隆测试与状态查询的标准 REST API 参数表、命令行调用示例及在线 Swagger 接口文档入口。配套的“项目说明”模块以结构化网页文档形式汇总了论文复现背景、改进机制要点与在线测试操作说明。
 \begin{figure}[H]
+  \vspace{-1.5mm}
   \centering
-  \begin{minipage}[t]{0.475\textwidth}
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (a) 标准 REST 音频上传接口列表与命令行调用示例}\\[3pt]
+    {\zihao{-5} (a) 标准 REST 上传接口表与调用示例}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_10_rest_api.png}
-  \end{minipage}\hspace{0.025\textwidth}%
-  \begin{minipage}[t]{0.475\textwidth}
+  \end{minipage}\hspace{0.03\textwidth}%
+  \begin{minipage}[t]{0.435\textwidth}
     \centering
-    {\zihao{-5} (b) 内置项目说明文档与改进机制导览页}\\[3pt]
+    {\zihao{-5} (b) 内置项目说明文档与改进机制导览}\\[2pt]
     \includegraphics[width=\textwidth]{figures/cloud_11_readme.png}
   \end{minipage}
   \caption{开放 REST 上传接口与在线项目说明文档模块界面}
   \label{fig:cloud_m6_api_docs}
+  \vspace{-1.0mm}
 \end{figure}
 
 % ==============================================================================
@@ -1020,7 +1025,7 @@ Fan W, et al. De-AntiFake: Rethinking the protective perturbations against voice
 % ==============================================================================
 % 附录：开源仓库、部署地址与成员分工说明
 % ==============================================================================
-\newpage
+\vspace{4.5mm}
 \noindent{\zihao{4}\heiti 附录：代码仓库、在线演示地址与成员贡献说明}
 \vspace{1.2mm}
 
