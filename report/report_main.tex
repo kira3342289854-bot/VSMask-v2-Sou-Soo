@@ -99,7 +99,8 @@
 \begin{center}
   \vspace*{1mm}
   {\zihao{-2}\heiti 生成式语音克隆时代的语音隐私保护：\\可证明说话人匿名化与实时主动微扰的复现、诊断与改进}\\[3.5mm]
-  {\zihao{5}\kaishu 《语音识别与合成》课程项目研究报告（2026 年秋季学期）}\\[1.5mm]
+  {\zihao{5}\kaishu 《语音识别与合成》课程项目研究报告（2026 年秋季学期）}\\[1.6mm]
+  {\zihao{5}\songti 王宇豪\quad（学号：1120241065）}\\[0.8mm]
 \end{center}
 
 \vspace{1mm}
@@ -873,7 +874,7 @@ DP-VOXLET 原论文将自身定位为兼容多种现代解耦语音底座的通�
 % 参考文献（完整涵盖两篇复现原文、PPT 精选 4 篇核心机制文献、6 篇关键调研文献及评测基准）
 % ==============================================================================
 \begin{thebibliography}{99}
-\zihao{-5}\setlength{\itemsep}{1.2pt}
+\zihao{-5}\linespread{1.24}\selectfont\setlength{\itemsep}{0.8pt}
 
 \bibitem{chou2019adainvc}
 Chou J C, Yeh C C, Lee H Y. One-shot voice conversion by separating speaker and content representations with instance normalization[C]//Proceedings of Interspeech. 2019: 664-668.
@@ -950,25 +951,23 @@ Fan W, et al. De-AntiFake: Rethinking the protective perturbations against voice
 \noindent{\zihao{5}\heiti 1. 代码仓库、模型权重与华为云在线演示清单}
 \begin{itemize}\setlength{\itemsep}{1.2pt}\setlength{\topsep}{2pt}
   \zihao{-5}
-  \item 华为云 HTTPS 统一门户与双独立在线系统：\url{https://119.3.239.200/}（内含 DP-VOXLET 在线匿名化站与 VSMask v2 实时抗克隆站）
-  \item 论文一（DP-VOXLET 复现、潜空间校正与 DP-Pitch 拓展）开源仓库：\url{https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo}
-  \item 论文二（VSMask 无源码从零复现与 VSMask v2 改进）开源仓库：\url{https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo}
-  \item 自研训练权重与预训练底座云端下载（GitHub Releases \texttt{v1.0-weights}，各仓库均内置 \texttt{python deploy/download\_weights.py} 一键拉取）：\\
-  \url{https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo/releases/tag/v1.0-weights}\\
-  \url{https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights}
+  \item 华为云 HTTPS 统一门户与双独立在线系统：\url{https://119.3.239.200/}（内含 DP-VOXLET 站与 VSMask v2 站）
+  \item 论文一（DP-VOXLET）开源仓库：\url{https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo}（权重：\texttt{releases/tag/v1.0-weights}）
+  \item 论文二（VSMask v2）开源仓库：\url{https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo}（权重：\texttt{releases/tag/v1.0-weights}）
+  \item 云端权重一键拉取：两套仓库均内置 \texttt{python deploy/download\_weights.py --china-mirror} 自动下载与校验脚本
 \end{itemize}
 
 \vspace{1.0mm}
-\noindent{\zihao{5}\heiti 2. 团队成员贡献说明（严格遵循课程大作业每人 50 字以内规范，提交前填入姓名与学号）}
+\noindent{\zihao{5}\heiti 2. 团队成员贡献说明（每人 50 字以内）}
 
 \begin{center}
   \vspace{-1mm}
   \zihao{-5}
-  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{3.0cm}p{9.2cm}@{}}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{3.8cm}p{8.4cm}@{}}
     \toprule
     \textbf{成员角色} & \textbf{姓名与学号} & \textbf{个人核心工作简述（50 字以内）} \\
     \midrule
-    独立完成（单人组） & {[}姓名 / 学号{]} & 独立完成无源码 VSMask 从零复现与三项改进、DP-VOXLET 复现与两项改进、双站前端开发及华为云部署。 \\
+    独立完成（单人组） & 王宇豪（1120241065） & 独立完成无源码 VSMask 从零复现与三项改进、DP-VOXLET 复现与两项改进、双站前端开发及华为云部署。 \\
     \bottomrule
   \end{tabular*}
 \end{center}
