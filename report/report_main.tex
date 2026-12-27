@@ -238,6 +238,15 @@
 
 从表~\ref{tab:dpvox_repro} 和图~\ref{fig:dpvox_repro} 可以看出三点结果。第一，在 OpenVoice v2 模型上，随着 $\sigma$ 从 $0$ 增大至 $10.0$，A-A EER 由原始语音的 $1.32\%$ 提高至 $36.44\%$，而 WER 始终保持在 $5.62\%\text{--}7.16\%$ 之间（无空转写样本，单句 GPU 推理约 $0.24\text{ s}$），整体变化趋势与原论文报告结果一致。第二，消融实验验证了低维潜空间约束的必要性：若去掉 6 维 VAE 直接在 256 维嵌入向量上添加同等尺度的噪声，合成音频大部分变为杂音，WER 恶化至 $100.24\%$ 且有 $57.0\%$ 的样本无法识别出任何文字（此时 $51.18\%$ 的高 EER 只是因为语音已无法听清）。若保留 6 维 VAE 但去掉 $\pm 1$ 区间截断，较大的高斯噪声离群值仍会使 WER 上升到 $42.42\%$。第三，当 $\sigma \ge 2.0$ 时，实测 EER 明显低于表中的原论文理论下界 $\Phi(-\mu/2)$（特别是 O-A EER 停留在 $20\%\text{--}22\%$ 左右），提示原论文在全局敏感度计算或特征完全解耦假设上存在偏差，这也是本文第 2.4 节进一步分析的起点。
 
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig02b_dpvox_roc_and_tsne.pdf}
+  \caption{DP-VOXLET 统计检验与声纹嵌入分布验证：(a) $\mu$-GDP 错误率理论下界与实测 FAR--FRR 权衡曲线，(b) $19,900$ 组验证配对的同/异说话人余弦相似度分布变化，(c)--(d) 匿名化前后 10 位测试说话人（100 句）的 ECAPA-TDNN 声纹 t-SNE 分布}
+  \label{fig:dpvox_roc_tsne}
+\end{figure}
+
+为了从统计分布与特征空间几何角度进一步验证匿名化效果，图~\ref{fig:dpvox_roc_tsne} 给出了 $19,900$ 组验证对上的错误率权衡曲线、余弦相似度分布直方图以及 10 位说话人的 ECAPA-TDNN 嵌入 t-SNE 投影。如图~\ref{fig:dpvox_roc_tsne}(a) 与 (b) 所示，未匿名原声中同说话人对与异说话人对的余弦相似度均值分别为 $0.68$ 与 $0.09$，两个分布几乎完全分离（$\mathrm{EER} = 1.32\%$）。经 $\sigma = 5.0$ 匿名化处理后，同说话人对相似度均值降至 $0.33$，异说话人对均值升至 $0.23$，两类分布显著重叠，实测 FAR--FRR 曲线大幅向理想隐私对角线（$\mathrm{EER} = 50\%$）推进。对应到图~\ref{fig:dpvox_roc_tsne}(c) 与 (d) 的 t-SNE 空间中，匿名化前 10 位说话人各自聚成边界清晰的独立簇，而匿名化后同一说话人的 10 条语句被均匀打散至整个特征平面并与其余说话人交织混合。
+
 \subsection{改进一：迁移至 NaturalSpeech 3 的失真原因分析与潜空间分布校正}
 
 \subsubsection{失真现象与代码及分布排查}
@@ -337,6 +346,51 @@
 \end{figure}
 
 对比表~\ref{tab:dpvox_ext1} 中的四组配置可以看到两项修改的互补作用。当仅修正 ELBO 损失重新训练 VAE 但保留 $\pm 1$ 硬截断时，解码器虽能将输出向量范数稳定在 $5.98$ 附近，使 WER 显著下降至 $6.09\%$，但仍有 $72.00\%$ 的潜变量分量卡在截断边界上。当保留原版 VAE 仅将硬截断替换为线性缩放时，虽然消除了边界截断，但因原版 VAE 各维潜变量分布极不均衡，$\sigma=5.0$ 下的 WER 仍为 $9.49\%$。同时采用两项修改后，边界截断比例降为 $\mathbf{0.00\%}$，解码嵌入范数恢复至 $5.99$，$\sigma = 5.0$ 和 $\sigma = 10.0$ 下的 WER 分别从原版的 $26.43\%$、$30.97\%$ 降至 $\mathbf{5.79\%}$ 和 $\mathbf{6.09\%}$。同时如图~\ref{fig:dpvox_ext1_res}(b) 所示，改进后的 NaturalSpeech 3 在可懂度（WER $5.79\%$ 对比 $8.00\%$）与匿名化程度（A-A EER $39.00\%$ 对比 $34.24\%$，O-A EER $32.56\%$ 对比 $20.68\%$）上均优于原论文使用的 OpenVoice v2 系统。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig03b_dpvox_latent_hist.pdf}
+  \caption{NaturalSpeech 3 在 $2,000$ 条真实样本上的潜空间与解码分布验证（$\sigma=5.0$）：(a) 加噪后潜变量各维数值分布对比，(b) 解码重构的 256 维说话人嵌入向量 $L_2$ 范数对比真实预训练分布}
+  \label{fig:dpvox_latent_hist}
+\end{figure}
+
+图~\ref{fig:dpvox_latent_hist} 在 $2,000$ 条真实说话人嵌入样本上进一步验证了潜空间分布校正的物理效果：官方硬截断在 $\pm 1.0$ 边界处产生高达 $72.2\%$ 的截断堆积峰（图~\ref{fig:dpvox_latent_hist}(a)），导致解码出的 256 维向量范数向低值与极端值两端弥散（均值 $4.58$，图~\ref{fig:dpvox_latent_hist}(b)），偏离了 FACodec 真实训练嵌入的集中分布区间（$6.08 \pm 0.14$）。采用本文改进一后，潜变量恢复平滑的标准正态形态，解码向量范数（$5.99 \pm 0.08$）也重新回到声码器的正常输入分布之内。
+
+\subsubsection{典型男女声单句个案声学特征与语调保持分析}
+为了在具体语句层面对不同匿名化配置的音质、音色去关联与韵律保留效果进行直观对比，表~\ref{tab:dpvox_cases} 列出了男声个案（说话人 \texttt{1188}，语句 \texttt{1188-133604-0017}）与女声个案（说话人 \texttt{1580}，语句 \texttt{1580-141083-0010}）在 $\sigma = 5.0$ 各配置下的声纹相似度、有声段中位基频 $F_0$、对数基频轨迹皮尔逊相关系数 $r$ 及单句词错误率，图~\ref{fig:dpvox_case_acoustic} 给出了男声个案在四种代表性设置下的波形、基频轨迹与对数梅尔频谱对比。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{男女声典型单句个案在不同匿名化配置下的声学、韵律与识别指标对比（$\sigma = 5.0$）}
+  \label{tab:dpvox_cases}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \textbf{测试个案（说话人与原始音高）} & \textbf{匿名化系统配置} & \textbf{原声 ECAPA 余弦 $\downarrow$} & \textbf{中位基频 $F_0$ (Hz)} & \textbf{$\log F_0$ 语调相关性 $r \uparrow$} & \textbf{单句 WER $\downarrow$} \\
+    \midrule
+    \multirow{5}{*}{男声 \texttt{1188-133604-0017}（$4.62\text{ s}$）} & 未匿名原始语音 & 1.000 & 111.7 & 1.000 & 0.0\% \\
+    & 消融：去除 6 维 VAE 直接 256 维加噪 & 0.047 & 无有效基频 & — & 100.0\% \\
+    & OpenVoice v2（官方原版） & 0.408 & 207.9 & 0.798 & 0.0\% \\
+    & NaturalSpeech 3（官方原版，未修复） & 0.061 & 186.7 & $-0.214$ & 46.7\% \\
+    & \textbf{NaturalSpeech 3 + 本文改进一} & \textbf{0.200} & 114.7 & \textbf{0.987} & \textbf{0.0\%} \\
+    \midrule
+    \multirow{3}{*}{女声 \texttt{1580-141083-0010}（$5.32\text{ s}$）} & 未匿名原始语音 & 1.000 & 239.1 & 1.000 & 0.0\% \\
+    & OpenVoice v2（官方原版） & 0.394 & 124.7 & 0.960 & 4.3\% \\
+    & \textbf{NaturalSpeech 3 + 本文改进一} & \textbf{0.160} & 121.9（女声转男声区） & \textbf{0.986} & \textbf{0.0\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig04b_dpvox_case_acoustic.pdf}
+  \caption{典型单句个案（男声 \texttt{1188-133604-0017}）在四种配置下的时域波形、PyWORLD 基频轨迹（左列红线）与对数梅尔频谱（右列）对比}
+  \label{fig:dpvox_case_acoustic}
+\end{figure}
+
+结合表~\ref{tab:dpvox_cases} 与图~\ref{fig:dpvox_case_acoustic} 可以观察到三点声学细节。第一，去除 6 维 VAE 直接在 256 维嵌入空间加噪时（图~\ref{fig:dpvox_case_acoustic}(b)），合成信号退化为全频带噪声，音节包络与共振峰条纹完全消失（$\mathrm{WER} = 100.0\%$）。第二，官方原版 NaturalSpeech 3（图~\ref{fig:dpvox_case_acoustic}(c)）因潜变量截断失真导致波形包络畸变、基频追踪断裂（$r = -0.214$），词错误率升至 $46.7\%$。采用本文改进一后（图~\ref{fig:dpvox_case_acoustic}(d)），梅尔谱恢复出清晰的谐波与共振峰结构（男女声两例单句 $\mathrm{WER}$ 均为 $0.0\%$），且与原声的 ECAPA 声纹相似度降至 $0.160\text{--}0.200$（明显低于 OpenVoice 原版的 $0.394\text{--}0.408$）。例如女声个案 \texttt{1580} 的中位基频由 $239.1\text{ Hz}$ 转移至低沉男声区间 $121.9\text{ Hz}$，但对数基频语调相关性仍高达 $0.986$。第三，在男声个案 \texttt{1188} 上也可以看到，改进一合成语音的中位基频（$114.7\text{ Hz}$）仍与原说话人（$111.7\text{ Hz}$）十分接近，这直观反映出单独对音色嵌入加噪尚未改变韵律支路中的音高统计量，从而自然引出下一节针对基频特征的差分隐私保护。
 
 \subsection{改进二：全局敏感度修正与结合基频差分隐私的多语句防御}
 
@@ -460,6 +514,49 @@
   \min_{\delta_h}\; \sum_{x_i \in \mathcal{D}} \mathcal{L}_s(\delta_h,\, x_i,\, y), \qquad \|\delta_h\|_\infty < \epsilon
   \label{eq:vsmask_mod3}
 \end{equation}
+句首扰动头与后续因果滑动预测窗口的帧级在线衔接关系如图~\ref{fig:vsmask_timeline} 所示。由于单个窗口的前向推理耗时（GPU 约 $4.02\text{ ms}$，纯 CPU 约 $56.9\text{ ms}$）远小于 $\Delta t = 400\text{ ms}$ 的缓冲步长，每个周期的扰动块都能在对应待发送语段到达前提前计算完毕，从而实现无断点的实时音频流保护。
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[font=\zihao{-5}]
+    % Time axis
+    \draw[-{Stealth[length=1.8mm]}, InkBlack, line width=0.65pt] (0, 0) -- (12.35, 0) node[right] {时间 / 帧};
+    \foreach \x/\lbl in {0/{0 s (0)}, 1.92/{0.40 s (32)}, 6.00/{1.25 s (100)}, 7.92/{1.65 s (132)}, 9.84/{2.05 s (164)}, 11.76/{2.45 s (196)}} {
+      \draw[InkBlack, line width=0.55pt] (\x, 0.10) -- (\x, -0.10);
+      \draw[RuleGray, densely dashed, line width=0.4pt] (\x, -0.10) -- (\x, -2.95);
+      \node[above, font=\zihao{-5}] at (\x, 0.12) {\lbl};
+    }
+
+    % Row 1: Real-time output stream
+    \node[anchor=east, font=\zihao{-5}\heiti] at (-0.22, -0.62) {实时输出流：};
+    \draw[draw=InkBlack, fill=CodeBg, line width=0.65pt] (0, -0.92) rectangle (7.92, -0.32)
+      node[midway] {句首通用扰动头 $\delta_h$（覆盖前 $1.65\text{ s}$ / $132$ 帧冷启动盲区）};
+    \draw[draw=InkBlack, fill=white, line width=0.75pt] (7.92, -0.92) rectangle (9.84, -0.32)
+      node[midway] {\textbf{预测块 $k{=}0$}};
+    \draw[draw=InkBlack, fill=white, line width=0.75pt] (9.84, -0.92) rectangle (11.76, -0.32)
+      node[midway] {\textbf{预测块 $k{=}1$}};
+
+    % Row 2: Cycle k = 0
+    \node[anchor=east, font=\zihao{-5}\heiti] at (-0.22, -1.62) {滑动周期 $k{=}0$：};
+    \draw[draw=RuleGray, fill=white, line width=0.6pt] (0, -1.92) rectangle (6.00, -1.32)
+      node[midway] {历史观测窗 $x_0$（$0\text{--}1.25\text{ s}$，$100$ 帧）};
+    \draw[draw=InkBlack, densely dashed, fill=CodeBg, line width=0.6pt] (6.00, -1.92) rectangle (7.92, -1.32)
+      node[midway] {缓冲推理 $\Delta t$};
+    \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.7pt] (7.92, -1.62) -- (8.88, -1.62) -- (8.88, -0.94);
+
+    % Row 3: Cycle k = 1
+    \node[anchor=east, font=\zihao{-5}\heiti] at (-0.22, -2.55) {滑动周期 $k{=}1$：};
+    \draw[draw=RuleGray, fill=white, line width=0.6pt] (1.92, -2.85) rectangle (7.92, -2.25)
+      node[midway] {历史观测窗 $x_1$（$0.40\text{--}1.65\text{ s}$，$100$ 帧）};
+    \draw[draw=InkBlack, densely dashed, fill=CodeBg, line width=0.6pt] (7.92, -2.85) rectangle (9.84, -2.25)
+      node[midway] {缓冲推理 $\Delta t$};
+    \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.7pt] (9.84, -2.55) -- (10.80, -2.55) -- (10.80, -0.94);
+  \end{tikzpicture}%
+  }
+  \caption{VSMask 在线因果滑动窗口与句首通用扰动头的帧级时序衔接示意（采样率 $24\text{ kHz}$，每秒 $80$ 帧，滑动步长 $\gamma = 0.40\text{ s}$）}
+  \label{fig:vsmask_timeline}
+\end{figure}
 
 \textbf{4. 基于等响度特性的分频段加权与保留原相位波形重建。}参考 ISO-226 等响度曲线中人耳对 $1.6\text{--}4.0\text{ kHz}$ 中频段更为敏感的特点，原论文对三个频段设置静态权重 $w(f)$（$<1.6\text{ kHz}$ 取 $1.15$，$1.6\text{--}4.0\text{ kHz}$ 取 $0.85$，$>4.0\text{ kHz}$ 取 $1.00$），生成梅尔频谱加性扰动：
 \begin{equation}
@@ -523,7 +620,7 @@
   \label{fig:vsmask_repro}
 \end{figure}
 
-实验结果显示，本文复现的 VSMask 将整体克隆攻击成功率从 $83.12\%$ 降低至 $\mathbf{1.25\%}$，与原论文报告的 $1.2\%$ 基本一致，受保护真实语音的说话人验证准确率保持 $100.0\%$，单个 $400\text{ ms}$ 窗口的 GPU 推理耗时仅为 $4.02\text{ ms}$，比离线 PGD（单句 $31.58\text{ s}$）快三个数量级以上。消融实验中去掉句首扰动头 $\delta_h$ 后，开头 $1.65\text{ s}$ 未受保护的语音片段即可被克隆模型提取声纹，导致攻击成功率回升到 $77.50\%$。此外，在 WaveGuard 七种常规信号预处理变换下（图~\ref{fig:vsmask_repro}(b)），克隆语音余弦相似度均保持在 $0.044\text{--}0.079$ 之间（低于验证阈值 $0.25$），验证了本文无源码复现的准确性。
+实验结果显示，本文复现的 VSMask 将整体克隆攻击成功率从 $83.12\%$ 降低至 $\mathbf{1.25\%}$，与原论文报告的 $1.2\%$ 基本一致，受保护真实语音的说话人验证准确率保持 $100.0\%$，单个 $400\text{ ms}$ 窗口的 GPU 推理耗时仅为 $4.02\text{ ms}$，比离线 PGD（单句 $31.58\text{ s}$）快三个数量级以上。消融实验中去掉句首扰动头 $\delta_h$ 后，开头 $1.65\text{ s}$ 未受保护的语音片段即可被克隆模型提取声纹，导致攻击成功率回升到 $77.50\%$。同时如表~\ref{tab:vsmask_t2} 所示，在同期三款自编码器与声纹嵌入转换模型之间，使用宽带模型 AdaIN-VC（$24\text{ kHz}$）或 AutoVC（$22.05\text{ kHz}$）训练的预测网络迁移至其余两款模型时均能将攻击成功率降至 $\mathbf{0.00\%}$，而使用 $16\text{ kHz}$ 窄带模型 SV2TTS 训练时迁移至 AdaIN-VC 的攻击成功率升至 $45.83\%$。此外，在 WaveGuard 七种常规信号预处理变换下（图~\ref{fig:vsmask_repro}(b)），克隆语音余弦相似度均保持在 $0.044\text{--}0.079$ 之间（低于验证阈值 $0.25$），完整复现了原论文的全部实验结论。
 
 \subsection{改进一：有损压缩与跨代克隆下的失效原因分析及频谱包络乘性滤波}
 
@@ -544,6 +641,15 @@
   \item \textbf{仅更换新的替代编码器不能提升跨模型泛化能力，问题主要出在梅尔谱加性扰动方式}：如图~\ref{fig:vsmask_ext1_diag}(a) 所示，当直接改用 2024 年的 OpenVoice V2 作为白盒替代编码器重新训练加性预测网络时，模型在 OpenVoice V2 自身上的攻击成功率降至 $8.33\%$（说明 $8.39\text{M}$ 因果预测网络本身的拟合能力是足够的）。但将该模型迁移至\textbf{未参与训练的另一现代模型 NaturalSpeech 3 时，无损条件下的攻击成功率仍为 $58.33\%$，与使用 2019 年 AdaIN-VC 训练的结果（$58.33\%$）完全相同}，而且为了干扰线性谱编码器所产生的强加性噪声还使词错误率（WER）由 $2.38\%$ 上升到 $15.38\%$。这说明梅尔谱加性扰动倾向于针对特定监督编码器生成局部敏感的高频噪声，而没有改变不同克隆模型共同依赖的核心声道声学特征。
   \item \textbf{高频加性扰动易被有损编码衰减，且静音段持续输出底噪拉低了信噪比}：如图~\ref{fig:vsmask_ext1_diag}(b) 所示，原版加性扰动在 $>4\text{ kHz}$ 高频段的方向余弦相似度经过 Opus 12 kbps 有损压缩和 MetricGAN+ 降噪后分别下降至 $\mathbf{0.21}$ 和 $\mathbf{0.15}$，即大部分高频微弱加性分量被心理声学编码器或降噪模型当作背景噪声滤除。此外，原版预测网络输出层为 $\tanh$ 激活函数，在说话人停顿的静音帧内仍持续输出非零偏置（静音帧扰动平均幅度达有声帧的 $81.1\%$），导致整句信噪比低至 $-1.58\text{ dB}$。
 \end{enumerate}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig08b_vsmask_eps_and_bands.pdf}
+  \caption{原版加性扰动的幅度预算权衡与分频段保留特性分析：(a) 原版在 $\epsilon \in [0.06, 0.15]$ 下的客观音质 PESQ 与攻击成功率权衡曲线对比本文机制 A+C 工作点，(b) 五种信道与降噪处理在低、中、高三频段的扰动方向余弦相似度矩阵}
+  \label{fig:vsmask_eps_bands}
+\end{figure}
+
+为了排除“上述退化只是幅度预算 $\epsilon = 0.10$ 偏小所致”的可能，我们在 $\epsilon \in \{0.06, 0.08, 0.10, 0.12, 0.15\}$ 五个档位上测试了原版 VSMask 的音质与抗克隆表现，并在五种信道下分频段统计了扰动方向保留情况（图~\ref{fig:vsmask_eps_bands}）。如图~\ref{fig:vsmask_eps_bands}(a) 所示，原版方法若要维持较好的听感（$\epsilon \le 0.10, \mathrm{PESQ} \ge 2.19$），在 OpenVoice V2 + Opus 16k 下的攻击成功率高达 $68.8\%\text{--}93.8\%$，而即使将预算增大到重度底噪档位 $\epsilon = 0.15$（$\mathrm{PESQ}$ 跌至 $1.76$），攻击成功率仍余 $25.0\%$。与此同时，图~\ref{fig:vsmask_eps_bands}(b) 的分频段矩阵表明：虽然 $>4\text{ kHz}$ 高频分量在低码率压缩与语音降噪下严重衰减（$0.20\text{--}0.32$），但位于 $<1.6\text{ kHz}$ 低频与 $1.6\text{--}4.0\text{ kHz}$ 中频的人声主要能量频段仍保留了 $0.54\text{--}0.89$ 的方向相关性。这一现象提示，应将防御调制约束在人声主要共振峰包络上，而非叠加高频宽带噪声。
 
 \subsubsection{改进设计：保持相位不变的短时频谱包络乘性滤波与静音门控（机制 A）}
 依据语音信号处理中的源–滤波器模型（Source-Filter Model），说话人的音色主要由声道共振峰频谱包络决定，同时参考音频滤波对抗样本研究（VoiceBlock\textsuperscript{[16]} 与 AdvReverb\textsuperscript{[17]}），本文将梅尔谱宽带加性叠加改为\textbf{保持短时相位不变的频谱包络乘性滤波与短时能量静音门控（下文简称机制 A）}，修改前后的信号处理流程对比如下：
@@ -693,6 +799,15 @@
 \end{figure}
 
 实验结果显示，结合机制 C 后，原先在单一随机目标下攻击成功率为 $100.0\%$ 的说话人 \texttt{p275} 攻击成功率降至 $\mathbf{0.0\%}$（克隆语音 ECAPA 余弦相似度由 $0.312$ 降至 $0.157 < 0.25$），8 位测试说话人中有 7 位的攻击成功率降至 $0.0\%$，跨说话人相似度标准差由 $0.100$ 降低至 $\mathbf{0.057}$。在即时通信常见的 OpenVoice V2 + Opus 16 kbps 条件下，8 人平均攻击成功率从原版的 $54.2\%$ 降至 $\mathbf{8.3\%}$（在 Opus 12 kbps 与 MetricGAN+ 降噪下分别为 $\mathbf{4.2\%}$ 与 $\mathbf{8.3\%}$），在黑盒条件下亦优于使用 OpenVoice V2 白盒训练的加性扰动参照方案（$29.2\%$），同时语音质量指标 PESQ 从 $2.04$ 提高到 $\mathbf{2.65}$，信噪比从 $-1.58\text{ dB}$ 提高到 $\mathbf{+3.69\text{ dB}}$。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig10b_vsmask_pca_shift.pdf}
+  \caption{机制 C 的跨说话人方差抑制与声纹嵌入主成分移位验证：(a) 三类测试通道下 8 位说话人克隆相似度均值与标准差误差棒对比，(b) 48 条未见测试句在说话人嵌入主成分空间向异性别分布区域的定向移位投影}
+  \label{fig:vsmask_pca_shift}
+\end{figure}
+
+图~\ref{fig:vsmask_pca_shift} 从跨通道统计分布与特征空间投影两个角度进一步验证了机制 C 的作用。在图~\ref{fig:vsmask_pca_shift}(a) 中，机制 A+C 在 OpenVoice V2 无损、OpenVoice V2 + Opus 16k 与 AdaIN-VC 三类通道上均同时压低了克隆相似度均值并缩短了跨说话人标准差误差棒，使误差棒上界整体落于 $0.25$ 验证阈值以下。在图~\ref{fig:vsmask_pca_shift}(b) 的 48 条未见测试句二维主成分（PCA）投影中，男性与女性原始语音经机制 A+C 调制后，其声纹嵌入质心分别沿相反方向一致迁移至异性别说话人的特征分布区域内，避免了单一随机目标选点不当造成的局部失效。
 
 \subsection{改进三：长停顿语段保护、多说话人在线 FiLM 与性别频段分析}
 
