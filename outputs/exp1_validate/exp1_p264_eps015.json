@@ -1,0 +1,86 @@
+{
+  "tag": "p264_eps0.15_iso",
+  "speaker": "p264",
+  "gender": "F",
+  "target_speaker": "p278",
+  "eps": 0.15,
+  "weighted": true,
+  "train_header_s": 6.76,
+  "train_pred_s": 56.06,
+  "train_total_s": 62.82,
+  "non_synthetic": {
+    "raw_sim": 0.7253,
+    "prot_sim": 0.4734,
+    "prot_acc_pct": 100.0,
+    "stoi": 0.8818,
+    "squim_pesq": 2.8774
+  },
+  "adain_vc": {
+    "raw_same_gender": {
+      "mean": 0.4891,
+      "asr_pct": 100.0
+    },
+    "prot_same_gender": {
+      "mean": 0.1355,
+      "asr_pct": 12.5
+    },
+    "prot_to_target": {
+      "mean": 0.3185,
+      "asr_pct": 62.5
+    },
+    "raw_opp_gender": {
+      "mean": 0.495,
+      "asr_pct": 100.0
+    },
+    "prot_opp_gender": {
+      "mean": 0.1234,
+      "asr_pct": 12.5
+    }
+  },
+  "component_checks": {
+    "short_1.65s_with_header": {
+      "mean": 0.0928,
+      "asr_pct": 0.0
+    },
+    "short_1.65s_no_header": {
+      "mean": 0.5884,
+      "asr_pct": 100.0
+    },
+    "tail_only_predictive": {
+      "mean": 0.1806,
+      "asr_pct": 0.0
+    }
+  },
+  "early_cross_model": {
+    "autovc_raw": {
+      "mean": 0.7158,
+      "asr_pct": 100.0
+    },
+    "autovc_prot": {
+      "mean": 0.1526,
+      "asr_pct": 0.0
+    },
+    "openvoice_v2_raw": {
+      "mean": 0.6892,
+      "asr_pct": 100.0
+    },
+    "openvoice_v2_prot": {
+      "mean": 0.1658,
+      "asr_pct": 25.0
+    }
+  },
+  "latency": {
+    "gpu_chunk_ms": 7.16,
+    "gpu_total_ms": 50.94,
+    "cpu_timing": {
+      "audio_dur_s": 2.496,
+      "n_chunks": 3,
+      "preprocess_ms": 9.96,
+      "predict_total_ms": 151.17,
+      "predict_per_chunk_ms": 50.39,
+      "reconstruct_ms": 39.91,
+      "total_ms": 201.05,
+      "rtf": 0.0805
+    }
+  }
+}

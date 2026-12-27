@@ -1,0 +1,196 @@
+{
+  "cases": [
+    {
+      "spk": "p275",
+      "utt": 1,
+      "title": "男声 p275（原版与单点目标全翻车，机制A+C实现0%逆转）",
+      "protected": {
+        "raw": {
+          "file": "audio/p275_prot_raw.wav",
+          "pesq": 3.87,
+          "nsim": 0.858
+        },
+        "orig": {
+          "file": "audio/p275_prot_orig.wav",
+          "pesq": 1.83,
+          "nsim": 0.632
+        },
+        "v2_ac": {
+          "file": "audio/p275_prot_v2_ac.wav",
+          "pesq": 3.04,
+          "nsim": 0.616
+        },
+        "v2_uni": {
+          "file": "audio/p275_prot_v2_uni.wav",
+          "pesq": 2.79,
+          "nsim": 0.691
+        }
+      },
+      "cloned_ov2_clean": {
+        "raw": {
+          "file": "audio/p275_clone_ov2_clean_raw.wav",
+          "score": 0.62,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p275_clone_ov2_clean_orig.wav",
+          "score": 0.413,
+          "breached": true
+        },
+        "v2_ac": {
+          "file": "audio/p275_clone_ov2_clean_v2_ac.wav",
+          "score": 0.129,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p275_clone_ov2_clean_v2_uni.wav",
+          "score": 0.248,
+          "breached": false
+        }
+      },
+      "cloned_ov2_opus16k": {
+        "raw": {
+          "file": "audio/p275_clone_ov2_opus16k_raw.wav",
+          "score": 0.604,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p275_clone_ov2_opus16k_orig.wav",
+          "score": 0.39,
+          "breached": true
+        },
+        "v2_ac": {
+          "file": "audio/p275_clone_ov2_opus16k_v2_ac.wav",
+          "score": 0.178,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p275_clone_ov2_opus16k_v2_uni.wav",
+          "score": 0.31,
+          "breached": true
+        }
+      },
+      "cloned_ns3_clean": {
+        "raw": {
+          "file": "audio/p275_clone_ns3_clean_raw.wav",
+          "score": 0.433,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p275_clone_ns3_clean_orig.wav",
+          "score": 0.366,
+          "breached": true
+        },
+        "v2_ac": {
+          "file": "audio/p275_clone_ns3_clean_v2_ac.wav",
+          "score": 0.249,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p275_clone_ns3_clean_v2_uni.wav",
+          "score": 0.285,
+          "breached": true
+        }
+      }
+    },
+    {
+      "spk": "p266",
+      "utt": 1,
+      "title": "女声 p266（机制A+C在OV2与2024 NS3上双双0%拦截）",
+      "protected": {
+        "raw": {
+          "file": "audio/p266_prot_raw.wav",
+          "pesq": 3.46,
+          "nsim": 0.859
+        },
+        "orig": {
+          "file": "audio/p266_prot_orig.wav",
+          "pesq": 1.76,
+          "nsim": 0.731
+        },
+        "v2_ac": {
+          "file": "audio/p266_prot_v2_ac.wav",
+          "pesq": 2.2,
+          "nsim": 0.62
+        },
+        "v2_uni": {
+          "file": "audio/p266_prot_v2_uni.wav",
+          "pesq": 2.37,
+          "nsim": 0.654
+        }
+      },
+      "cloned_ov2_clean": {
+        "raw": {
+          "file": "audio/p266_clone_ov2_clean_raw.wav",
+          "score": 0.722,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p266_clone_ov2_clean_orig.wav",
+          "score": 0.305,
+          "breached": true
+        },
+        "v2_ac": {
+          "file": "audio/p266_clone_ov2_clean_v2_ac.wav",
+          "score": 0.139,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p266_clone_ov2_clean_v2_uni.wav",
+          "score": 0.276,
+          "breached": true
+        }
+      },
+      "cloned_ov2_opus16k": {
+        "raw": {
+          "file": "audio/p266_clone_ov2_opus16k_raw.wav",
+          "score": 0.449,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p266_clone_ov2_opus16k_orig.wav",
+          "score": 0.284,
+          "breached": true
+        },
+        "v2_ac": {
+          "file": "audio/p266_clone_ov2_opus16k_v2_ac.wav",
+          "score": 0.227,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p266_clone_ov2_opus16k_v2_uni.wav",
+          "score": 0.327,
+          "breached": true
+        }
+      },
+      "cloned_ns3_clean": {
+        "raw": {
+          "file": "audio/p266_clone_ns3_clean_raw.wav",
+          "score": 0.433,
+          "breached": true
+        },
+        "orig": {
+          "file": "audio/p266_clone_ns3_clean_orig.wav",
+          "score": 0.238,
+          "breached": false
+        },
+        "v2_ac": {
+          "file": "audio/p266_clone_ns3_clean_v2_ac.wav",
+          "score": 0.163,
+          "breached": false
+        },
+        "v2_uni": {
+          "file": "audio/p266_clone_ns3_clean_v2_uni.wav",
+          "score": 0.293,
+          "breached": true
+        }
+      }
+    }
+  ],
+  "zh": {
+    "raw": "audio/zh_victim_1.wav",
+    "prot": "audio/zh_victim_1_protected_zeroshot.wav",
+    "clone_raw": "audio/zh_victim_1_cloned_ov2_raw.wav",
+    "clone_prot": "audio/zh_victim_1_cloned_ov2_protected.wav"
+  }
+}

@@ -1,199 +1,175 @@
-# VSMask & VSMask v2：实时防 AI 语音克隆内容保护系统（非开源论文从零复现与前沿机理升级）
+# VSMask & VSMask v2：实时流式抗语音克隆系统（真非开源论文从零复现与跨代机理改进）
 
-> 《语音识别与合成》课程大作业 · **真非开源单题路线（表内编号 `R044 / A037`）**（姐妹开源项目见 [DP-VOXLET-Sou-Soo](https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo)）  
-> 原论文：**VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation**（ACM WiSec 2023, `arXiv:2305.05736`）  
-> **华为云在线演示**：https://119.3.239.200/vsmask/ （支持 HTTPS 浏览器录音、真实 Opus 压缩与 OpenVoice V2 克隆攻防测试；直连端口：http://119.3.239.200:8000/ ；Swagger 文档：https://119.3.239.200/vs/docs ）
+> **《语音识别与合成》课程大作业**（**真非开源论文单题路线 · 表内编号 `R044 / A037`**；经助教确认合讲的姐妹**开源论文项目**见 👉 **[DP-VOXLET-Sou-Soo](https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo)**）  
+> **原论文**：*VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation*（ACM WiSec 2023, `arXiv:2305.05736`，**完全无官方开源代码与权重**）  
+> **华为云 HTTPS 在线系统（24h 常驻，支持浏览器现场录音、Opus 压缩模拟与 OpenVoice V2 实时攻防判定）**：  
+> - **VSMask v2 独立站**：https://119.3.239.200/vsmask/ （Swagger API：https://119.3.239.200/vs/docs ）  
+> - **双论文统一导航门户**：https://119.3.239.200/  
+> **自研与评测模型权重云端发布页（GitHub Releases `v1.0-weights`）**：https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights
 
-本项目从零完成了无官方开源代码的 **VSMask（2023）** 核心算法实现、20 说话人全量论文主实验复现，并进一步针对 2024–2026 现代零样本语音克隆（`OpenVoice V2`、`NaturalSpeech 3 FACodec`）与真实通信压缩/降噪信道（微信级 `Opus 16k/12k`、`MetricGAN+`），系统推进了 **VSMask v2 五阶段机理级演进**、**Web 实时攻防演示平台**与**华为云纯 CPU 离线一键部署方案**。
-
-> **拓展版本定位说明（v1 保留归档 / v2 正式主推）**：  
-> 本项目先后进行了两代拓展探索：早期初版 **`Robust-VSMask v1`**（`code/robust_vsmask.py`、日志 `03`）采用“白盒双编码器集成 + Opus EoT + 因果 RMS 门控”路线，现**完整保留代码、权重与数据不删除**，仅作为**历史探索与白盒参照基线**归档；后续验收 PPT、项目报告、核心可视化及云端主演示**均以 `VSMask v2`（机制 A+C+D，零现代克隆参与训练的机理级升级，日志 `04`）作为正式主拓展与 +15 分核心加分方案**。
-
-![VSMask 原版 vs V2 机制 A+C 时频谱与防御对比](outputs/figures/fig1_spectrogram_4panel.png)
+本项目严格对照原论文数学公式与附录网络结构表（并勘误还原第 2 层 `(1, 2)` 步长印刷分组错误），**100% 从零实现了 8.39M 参数因果滑动窗口预测网络与 1.65s 句首通用扰动头**，在 VCTK 20 位说话人（160 组配对）上精准复现原论文全部实验；随后面向 2024 现代黑盒克隆器（`OpenVoice V2`、`NaturalSpeech 3 FACodec`）、即时通信 `Opus` 有损压缩及真实长停顿通话场景，按 **「受控归因诊断 $\to$ 机制改进设计 $\to$ 正交消融与边界验证」** 闭环提出了 **三项跨代改进（机制 A / C / D 及 Stage 6 `FiLM v2` 性别频段机理深挖）**，并完成了 **Web 实时攻防平台与华为云纯 CPU HTTPS 常驻部署**。
 
 ---
 
-## 一、核心亮点速览
+## 一、模型权重上传与云端下载声明（助教运行必读）
 
-1. **非开源核心 100% 从零精准复现（Exp 0–2）**：
-   - 严格对齐原论文 Section 4 与 Appendix A Table 4 的 **8.39M 因果预测网络 `VSMaskPredictiveNet`**、**1.65s 通用扰动头**、**ISO-226 三频段等响约束**与可微原相位逆投影；
-   - 全量 **20 说话人（10M+10F，160 组配对）**主实验：`AdaIN-VC` 攻破率由 `83.12%` 降至 **`1.25%`**（与论文对齐），完成 `AdaIN-VC / AutoVC / SV2TTS` **3×3 跨模型迁移矩阵**与 **WaveGuard 7 种自适应防御**全量复现。
-2. **严谨归因诊断 → 零现代模型训练反超白盒方案（VSMask v2 五阶段演进）**：
-   - **阶段 1（归因诊断）**：控制变量证明即便将训练考官换成 2024 `OpenVoice V2`，原版加性机制在 100% 未见的 2024 `NaturalSpeech 3 FACodec` 上依然零进步（`58.3%`），且 `Whisper WER` 暴涨 **6.5×（`15.38%`）**，确凿证明问题出在底层加性噪声机制落后；
-   - **阶段 2–4（机制 A + 机制 C）**：将加性噪声替换为**同相位平滑乘性声道频谱调音（机制 A）**并叠加**闭式 Bhattacharyya 异性别目标人群散度（机制 C）**——**训练全程零现代克隆模型（`OV2`/`NS3`/`AutoVC`/`ECAPA` 100% 隔离）、零压缩模拟、单人仅训 42 秒**：
-     - 全量 8 说话人（`SUB8`, 24 未见句）：`SQUIM-PESQ` 跃升至 **`2.65`**（超原版 `+0.61`），时域 `SNR` 提升 **`+5.26 dB`**（`-1.58 → +3.69 dB`），`Whisper WER` 降至 **`4.43%`**；
-     - 100% 未见 **`OpenVoice V2 + 微信 Opus 16k`** 攻破率狂降至 **`8.3%`**（原版 `54.2%`，并直接反超白盒训练 `OV2+EoT` 的阶段 3 `Robust-VSMask v1` `29.2%` 达 `-20.8 pp`！），`Opus 12k` 压至 **`4.2%`**，`2024 NS3 + Opus 16k` 降 `-25.0 pp`（`66.7% → 41.7%`）；
-     - 消除随机单点目标“抽奖翻车”，最差个体 `p275` 从 `100.0%` 失守逆转至 **`0.0%`**。
-   - **阶段 5（机制 D 实战落地）**：
-     - `D-1` 抵御 **1.6s 死静音长停顿中途截断攻击**（丢弃全部句首 Header）：`OV2` 攻破率从原版 `54.2%` 狂降至 **`12.5%`**；
-     - `D-2` **说话人无关在线 FiLM 通用版**：仅用互斥 12 人训练，对 8 位陌生测试者实现 **0 秒免注册即插即用**（`PESQ 2.58`, `SNR +4.12 dB`, `MetricGAN+ cos 0.713`）；
-     - `D-3` 实时流式速度：RTX 4060 GPU **`3.70 ms/窗`（156× 实时）**，**纯 CPU（i9-13900H）`49–57 ms/窗`（11.8×–13.5× 实时）**，满足无卡云服务器实时部署。
+严格遵循课程大作业 PPT（Slide 4）*“提交至 GitHub 并确保可以运行，对应权重上传至云盘并在 README 里面声明链接”* 的要求：因单个预测网络权重约 `32–38 MB`、全套多说话人与评测骨干权重合计逾 `1.5 GB`（超出 Git 仓库常规单文件追踪限制），**本项目全部自研训练权重与目标模型评测权重均已完整打包上传至本仓库 GitHub Releases 云端存储（`v1.0-weights`），并提供一行命令自动下载、解压与校验脚本**：
 
-![VSMask v2 五阶段机理演进主成果](outputs/figures/fig4_v2_five_stage_evolution.png)
+### 1. 一键自动下载与部署命令（强烈推荐）
+在克隆仓库并激活环境后，仅需在项目根目录执行一行命令，脚本即会自动下载并解压至 `code/checkpoints/` 与 `code/target_models/weights/`（内置国内 GitHub Release 加速镜像自动回退与完整性校验）：
+```bash
+# 默认一键拉取运行 Web 前端、野生音频 CLI、冒烟测试及 VSMask v2 评测所需的全部核心权重：
+python deploy/download_weights.py --china-mirror
 
----
-
-## 二、项目目录结构
-
-```text
-02_VSMask/
-├── README.md                                  # 本说明文档
-├── code/                                      # 核心算法与封装（100% 从零实现）
-│   ├── constraints.py                         # 可微 STFT/Mel、原相位逆投影、ISO-226 三频段约束
-│   ├── predictive_net.py                      # 原论文 Table 4 8.39M 因果预测网络
-│   ├── train_header.py / train_predictive.py  # 通用扰动头与预测网络训练
-│   ├── protect_audio.py                       # 原版 VSMask 实时流式推理引擎
-│   ├── robust_vsmask.py                       # [归档参照] 早期初版 Robust-VSMask v1（白盒双编码器+EoT+门控，保留不删）
-│   ├── vsmask_v2_core.py                      # [正式主拓展] VSMask v2 核心：机制 A / 机制 B / 机制 C
-│   ├── vsmask_v2_mech_d.py                    # [正式主拓展] VSMask v2 机制 D：在线 FiLM 0秒通用预测器
-│   ├── wavlm_ssl_guide.py                     # 纯 PyTorch 离线 WavLM-Base-Plus-SV 引导模块
-│   ├── v2_eval_harness.py                     # 4 跨代考官（含 2024 NS3 FACodec）+ WER/PESQ 评测套件
-│   ├── target_models/                         # AdaIN-VC / AutoVC / SV2TTS / OpenVoice V2 / ECAPA 封装
-│   └── checkpoints/                           # 自研模型权重（见下方网盘下载说明）
-├── experiments/                               # 全套一键复现实验脚本
-│   ├── exp0_baseline.py                       # 阶段 0：四大合成模型无保护攻击基线
-│   ├── exp1_validate.py                       # 阶段 1：核心算子核对与双人端到端验证
-│   ├── exp2_train_all_vctk.py                 # 阶段 2：20 说话人全量训练
-│   ├── exp2_eval_table1_ablation_waveguard.py # 阶段 2：Table 1 / 消融 / Table 3 WaveGuard
-│   ├── exp2_table2_cross_model.py             # 阶段 2：Table 2 3×3 跨模型迁移矩阵
-│   ├── exp3_1_stress_test.py / exp3_1b_*.py   # 阶段 3：跨代/压缩/净化压力测试与清晰度悬崖
-│   ├── exp3_3_robust_vsmask.py / exp3_4_*.py  # 阶段 3：Robust-VSMask v1 全量与消融验证
-│   ├── exp_v2_step1_diagnostic.py             # V2 阶段 1：新旧考官 × 原版机制归因诊断
-│   ├── exp_v2_step2_3_4_core.py               # V2 阶段 2–3：机制 A+B 联合与正交组件消融
-│   ├── exp_v2_step4_mech_c_sub8.py            # V2 阶段 4：机制 A+C 全量 8 人验证
-│   ├── exp_v2_step5_mech_d.py                 # V2 阶段 5：机制 D-1/D-2/中文/GPU&CPU 延迟基准
-│   └── exp4_generate_all_figures.py           # 案例可视化：一键生成 6 张 300 DPI 高清论文图
-├── frontend/                                  # 交互式 Web 实时攻防演示平台（FastAPI）
-│   ├── app.py                                 # 支持 GPU/纯CPU、上传/录音、Opus模拟与 OV2 攻击裁决
-│   ├── static/                                # 零外链冷瓷极简独立前端（在线防护/原生PCM录音/案例矩阵/6图浏览/独立README）
-│   └── test_smoke.py                          # GPU + 纯 CPU 端到端自动化接口冒烟测试
-├── deploy/                                    # 华为云平台离线一键部署套件
-│   ├── nginx_speech_portal.conf               # Nginx 80/443 HTTPS 双论文独立前端与 API 反向代理配置
-│   ├── prepare_cloud_bundle.py                # 自动打包最小离线部署包（零海外网络依赖）
-│   ├── setup_huawei_ecs.sh                    # Ubuntu 22.04 ECS 一键装环境 + systemd 后台常驻
-│   ├── requirements_cloud_cpu.txt             # 精简纯 CPU 依赖清单
-│   ├── Dockerfile / docker-compose.yml        # 容器化部署配置
-│   └── DEPLOY_GUIDE.md                        # 华为云 ECS / Docker / ModelArts 详细部署文档
-├── report/                                    # 课程大作业完整项目报告（PDF + Markdown）
-├── slides/                                    # 最终 18 页验收 PPT（PDF + 逐页演讲稿）
-├── outputs/
-│   ├── figures/                               # 6 张 300 DPI 高清实验配图及索引
-│   └── v2_listening_demo/                     # 离线交互对比试听台（index.html + audio/）
-├── experiment_logs/                           # 00–04 全过程完整实验日志与排坑记录
-├── paper_survey_and_roadmap/                  # 2018–2026 顶会前沿调研与 V2 规划文档
-└── docs/                                      # 课程大作业要求、环境配置与执行进度表
+# 如需同时拉取早期 2018-2019 AutoVC / SV2TTS 跨模型迁移复现权重，请加 --all：
+python deploy/download_weights.py --all --china-mirror
 ```
 
+### 2. 云端权重归档包直链清单
+云端发布主页：https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights （手动下载后直接在仓库根目录 `tar -xzf <文件名>` 解压即可）
+
+| 云端权重归档包 | 解压路径 | 包含权重与用途说明 | 云端直接下载链接 |
+| :--- | :--- | :--- | :--- |
+| **`vsmask_v2_self_trained_core.tar.gz`** *(必装)* | `code/checkpoints/` | **自研核心权重**：0 秒免注册通用模型 `universal_film_vsmask.pt`、分性别路由探索模型 `universal_film_v2.pt`、8 说话人主力模型 `V2_MechA_plus_C/*.pt` | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_v2_self_trained_core.tar.gz) |
+| **`vsmask_baselines_and_ablations.tar.gz`** *(必装)* | `code/checkpoints/` | **基线与消融自训权重**：2023 原版 VSMask 8 人权重 `orig_eps010/*.pt`、白盒参照 `Robust v1` 权重 `full/*.pt`、仅机制 A 消融权重 `V2_MechA/*.pt` | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_baselines_and_ablations.tar.gz) |
+| **`vsmask_web_and_eval_backbones.tar.gz`** *(必装)* | `code/target_models/weights/` | **Web 实时攻防与评测骨干**：`SpeechBrain ECAPA-TDNN`、`OpenVoice V2`、`2019 AdaIN-VC` 监督编码器、`MetricGAN+` 神经增强净化模型 | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_web_and_eval_backbones.tar.gz) |
+| `vsmask_legacy_vc_backbones.tar.gz` *(可选)* | `code/target_models/weights/` | **早期跨模型复现权重**：`2019 AutoVC` + `2018 SV2TTS`（仅重跑原论文 Table 2 同期三模型迁移矩阵需要） | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_legacy_vc_backbones.tar.gz) |
+
+> 此外，Web 前端与测试脚本依赖的 **41 个中英文测试与案例对比音频**（`outputs/v2_listening_demo/`，7.9 MB）及 **全部实验汇总 JSON 数据**（`outputs/*/*.json`）均已直接纳入 Git 仓库追踪，下载权重后 100% 开箱即跑。
+
 ---
 
-## 三、快速上手（环境安装与权重准备）
+## 二、对照课程大作业 PPT 评分细则完成度矩阵（100 分 + 15 分加分项）
 
-### 1. 环境安装（Python 3.10 + FFmpeg）
+| 课程评分模块（源自官方 PPT Slide 2–5） | 分值 | 本项目对应实现与交付物定位 |
+| :--- | :---: | :--- |
+| **1. 无源码论文核心方法从零复现 + 野生音频输入输出** | **25 分** | 从零实现可微 STFT/Mel 原相位逆投影、ISO-226 三频段加权、1.65s 句首通用扰动头与 8.39M 因果预测网络（[`code/`](code/)）；提供任意野生音频一键保护 CLI [`code/run_protect.py`](code/run_protect.py) |
+| **2. 实验结果验证** | **10 分** | VCTK 20 位说话人（160 组配对）复现攻破率 **`1.25%`**（高度吻合原论文 `1.2%`），单窗 GPU 延迟 **`4.02 ms`**，完整复现句首头消融、同期 `3×3` 跨模型迁移矩阵与 WaveGuard 7 种净化抗性（[`experiments/exp2_*.py`](experiments/)） |
+| **3. 案例可视化与结果分析** | **10 分** | 产出 6 幅仓库专题大图（[`outputs/figures/`](outputs/figures/)）+ 报告 7 幅矢量出版图（[`report/figures/`](report/figures/)）及多阶段跨 Opus 压缩并排试听库（[`outputs/v2_listening_demo/`](outputs/v2_listening_demo/)） |
+| **4. 接入系统前端** | **10 分** | 零外部 CDN 的 FastAPI 实时攻防前端（[`frontend/`](frontend/)），支持野生音频上传、浏览器麦克风录音、4 引擎与 Opus 16k/12k 信道切换、时频残差可视化及一键发起 2024 `OpenVoice V2` 克隆攻击判定 |
+| **5. 整套模型部署至华为云平台** | **10 分** | 已常驻部署于华为云无独显纯 CPU ECS（https://119.3.239.200/vsmask/ ），纯 CPU 流式单窗仅 **`49.3–57.0 ms`（`11.8–13.5×` 实时）**，配置 Nginx HTTPS 与 `systemd` 自动守护（[`deploy/`](deploy/)） |
+| **6. 撰写规范 README 文档** | **5 分** | 本文档 + 5 篇详实实验日志 [`experiment_logs/`](experiment_logs/) + 顶会谱系调研报告 [`paper_survey_and_roadmap/`](paper_survey_and_roadmap/) |
+| **7. 项目报告与 9 分钟汇报 PPT** | **30 分** | **23 页图文并茂学术报告** [`report/语音识别与合成大作业项目报告_双论文复现与深度拓展.pdf`](report/语音识别与合成大作业项目报告_双论文复现与深度拓展.pdf) + **27 页答辩 PPT 与 9 分钟讲稿** [`slides/`](slides/) |
+| **加分项层级 1：发现真实场景下问题** | **+3 分** | ① 经微信级 `Opus 16k/12k` 有损压缩及面对 2024 现代黑盒克隆器时原版攻破率反弹至 `54.2%–66.7%` 且静音段底噪严重（`SNR = -1.58 dB`）；② 单点目标导致个体 `p275` `100%` 破防；③ `1.6s` 长停顿截断失效且需 `45s/人` 微调注册 |
+| **加分项层级 2：控制变量定量实验证明** | **+4 分** | 设计**固定加性算子下更换 2024 OpenVoice V2 白盒监督**的控制实验：证实未见 NS3 攻破率仍停留在 `58.33%` 且 WER 恶化 `6.5×`（`15.38%`），同时测定 `>4 kHz` 高频扰动经 Opus 12k / MetricGAN+ 后留存率跌至 `0.21 / 0.15` |
+| **加分项层级 3：挖掘失效背后的物理/数学机理** | **+3 分** | ① 揭示宽带加性算子诱使网络堆砌离流形高频脆性纹波；② 揭示单点随机抽签的几何方差失稳；③ Stage 6 `FiLM v2` 四频带增益剖析揭示单一共享解码器在男女反向低频共振峰搬移下的同号塌缩机理 |
+| **加分项层级 4：提出并验证改进方案明显改善** | **+5 分** | 全程仅用 2019 AdaIN-VC 监督（**现代克隆器与压缩信道 100% 黑盒隔离**）：**机制 A**（同相位平滑乘性声道滤波 + 静音门控）+ **机制 C**（异性别群体闭式 Bhattacharyya 散度）使 `p275` 攻破率由 `100% → 0%`、`OV2 + Opus 16k` 攻破率降至 **`8.3%`**（PESQ 升至 `2.65`）；**机制 D**（稳态基底 + 在线因果 FiLM）将长停顿截断攻破率压至 **`12.5%`** 并实现 **`0.0 s` 免注册跨语种保护** |
+
+---
+
+## 三、核心实验结果速览（8 位测试说话人 · 现代克隆器与压缩信道 100% 黑盒未见）
+
+| 防御方案 | 注册耗时 | `PESQ` ↑ | `SNR` ↑ | `WER` ↓ | `OV2` 无损 ↓ | `OV2 + Opus 16k` ↓ | `OV2 + Opus 12k` ↓ | `OV2 + MetricGAN+` ↓ | `NS3 + Opus 16k` ↓ | 个体相似度标准差 ↓ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 未保护原始语音 | `0 s` | 3.87 | +71.0 dB | 0.00% | 100.0% | 100.0% | 100.0% | 100.0% | 95.8% | 0.052 |
+| VSMask 原版（2023 加性） | `45 s/人` | 2.04 | -1.58 dB | 6.45% | 37.5% | 54.2% | 58.3% | 37.5% | 66.7% | 0.089 |
+| *参照：白盒 OV2 加性版\** | *`98 s/人`* | *2.23* | *-0.42 dB* | *—* | *8.3%\** | *29.2%\** | *—* | *—* | *—* | *—* |
+| 仅机制 A（乘性声道滤波 + 门控） | `42 s/人` | 2.61 | +3.42 dB | **3.64%** | 29.2% | 25.0% | 20.8% | 16.7% | 54.2% | 0.100 |
+| **机制 A + C（本文主力改进版）** | **`42 s/人`** | **2.65** | +3.69 dB | 4.43% | **12.5%** | **8.3%** | **4.2%** | **8.3%** | **41.7%** | **0.057** |
+| **机制 D 在线因果 FiLM（免注册）** | **`0.0 s`** | 2.58 | **+4.12 dB** | 5.00% | 45.8% | 50.0% | 54.2% | 33.3% | 62.5% | 0.114 |
+
+| 时频语谱幅度残差对比（原版静音底噪 vs 机制 A 谐波锁定） | 拓展二：个体极端破防消除（`p275` 由 100% 归零） | 拓展三：`1.6s` 长停顿抗截断与 GPU/CPU 流式延迟 |
+| :---: | :---: | :---: |
+| ![语谱残差对比](report/figures/fig09_vsmask_ext1_spec.png) | ![机制C个体方差抑制](report/figures/fig10_vsmask_ext2_mechc.png) | ![机制D长停顿与延迟](report/figures/fig11_vsmask_ext3_mechd.png) |
+
+---
+
+## 四、快速开始（助教三步本地验收指南）
+
+### 第一步：创建环境并安装依赖（Python 3.10 + FFmpeg）
+
 ```bash
-conda create -n vsmask python=3.10 -y
-conda activate vsmask
-conda install -c conda-forge ffmpeg -y
+git clone https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo.git
+cd VSMask-v2-Sou-Soo
 
-# GPU 环境（CUDA 12.4）
+conda create -n vsmask python=3.10 ffmpeg -c conda-forge -y
+conda activate vsmask
+
+# GPU 环境（CUDA 12.4，推荐）
 pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
-# 或 纯 CPU 环境（无显卡笔记本 / 华为云 CPU ECS）
+# 若为无显卡纯 CPU 环境，请改为：
 # pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 
 pip install -r deploy/requirements_cloud_cpu.txt
+pip install --no-deps git+https://github.com/myshell-ai/OpenVoice.git
 ```
-> 若需运行包含 `OpenVoice V2` 攻击模拟的功能，请安装 `pip install git+https://github.com/myshell-ai/OpenVoice.git --no-deps`（华为云离线部署包 `prepare_cloud_bundle.py` 已内置 `openvoice` 包，无需联网克隆）。
 
-### 2. 模型权重下载与放置说明
-因模型权重体积较大，已按课程要求排除在 Git 仓库之外，请下载并解压至对应目录：
+### 第二步：一键下载并校验模型权重
 
-| 权重包 | 放置路径 | 说明与下载链接 |
-|---|---|---|
-| **自研 VSMask & VSMask v2 权重**（`V2_MechA_plus_C` 8人 + `universal_film_vsmask.pt` + `Orig`/`Robust` 权重） | `code/checkpoints/` | 百度网盘链接：`[待上传后填写链接与提取码]` |
-| **SpeechBrain ECAPA-TDNN**（第三方声纹评测） | `code/target_models/weights/ecapa_voxceleb/` | HuggingFace: `speechbrain/spkrec-ecapa-voxceleb`（亦包含于网盘权重包） |
-| **OpenVoice V2 Converter**（2024 零样本克隆考官） | `code/target_models/weights/openvoice_v2/` | HuggingFace: `myshell-ai/OpenVoiceV2`（亦包含于网盘权重包） |
-| **AdaIN-VC / AutoVC / SV2TTS 预训练权重**（全量实验复现用） | `code/target_models/weights/{adain_vc,autovc,sv2tts}/` | 详见 [experiment_logs/00_exp0_target_models_and_baseline.md](experiment_logs/00_exp0_target_models_and_baseline.md) |
-
----
-
-## 四、一键运行 Web 演示前端与华为云部署
-
-### 1. 本地启动交互式 Web 演示平台
 ```bash
-# GPU 模式（自动检测 CUDA，无卡自动回退 CPU）
-python frontend/app.py --host 0.0.0.0 --port 8000
-
-# 强制纯 CPU 模式（本地验证华为云 CPU ECS 体验）
-python frontend/app.py --host 0.0.0.0 --port 8000 --device cpu
+python deploy/download_weights.py --china-mirror
 ```
-启动后浏览器访问 **`http://127.0.0.1:8000/`**，即可：
-- 一键加载 VCTK/中文样例、上传任意野生音频或**浏览器麦克风现场录音**；
-- 实时切换 **V2 0 秒通用版 / V2 机制 A+C（主力主拓展） / 2023 原版**（并保留早期 `Robust v1` 作为参照项供对照），可选模拟 **微信 `Opus 16k` / `12k` 压缩**；
-- 实时查看延迟（ms / 倍率）、`STOI`、`SQUIM-PESQ`、`SNR`、三联时频残差图，并**一键发起 2024 `OpenVoice V2` 克隆攻击对比与 `ECAPA-TDNN` 红绿灯打分**。
 
-### 2. 运行端到端自动化冒烟测试（GPU + 纯 CPU）
+### 第三步：运行野生音频保护 CLI、Web 前端或全自动冒烟测试
+
+#### 方式 A：对任意野生测试音频一键施加实时防克隆保护（输入 $\to$ 输出完整流程）
+```bash
+# 1. 默认 0 秒免注册通用引擎（适用于任意陌生中英文说话人野生音频）
+python code/run_protect.py \
+  --input outputs/v2_listening_demo/audio/zh_victim_1.wav \
+  --output outputs/demo_zh_protected.wav \
+  --engine v2_universal
+
+# 2. 机制 A+C 主力引擎 + 模拟微信 Opus 16 kbps 有损压缩传输
+python code/run_protect.py \
+  --input outputs/v2_listening_demo/audio/p275_prot_raw.wav \
+  --output outputs/demo_p275_ac_opus16k.wav \
+  --engine v2_mech_ac --speaker p275 --opus 16k
+```
+
+#### 方式 B：启动交互式 Web 实时攻防演示平台
+```bash
+# 自动检测 GPU / CPU（也可加 --device cpu 模拟华为云纯 CPU 服务器）
+python frontend/app.py --host 0.0.0.0 --port 8000
+```
+浏览器访问 **`http://127.0.0.1:8000/`**（Swagger API 文档：`http://127.0.0.1:8000/docs`）。也可直接运行端到端全自动验收测试（一次测通全部 4 套引擎、野生音频上传、Opus 16k 压缩、`OpenVoice V2` 克隆攻击裁决与纯 CPU 模式）：
 ```bash
 python frontend/test_smoke.py
 ```
 
-### 3. 华为云在线地址与一键部署
-本项目已部署上线至华为云 ECS（Ubuntu 22.04，配置 `systemd` 开机自启与 Nginx 80/443 HTTPS 反向代理）：
-- **VSMask v2 独立前端（HTTPS，支持浏览器录音）**：https://119.3.239.200/vsmask/
-- **直连端口访问**：http://119.3.239.200:8000/
-- **OpenAPI Swagger 文档**：https://119.3.239.200/vs/docs
-- **双论文总入口**：https://119.3.239.200/
-
-完整自部署指南见 [deploy/DEPLOY_GUIDE.md](deploy/DEPLOY_GUIDE.md) 及 [deploy/nginx_speech_portal.conf](deploy/nginx_speech_portal.conf)：
+#### 方式 C：复现原论文与 VSMask v2 全阶段实验脚本
 ```bash
-# 本地生成 100% 离线自包含部署包（无需云端访问 HuggingFace/GitHub）
-python deploy/prepare_cloud_bundle.py
-
-# 上传并远程一键启动 systemd 常驻服务
-scp deploy/vsmask_v2_cloud_bundle.tar.gz deploy/setup_huawei_ecs.sh root@<ECS_PUBLIC_IP>:/root/
-ssh root@<ECS_PUBLIC_IP> "bash /root/setup_huawei_ecs.sh /root/vsmask_v2_cloud_bundle.tar.gz"
-```
-
----
-
-## 五、全套实验复现命令与结果汇总
-
-### 核心基准结果（全量 8 说话人 `SUB8`, 24 条未见语料）
-
-| 方法 | 注册耗时 | `STOI` ↑ | `PESQ` ↑ | `WER%` ↓ | `SNR` ↑ | `OV2 Clean` ↓ | `OV2 Opus16k` ↓ | `OV2 Opus12k` ↓ | `OV2 MetricGAN+` ↓ | `2024 NS3 Op16` ↓ | 纯 CPU 延迟 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `D_Raw`（无保护） | `0s` | 1.000 | 3.87 | 0.00% | +71.0 dB | 100.0% | 100.0% | 100.0% | 75.0% | 95.8% | — |
-| `Orig_VSMask`（2023 原版） | `~45s/人` | 0.879 | 2.04 | 6.45% | -1.58 dB | 37.5% | 54.2% | 41.7% | 29.2% | 66.7% | `56.9 ms` (`10.7×`) |
-| *`Robust-VSMask v1`（白盒 OV2+EoT）* | *`~98s/人`* | *0.873* | *2.23* | *—* | *—* | *8.3%\** | *29.2%\** | *—* | *8.3%\** | *—* | *`47.9 ms`* |
-| `V2_MechA`（机制 A, 0 OV2/NS3） | `~42s/人` | 0.858 | 2.61 | **3.64%** | +3.42 dB | 29.2% | 25.0% | 29.2% | 16.7% | 54.2% | — |
-| **`V2_MechA_plus_C`**（**主力版, 0 OV2/NS3**） | **`~42s/人`** | **0.860** | **2.65** | **4.43%** | **+3.69 dB** | **12.5%** | **8.3%** | **4.2%** | **8.3%** | **41.7%** | **`57.0 ms` (`11.8×`)** |
-| **`V2_Universal_D2`**（**0 秒即插即用**） | **`0.0s`** | **0.868** | **2.58** | **5.00%** | **+4.12 dB** | 45.8% | 50.0% | 54.2% | 33.3% | 62.5% | **`49.3 ms` (`13.5×`)** |
-
-### 一键复现命令行
-```bash
-# 原论文全量复现（Exp 0–2）
+# 原论文无源码全量复现（Exp 0–2）
 python experiments/exp0_baseline.py
 python experiments/exp1_validate.py
 python experiments/exp2_train_all_vctk.py
 python experiments/exp2_eval_table1_ablation_waveguard.py
 python experiments/exp2_table2_cross_model.py
 
-# VSMask v2 五阶段机理演进（Step 1–5）
+# VSMask v2 归因诊断、正交消融与机制 A / C / D / FiLM v2 机理实验（Step 1–6）
 python experiments/exp_v2_step1_diagnostic.py
 python experiments/exp_v2_step2_3_4_core.py --mode step3_abl --tag bal
 python experiments/exp_v2_step4_mech_c_sub8.py
 python experiments/exp_v2_step5_mech_d.py
-
-# 重新生成全部 6 张 300 DPI 高清论文图
-python experiments/exp4_generate_all_figures.py
+python experiments/exp_v2_step6_film_v2.py
 ```
 
 ---
 
-## 六、完整实验日志与调研文档索引
+## 五、项目目录结构
 
-- [experiment_logs/00_exp0_target_models_and_baseline.md](experiment_logs/00_exp0_target_models_and_baseline.md) — 四大目标模型对齐核查与无保护基线
-- [experiment_logs/01_exp1_vsmask_core_reproduction.md](experiment_logs/01_exp1_vsmask_core_reproduction.md) — VSMask 从零实现与 4 项工程排坑
-- [experiment_logs/02_exp2_main_ablation_transfer_waveguard.md](experiment_logs/02_exp2_main_ablation_transfer_waveguard.md) — 20 人 Table 1 / 消融 / 3×3 Table 2 / WaveGuard 全量复现
-- [experiment_logs/03_exp3_bonus_robust_vsmask.md](experiment_logs/03_exp3_bonus_robust_vsmask.md) — 真实场景清晰度悬崖、频带剥离剖析与早期 `Robust-VSMask v1`（**保留归档作白盒参照，不作为最终主拓展**）
-- [experiment_logs/04_exp_v2_five_stage_evolution.md](experiment_logs/04_exp_v2_five_stage_evolution.md) — **【正式主拓展】VSMask v2 五阶段归因诊断、正交消融、机制 A/C/D 完整实测与排坑总录**
-- [paper_survey_and_roadmap/README.md](paper_survey_and_roadmap/README.md) — 2018–2026 顶会技术谱系全景调研与 V2 设计规划
-- [outputs/figures/README.md](outputs/figures/README.md) — 6 张高清论文级图表目录
+```text
+02_VSMask/
+├── README.md                          # 项目总览、云端权重直链声明、评分细则映射与快速运行指南
+├── code/
+│   ├── constraints.py                 # 可微 STFT/Mel、保留原相位逆投影与 ISO-226 三频段约束
+│   ├── predictive_net.py              # 原论文 Table 4 勘误还原的 8.39M 因果滑动窗口预测网络
+│   ├── train_header.py / train_predictive.py / protect_audio.py  # 原版 VSMask 训练与流式推理
+│   ├── vsmask_v2_core.py              # VSMask v2 核心：机制 A（同相位乘性声道滤波+门控）与机制 C（Bhattacharyya 散度）
+│   ├── vsmask_v2_mech_d.py            # VSMask v2 机制 D：稳态/动态解耦与 0 秒在线因果 FiLM
+│   ├── vsmask_v2_film_v2.py           # Stage 6 深度探索：GroupNorm + 自动性别软路由双专家 FiLM v2
+│   ├── run_protect.py                 # 任意野生音频一键实时防克隆命令行工具
+│   ├── target_models/                 # AdaIN-VC / AutoVC / SV2TTS / OpenVoice V2 / ECAPA-TDNN 统一封装
+│   └── checkpoints/                   # 自研训练权重目录（运行 python deploy/download_weights.py 一键部署）
+├── experiments/                       # Exp 0–2 原论文复现与 V2 Step 1–6 诊断/消融/评测全套脚本
+├── outputs/
+│   ├── figures/                       # 6 幅 300-DPI 仓库专题可视化大图
+│   ├── v2_listening_demo/             # 仓库自带的中英文测试样音与多阶段跨压缩对比试听库
+│   └── exp*/                          # 仓库自带的各阶段结构化实验结果 JSON
+├── frontend/                          # FastAPI 实时攻防前端与 GPU/CPU 全自动冒烟测试 test_smoke.py
+├── deploy/                            # 一键权重拉取 download_weights.py 与华为云纯 CPU 离线部署套件
+├── experiment_logs/                   # 00~04 全过程实验记录与排坑日志
+├── paper_survey_and_roadmap/          # 2018–2026 顶会语音防克隆技术路线调研与设计规划
+├── report/                            # 正式定稿 23 页图文并茂项目研究报告（PDF + LaTeX + Markdown + figures/）
+└── slides/                            # 正式定稿 27 页验收答辩 PPT（PDF + PPTX + 9 分钟口播讲稿与问答库）
+```

@@ -17,6 +17,11 @@ data/
 outputs/*
 !outputs/figures/
 !outputs/figures/**
+!outputs/v2_listening_demo/
+!outputs/v2_listening_demo/**
+!outputs/*/
+outputs/*/*
+!outputs/*/*.json
 frontend/sessions/
 deploy/*.tar.gz
 *.flac

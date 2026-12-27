@@ -1,0 +1,976 @@
+% !TEX program = xelatex
+\documentclass[UTF8, zihao=5, linespread=1.42, a4paper, fontset=windows]{ctexart}
+
+% 标准学术期刊 A4 页面边距
+\usepackage{geometry}
+\geometry{top=2.45cm, bottom=2.45cm, left=2.45cm, right=2.45cm, headheight=14pt}
+
+% 数学公式与西文字体：Times New Roman + Times 数学字体（newtxmath）
+\usepackage{amsmath, amsthm, mathtools, bm}
+\usepackage{newtxmath}
+\usepackage[no-math]{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.88]{Consolas}
+
+% 颜色、三线表、插图、矢量框图与超链接
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{InkBlack}{HTML}{111518}
+\definecolor{RuleGray}{HTML}{B8C0C8}
+\definecolor{CodeBg}{HTML}{F7F9FA}
+
+\usepackage{booktabs, multirow, array, tabularx}
+\usepackage{graphicx, float}
+\usepackage[section]{placeins}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do_}
+\usepackage[hidelinks]{hyperref}
+
+% 图表题注格式：小五号（9pt），宋体加粗标签
+\DeclareCaptionFont{wuhaosmall}{\zihao{-5}}
+\captionsetup{
+  font=wuhaosmall,
+  labelfont=bf,
+  labelsep=quad,
+  skip=5pt
+}
+
+% 章节标题规范（纯黑、黑体、多级层次分明）
+\ctexset{
+  section = {
+    format = \zihao{4}\heiti\raggedright,
+    beforeskip = 1.3ex plus 0.3ex minus 0.2ex,
+    afterskip = 0.8ex plus 0.2ex
+  },
+  subsection = {
+    format = \zihao{-4}\heiti\raggedright,
+    beforeskip = 1.0ex plus 0.2ex minus 0.1ex,
+    afterskip = 0.55ex plus 0.1ex
+  },
+  subsubsection = {
+    format = \zihao{5}\heiti\raggedright,
+    beforeskip = 0.8ex plus 0.2ex minus 0.1ex,
+    afterskip = 0.4ex plus 0.1ex
+  },
+  bibname = {参考文献}
+}
+
+% 页眉页脚（纯黑白细线学术风格）
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\zihao{-5}\songti 《语音识别与合成》课程项目研究报告}
+\fancyhead[R]{\zihao{-5}\songti 生成式语音克隆时代的语音隐私保护：可证明匿名化与实时主动微扰}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 列表紧凑间距
+\setlist[itemize]{itemsep=2pt, topsep=3pt, parsep=0pt, leftmargin=2em}
+\setlist[enumerate]{itemsep=2pt, topsep=3pt, parsep=0pt, leftmargin=2em}
+
+% 表格统一行高、列距与学术浮动体版心比例优化（避免图表页中部留白）
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.82}
+
+% 源码对比框宏定义（无外部 shell-escape 依赖，纯单色学术排版）
+\newcommand{\codebox}[2]{%
+  \noindent{\zihao{-5}\heiti #1}\par\vspace{1.2mm}%
+  \noindent\fcolorbox{RuleGray}{CodeBg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{0.8mm}\zihao{-5}\ttfamily\linespread{1.22}\selectfont #2\vspace{0.8mm}%
+    }%
+  }%
+}
+
+\begin{document}
+\sloppy
+
+% ==============================================================================
+% 论文标题与摘要区
+% ==============================================================================
+\begin{center}
+  \vspace*{1mm}
+  {\zihao{-2}\heiti 生成式语音克隆时代的语音隐私保护：\\可证明说话人匿名化与实时主动微扰的复现、诊断与改进}\\[3.5mm]
+  {\zihao{5}\kaishu 《语音识别与合成》课程项目研究报告（2026 年秋季学期）}\\[1.5mm]
+\end{center}
+
+\vspace{1mm}
+\begin{quote}
+  \zihao{-5}\linespread{1.36}\selectfont
+  \noindent{\heiti 摘\quad 要：}现代零样本语音克隆模型仅凭 3 至 5 秒参考语音即可高保真复制个人音色，使人们在公开分享离线录音与进行实时语音通话两类日常场景中均面临声纹泄露与声音仿冒的严峻威胁。围绕上述两类互补场景，本文系统完成了前沿开源说话人匿名化框架 \textbf{DP-VOXLET}（arXiv 2026）与无官方源码的实时流式主动抗克隆框架 \textbf{VSMask}（ACM WiSec 2023）的实验复现、问题诊断、机制改进与云端部署，在每一项拓展中严格贯彻“问题发现与诊断实验 $\to$ 机制与代码/公式改进设计 $\to$ 受控消融与综合验证”的闭环研究方法。在论文一（DP-VOXLET）研究中，我们在 LibriSpeech 200 句测试集上复现验证了基于 $\mu$-高斯差分隐私（$\mu$-GDP）的等错误率理论下界与潜空间模块消融；针对其跨底座迁移至离散解耦模型 NaturalSpeech 3（FACodec）时词错率（WER）由 $6.09\%$ 骤升至 $26.43\%\text{--}30.97\%$ 的严重失真，经源码审计与分布统计定位出两项根因：VAE 训练损失中重构项求和与 KL 项求均值混用使 KL 正则隐式缩小 $1536$ 倍，以及 $\pm 1$ 硬截断使 $73.3\%\text{--}74.3\%$ 的潜变量发生超立方体边界饱和并引发解码音色范数塌缩。本文提出统一尺度的 $\beta$-ELBO 训练目标与满足后处理不变性的零隐私损耗方差对齐线性缩放，将边界饱和率清零、$\sigma=5.0$ 下 WER 降至 $5.79\%$；进而修正原论文以半径 $U$ 代替直径 $2U$ 的敏感度低估偏差，针对纯基频探针暴露的韵律残余泄露（识别率 $18\%\text{--}20\%$）与 5 句声纹平均攻击下的防线崩溃（OpenVoice 原版 EER 跌至 $4.67\%$），在编码器前端前置半音域高斯基频扰动模块（DP-Pitch）并按高斯组合定理严谨核算总预算，将 3 句与 5 句聚合 EER 分别提升至 $26.67\%$ 与 $13.67\%$。在论文二（VSMask）研究中，本文依据论文数学公式与网络维度表从零独立实现了 $8.39\text{M}$ 参数的因果预测网络与 $1.65\text{ s}$ 句首通用扰动头，在 VCTK 20 位说话人（160 组配对）上将克隆攻破率由 $83.12\%$ 压低至 $1.25\%$（单窗推理 $4.02\text{ ms}$）。面对 2024 年现代克隆模型与 Opus 有损语音编码下的防御失效，本文首先通过固定加性算子的代理模型替换实验证实：单纯换用 2024 OpenVoice V2 监督无法降低未见 NaturalSpeech 3 的攻破率（仍为 $58.33\%$）且使词错率恶化至 $15.38\%$，结合压缩后高频留存率跌至 $0.15\text{--}0.21$ 与静音段底噪（$\text{SNR} = -1.58\text{ dB}$）将根源锁定于宽带加性算子；随后在\textbf{全程仅用 2019 AdaIN-VC 监督、零现代克隆模型参与训练}的严格黑盒条件下，依次提出同相位平滑乘性声道滤波与可微语音活性门控（机制 A）、异性别目标群体闭式 Bhattacharyya 分布散度（机制 C）以及稳态/动态解耦与在线因果特征线性调制（FiLM，机制 D），并进一步开展 16 人 GroupNorm 双专家软路由探索实验（FiLM v2），从频段增益分布上揭示了单一共享解码器在男女反向共振峰搬移间的同号塌缩机理。综合评测表明，机制 A+C 使极端个体 \texttt{p275} 攻破率由 $100.0\%$ 归零（8 人中 7 人零攻破），OpenVoice V2 + Opus 16 kbps 攻破率由原版 $54.17\%$ 降至 $8.33\%$，PESQ 提升至 $2.65$；机制 D 将 $1.6\text{ s}$ 长停顿断头后的 OpenVoice V2 攻破率由 $54.17\%$ 降至 $12.50\%$，纯 CPU 单窗耗时仅 $49.3\text{--}57.0\text{ ms}$（$11.8\text{--}13.5\times$ 实时）。两套系统均已部署至华为云 HTTPS 在线平台。\\[1.2mm]
+  \noindent{\heiti 关键词：}语音隐私保护；零样本语音克隆；说话人匿名化；高斯差分隐私；实时因果对抗微扰；同相位乘性声道滤波；Bhattacharyya 散度；特征线性调制
+\end{quote}
+\vspace{1.5mm}
+
+% ==============================================================================
+% 1 绪论：研究背景、现实威胁与双范式整体架构
+% ==============================================================================
+\section{绪论：研究背景、现实威胁与双范式整体架构}
+
+\subsection{生成式零样本语音克隆的现实隐私威胁}
+近年来，语音表征解耦、离散神经音频编解码器与深度生成模型的突破深刻重塑了语音合成领域的技术格局。早期自编码器语音转换系统（如 2019 年提出的 AdaIN-VC\textsuperscript{[1]}、AutoVC\textsuperscript{[2]} 及基于说话人验证嵌入的 SV2TTS\textsuperscript{[3]}）主要依赖粗粒度的全局均值/方差归一化或狭窄瓶颈提取音色表征，合成自然度与跨语境克隆逼真度相对有限。而进入 2024—2026 年后，以 OpenVoice V2\textsuperscript{[4]}（短时线性谱音色色调转换器）与 NaturalSpeech 3\textsuperscript{[5]}（基于属性分解残差矢量量化的 FACodec 离散编解码底座）为代表的新一代零样本语音克隆系统，仅凭公开渠道获取的 3 至 5 秒干净语音片段\textsuperscript{[6]}，即可高精度剥离并复刻目标说话人的声道共振峰结构与发声习惯。在第三方自动说话人验证（Automatic Speaker Verification, ASV）基准模型 ECAPA-TDNN\textsuperscript{[7]} 上，这类零样本仿冒音频与真实说话人注册声纹的余弦相似度普遍高达 $0.45\text{--}0.75$，远超常规安全判定阈值（$k = 0.25$），对个人生物特征隐私、远程身份核验与通信反诈构成了严峻挑战。
+
+\subsection{两类互补应用场景与双论文整体定位}
+从现实应用需求审视，“保护语音中的个人声纹隐私”并非单一维度的技术命题，而是依据\textbf{人类听众是否需要辨识说话人原本音色}以及\textbf{处理链路是否受实时流式交互延迟约束}，自然分化为两条边界清晰、互为补充的技术路线，其核心差异对比汇总于表~\ref{tab:paradigm_overview}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{离线说话人匿名化与实时主动抗语音克隆两类互补技术范式及本文研究定位对比}
+  \label{tab:paradigm_overview}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{对比维度} & \textbf{离线说话人匿名化（论文一：DP-VOXLET\textsuperscript{[8]}）} & \textbf{实时流式主动抗克隆（论文二：VSMask\textsuperscript{[9]}）} \\
+    \midrule
+    典型现实场景 & 医疗问诊语料开源、热线质检归档、证人匿名受访发布 & 即时网络通话（微信/VoIP）、在线视频会议、公开网络直播 \\
+    人耳听觉目标 & \textbf{隐去原身份}：替换为自然清晰的陌生虚拟说话人音色 & \textbf{保留原身份}：听众正常听出本人原声，仅令克隆模型失效 \\
+    语义内容要求 & 完整保留说话内容，语音识别词错误率（WER）越低越好 & 完整保留说话内容与自然度，PESQ / STOI / SNR 越高越好 \\
+    核心安全指标 & 自动声纹验证等错误率 $\mathrm{EER} \to 50\%$（越高越安全） & 零样本克隆攻击成功率 $\mathrm{ASR} \to 0\%$（越低越安全） \\
+    时延与因果约束 & 离线或整句批处理，允许访问整句上下文特征 & 严格因果流式处理，无未来帧前瞻，单窗延迟须 $<400\text{ ms}$ \\
+    隐私保障性质 & 基于 $\mu$-高斯差分隐私（$\mu$-GDP）\textsuperscript{[10]} 给出数学理论下界 & 基于因果预测微扰与声道结构调制实现黑盒经验防御 \\
+    原论文开源状态 & 开源基础推理框架与权重（存在上游失效链接与尺度缺陷） & \textbf{完全无官方开源代码与权重}（本文依据原文从零完整实现） \\
+    原方法核心瓶颈 & ① 迁移至 NS3 底座严重爆音失真；② 敏感度低估且怕多句聚合 & ① 压缩信道与跨现代编码器失效；② 单点目标方差大；③ 停顿与注册瓶颈 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{itemize}
+  \item \textbf{第一类场景：离线音频公开共享与可证明说话人匿名化（论文一 DP-VOXLET\textsuperscript{[8]}）}。当医院、法院或科研机构对外发布真实语音语料时，必须让听众与自动语音识别（ASR）系统清晰听懂每一句话，同时彻底抹除说话人真实声纹。传统基于外部说话人池替换的启发式变声方案缺乏抵御未知自适应攻击者的数学下界，而早期直接对全语音特征施加差分隐私扰动的方法\textsuperscript{[11,12]}又会一并破坏语义内容，导致可懂度崩塌。DP-VOXLET 创新性地将解耦语音转换与 $\mu$-高斯差分隐私（$\mu$-GDP）\textsuperscript{[10]} 相结合，仅在 6 维低维音色潜空间注入校准高斯噪声，首次在低词错率下推导出理论 EER 下界。
+  \item \textbf{第二类场景：实时在线通话与流式主动抗语音克隆（论文二 VSMask\textsuperscript{[9]}）}。在日常网络通话或在线授课中，对话双方必须听到说话人真实自然的声音以维持社交信任，故变声匿名化无法适用；同时，以 Attack-VC\textsuperscript{[13]}、AntiFake\textsuperscript{[14]}、SafeSpeech\textsuperscript{[15]} 为代表的离线对抗扰动方法需要获取完整录音后执行数百步投影梯度下降（PGD），处理单句耗时数十秒，无法接入实时麦克风流。发表于 ACM WiSec 2023 的 VSMask 提出了“以历史预测未来”的因果卷积预测网络与句首通用扰动头架构，将单窗保护耗时压缩至毫秒量级。
+\end{itemize}
+
+\subsection{选题说明与“诊断—设计—消融”闭环研究方法论}
+本项目最初从课程闭源论文列表中选定 DP-VOXLET 开展研究，在完成部分复现与诊断工作后发现作者已于近期在 GitHub 公开了基础代码仓库；为充分体现无源码独立复现的工程与科研深度，我们补选了完全无官方开源代码的顶会论文 VSMask，经与课程助教确认后将两篇论文整合为一套完整的“离线匿名 + 在线防克隆”双范式体系联合推进。
+
+在研究方法论上，本文摒弃了“盲目堆砌模块刷指标”的经验式做法，在两篇论文共计五项拓展研究中严格遵循统一的\textbf{三段式科学闭环}：
+\begin{enumerate}
+  \item \textbf{问题发现与受控诊断实验}：先将原方法置于跨底座迁移、多句聚合攻击、2024 现代黑盒克隆器、微信级 Opus 有损压缩与长停顿截断等真实严苛条件下暴露失效现象，再通过源码级审计、潜空间统计探针或固定算子更换监督模型的控制变量实验精准定位失效根因；
+  \item \textbf{针对性机制改进设计}：紧扣诊断出的物理或统计根因，吸收权威顶会文献（JRSS-B 2022\textsuperscript{[10]}、NeurIPS 2022\textsuperscript{[16]}、IEEE TIFS 2023\textsuperscript{[17]}、Interspeech 2026\textsuperscript{[18]}、AAAI 2018\textsuperscript{[19]}）的思想精髓，给出修改前后的模块架构、严格数学公式与核心代码对比；
+  \item \textbf{控制变量消融与诚实边界验证}：在统一第三方黑盒评测协议下开展正交消融实验，同时如实记录并剖析探索过程中出现负面或局部折衷的实验现象（如多特征 WavLM 损失梯度冲突、`FiLM v2` 共享解码器在女声低频基底上的同号塌缩机理），确保每一项结论可复现、可解释、无泄题。
+\end{enumerate}
+
+% ==============================================================================
+% 2 论文一（DP-VOXLET）：离线可证明说话人匿名化的复现与深度改进
+% ==============================================================================
+\section{论文一（DP-VOXLET）：离线可证明说话人匿名化的复现与深度改进}
+
+\subsection{问题背景、原论文系统流程与各模块核心公式}
+离线语音匿名化的核心矛盾在于：现代语音转换模型的音色向量（如 256 维嵌入）仅驻留在高维空间中极狭窄的低维流形薄壳上——若直接对高维音色向量注入各向同性差分隐私高斯白噪声，带噪向量几乎必然跌出声码器训练时见过的合法音色区域，合成出无法辨识的畸变杂音。DP-VOXLET 的核心解决思路如图~\ref{fig:orig_dpvox_arch}（原论文 Figure 2）所示：先将原始语音拆分为“语义内容”与“个人音色”两条支路，死守语义内容支路不动，而在音色支路上利用轻量级变分自编码器（VAE）将 256 维稀疏音色压缩至连续紧凑的 6 维低维潜空间，在低维空间内完成有界裁剪、校准高斯加噪与后处理限幅后再解码重构回合法音色流形。
+
+\begin{figure}[!htbp]
+  \centering
+  \fcolorbox{RuleGray}{white}{\includegraphics[width=0.94\textwidth]{figures/fig01_orig_dpvox_arch.png}}
+  \caption{DP-VOXLET 原论文系统总体架构图（源自原论文 Figure 2\textsuperscript{[8]}）：语义内容 $C$ 原样保留，仅在 6 维 VAE 音色潜空间施加满足高斯差分隐私的校准随机扰动}
+  \label{fig:orig_dpvox_arch}
+\end{figure}
+
+整套系统由四个紧密衔接的数学模块构成：
+
+\textbf{Module I：解耦语音转换编解码器（VC Encoder / Decoder）。}设输入原始语音为 $x$，预训练解耦编解码底座由特征提取映射 $\phi$ 与波形合成器 $G$ 组成，分离出与身份无关的语义内容表征 $C$ 及 256 维全局说话人音色向量 $S \in \mathbb{R}^{256}$，并在音色匿名化为 $\hat{S}$ 后重合成语音 $\hat{x}$：
+\begin{equation}
+  (C, S) = \phi(x), \qquad \hat{x} = G(C, \hat{S})
+  \label{eq:dpvox_mod1}
+\end{equation}
+原论文在此引入完美解耦假设（Assumption 1）：假设语义内容通道 $C$ 不包含可区分说话人身份的信息。
+
+\textbf{Module II：低维潜空间映射（6 维 DP-VAE）。}利用在大规模公开说话人嵌入语料（Common Voice）上预训练的变分自编码器 $(E_{\mathrm{VAE}}, D_{\mathrm{VAE}})$，通过编码器均值映射将 $S \in \mathbb{R}^{256}$ 投影至近似服从标准正态先验的 6 维潜空间，并在加噪限幅后经解码器映射回 256 维合法音色空间：
+\begin{equation}
+  z = E_{\mathrm{VAE}}(S) \in \mathbb{R}^{6}, \qquad \hat{S} = D_{\mathrm{VAE}}(\hat{z}) \in \mathbb{R}^{256}
+  \label{eq:dpvox_mod2}
+\end{equation}
+
+\textbf{Module III：$L_2$ 球裁剪、高斯加噪与 $L_\infty$ 区间截断。}为给高斯机制提供有界全局敏感度，首先将潜向量 $z$ 裁剪至半径为 $U$ 的欧氏球内，随后叠加各向同性校准高斯噪声（噪声尺度乘子为 $\sigma > 0$），并通过逐维区间硬截断防止极端噪声离群点越出 VAE 解码器的有效先验支撑集：
+\begin{equation}
+  \tilde{z} = z \min\!\left(1,\, \frac{U}{\|z\|_2}\right) + \mathcal{N}\!\big(0,\, (U\sigma)^2 I_6\big), \qquad \hat{z} = \operatorname{clip}(\tilde{z},\, -\tau,\, \tau)
+  \label{eq:dpvox_mod3}
+\end{equation}
+原论文默认取区间截断阈值 $\tau = 1.0$。由于区间截断 $\operatorname{clip}(\cdot)$、VAE 解码 $D_{\mathrm{VAE}}(\cdot)$ 以及声码器合成 $G(C, \cdot)$ 均不再访问原始私有音色向量 $S$，依据差分隐私的后处理不变性（Post-Processing Invariance）\textsuperscript{[10]}，整个后处理链路不产生任何额外隐私损耗。
+
+\textbf{Module IV：$\mu$-高斯差分隐私（$\mu$-GDP）与等错误率理论下界。}在 Dong 等人\textsuperscript{[10]}建立的假设检验隐私框架下，任何试图区分“匿名语音来自说话人 A 还是说话人 B”的二元检验器，在给定第一类错误率（误识率 FAR）$\alpha \in [0, 1]$ 时，其最小可能的第二类错误率（漏识率 FRR）受到高斯权衡函数 $G_\mu(\alpha)$ 的严格下界约束：
+\begin{equation}
+  T\big(G(C, \mathcal{M}(S_1)),\, G(C, \mathcal{M}(S_2))\big)(\alpha) \ge G_\mu(\alpha) \triangleq \Phi\!\left(\Phi^{-1}(1 - \alpha) - \mu\right)
+  \label{eq:gdp_tradeoff}
+\end{equation}
+其中 $\Phi(\cdot)$ 为标准正态分布累积分布函数，$\mu = \Delta_2 / (U\sigma)$ 为隐私预算。声纹验证系统的等错误率（EER）对应 $\mathrm{FAR} = \mathrm{FRR}$ 的平衡工作点，令 $\alpha = G_\mu(\alpha)$ 并代入正态分位数反对称恒等式 $\Phi^{-1}(\alpha) = -\Phi^{-1}(1-\alpha)$，即得与具体攻击者架构无关的理论 EER 下界：
+\begin{equation}
+  \Phi^{-1}(1 - \alpha) - \mu = -\Phi^{-1}(1 - \alpha) \implies \Phi^{-1}(1 - \alpha) = \frac{\mu}{2} \implies \mathrm{EER}_{\min}(\mu) = \Phi\!\left(-\frac{\mu}{2}\right)
+  \label{eq:eer_min}
+\end{equation}
+
+\subsection{基础复现：上游缺陷修复、主实验与核心模块消融}
+所有实验均在统一本地工作站（Intel Core i9-13900H、32 GB RAM、NVIDIA RTX 4060 Laptop 8 GB GPU，PyTorch 2.5.1 + FFmpeg 9.1）上执行。评测严格遵守黑盒落盘准则：全部生成音频统一保存为 16-bit PCM WAV 文件后重新读取，由从未参与任何训练的第三方声纹验证器 SpeechBrain ECAPA-TDNN\textsuperscript{[7]} 与语音识别模型 faster-whisper（\texttt{base.en}）计算等错误率与词错误率。
+
+在拉取原论文官方开源代码（\texttt{uvm-plaid/dpvc}）开展复现时，我们首先排查并修复了两处阻碍运行的工程缺陷：（1）源码硬编码的预训练 VAE 权重 AWS S3 链接已失效（HTTP 404），我们重定向对接了作者 HuggingFace 权重镜像并增设本地离线加载入口；（2）上游依赖 OpenVoice 的静音切分函数 \texttt{split\_audio\_vad} 对时长短于 $5.0\text{ s}$ 的语音会因分段数向下取整为零触发断言崩溃，我们在音频预处理入口补充了短语音直通保护分支，使 LibriSpeech 全量短句测试集得以完整跑通。
+
+我们在 LibriSpeech \texttt{test-clean} 子集上抽取 20 位说话人（10 男 10 女，每人 10 句，共 200 条语音，构成 $19,900$ 个验证对），复现 $\sigma \in \{0.0, 0.5, 1.0, 2.0, 5.0, 10.0\}$ 六档噪声尺度下的同域匿名验证 EER（A-A）、原声–匿名交叉关联 EER（O-A）与 Whisper WER（本节暂沿用原论文 $\mu = 1/\sigma$ 口径以便直接对齐原文曲线），并在 100 句标准子集（10 人，4,950 对）上完成核心模块三模式消融实验。完整结果列于表~\ref{tab:dpvox_repro} 与图~\ref{fig:dpvox_repro}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{DP-VOXLET（OpenVoice v2 底座）LibriSpeech 200 句主实验复现与 100 句核心模块消融结果}
+  \label{tab:dpvox_repro}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{实验模式与噪声尺度配置} & \textbf{论文口径 $\mu$} & \textbf{下界 $\Phi(-\mu/2)$} & \textbf{A-A EER $\uparrow$} & \textbf{O-A EER $\uparrow$} & \textbf{WER $\downarrow$} & \textbf{空转写率} \\
+    \midrule
+    未匿名原始语音（Original, 200 句） & — & 0.00\% & 1.32\% & 1.32\% & 5.83\% & 0.0\% \\
+    DP-VOXLET（$\sigma = 0.0$，仅重合成） & $\infty$ & 0.00\% & 10.78\% & 7.61\% & \textbf{5.62\%} & 0.0\% \\
+    DP-VOXLET（$\sigma = 0.5$） & 2.00 & 15.87\% & 30.34\% & 16.28\% & 6.59\% & 0.0\% \\
+    DP-VOXLET（$\sigma = 1.0$） & 1.00 & 30.85\% & 34.43\% & 21.00\% & 6.56\% & 0.0\% \\
+    DP-VOXLET（$\sigma = 2.0$） & 0.50 & 40.13\% & 35.99\% & \textbf{22.28\%} & 6.80\% & 0.0\% \\
+    DP-VOXLET（$\sigma = 5.0$） & 0.20 & 46.02\% & 34.48\% & 20.05\% & 7.16\% & 0.0\% \\
+    DP-VOXLET（$\sigma = 10.0$） & 0.10 & 48.01\% & \textbf{36.44\%} & 20.94\% & 7.07\% & 0.0\% \\
+    \midrule
+    完整 DP-VOXLET（$\sigma = 5.0$, 100 句消融基线） & 0.20 & 46.02\% & \textbf{34.24\%} & \textbf{20.68\%} & \textbf{8.00\%} & \textbf{0.0\%} \\
+    消融一：去除 $\pm 1$ 区间截断（$\sigma = 5.0$, 100 句） & 0.20 & 46.02\% & 47.40\% & 38.88\% & 42.42\% & 2.0\% \\
+    消融二：去除 6 维 VAE 直接加噪（$\sigma = 5.0$, 100 句） & 0.20 & 46.02\% & 51.18\% & 45.78\% & 100.24\% & 57.0\% \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig02_dpvox_repro.pdf}
+  \caption{DP-VOXLET 基础复现与核心模块消融结果：(a) OpenVoice v2 底座在六档噪声尺度 $\sigma$ 下的隐私与可懂度曲线；(b) $\sigma=5.0$ 下 6 维 VAE 流形压缩与区间截断模块消融对比}
+  \label{fig:dpvox_repro}
+\end{figure}
+
+表~\ref{tab:dpvox_repro} 与图~\ref{fig:dpvox_repro} 清晰印证了原论文的核心设计，同时也暴露出值得深挖的异常线索：（1）在 OpenVoice v2 底座上，A-A EER 由原始语音的 $1.32\%$ 稳步攀升至 $36.44\%$，而 WER 全程维持在 $5.62\%\text{--}7.16\%$ 区间（零空转写，单句 GPU 推理耗时约 $0.24\text{ s}$），复现曲线与原论文高度吻合；（2）图~\ref{fig:dpvox_repro}(b) 的消融结果直观展示了流形约束的决定性作用——若取消 6 维 VAE 直接在 256 维音色向量空间注入同尺度高斯噪声，合成语音大面积崩溃为无法辨识的电子杂音，WER 飙升至 $100.24\%$、高达 $57.0\%$ 的样本退化为空转写（此时 $51.18\%$ 的表面高 EER 仅是语音完全毁损后的假象）；若保留 VAE 但去除 $\pm 1$ 区间截断，极端高斯离群值仍会使 WER 恶化至 $42.42\%$；（3）值得注意的是，当 $\sigma \ge 2.0$ 时，实测 EER 出现了明显低于理论下界 $\Phi(-\mu/2)$ 的平台期（尤其 O-A EER 停滞在 $20\%\text{--}22\%$），这直接预示着“敏感度核算口径”或“内容支路完美解耦假设”在实践中存在偏差，构成了后续两项拓展研究的出发点。
+
+\subsection{拓展一：跨底座迁移失真诊断、ELBO 损失修复与方差对齐缩放}
+
+\subsubsection{问题发现与源码/统计诊断实验}
+DP-VOXLET 原论文将自身定位为兼容多种现代解耦语音底座的通用插件框架，并在代码库中内置了新一代离散解耦编解码器 NaturalSpeech 3（FACodec）\textsuperscript{[5]} 的适配接口与官方预训练 VAE 权重。从机理上看，FACodec 采用因子化残差矢量量化（RVQ）对语义内容、韵律与音色施加严密的信息瓶颈，本应比连续特征底座 OpenVoice v2 更贴合完美解耦假设。然而，当我们将官方开源代码与权重迁移至 NaturalSpeech 3 进行系统实测时，却发现了严重的跨底座失真现象，诊断结果如图~\ref{fig:dpvox_ext1_diag} 所示。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig03_dpvox_ext1_diag.pdf}
+  \caption{DP-VOXLET 拓展一问题发现与诊断实验：(a) 迁移至官方 NaturalSpeech 3 底座后 Whisper 词错误率随 $\sigma$ 的剧烈退化曲线；(b) $\pm 1$ 区间硬截断引发的潜变量边界饱和率实测对比}
+  \label{fig:dpvox_ext1_diag}
+\end{figure}
+
+如图~\ref{fig:dpvox_ext1_diag}(a) 所示，在不加噪重合成（$\sigma = 0$）时，NaturalSpeech 3 的 WER 仅为 $6.09\%$，音质清晰自然；但一旦开启高斯加噪，在 $\sigma = 0.5$ 时 WER 即跳升至 $18.2\%$，当 $\sigma \ge 2.0$ 时更是骤升至 $26.43\%\text{--}30.97\%$，输出波形均方根幅值异常放大约 6 倍，实听出现强烈的削波失真与爆音。围绕这一反常现象，我们深入审计了官方训练源码并对 2,000 条真实说话人嵌入的潜空间与解码分布进行了定量诊断，锁定了两项相互叠加的机制缺陷：
+\begin{enumerate}
+  \item \textbf{源码审计发现 ELBO 损失尺度错配（KL 权重隐式缩小 $1536\times$）}：在官方训练脚本 \texttt{dpvc/utils.py} 与模型文件 \texttt{model\_embedding\_vae.py} 中，重构误差项对整个批次（$B = 256$）与全部特征维（$d_s = 256$）共 $65,536$ 个元素直接调用 \texttt{.sum()} 求总和，而 KL 散度正则项却对批次与潜空间维度（$B \times 6 = 1,536$）调用 \texttt{torch.mean()} 求均值。该量纲混用使 KL 散度相对于单样本重构损失被隐式稀释了 $256 \times 6 = 1,536$ 倍（相对于整批总和更是相差逾万倍），导致变分自编码器退化为几乎无先验约束的确定性自编码器——实测官方 NS3 VAE 的编码后验标准差均值坍缩至 $0.0336$，单样本 KL 高达 $22.09$，潜空间完全偏离标准正态分布。
+  \item \textbf{区间硬截断引发超立方体边界饱和与音色球壳塌缩}：如图~\ref{fig:dpvox_ext1_diag}(b) 所示，当 $\sigma \in [2, 10]$ 时，注入的高斯噪声标准差远大于硬截断区间 $[-1, 1]$，直接执行 \texttt{torch.clamp(z, -1, 1)} 导致官方 NS3 模型高达 $73.3\%\text{--}74.3\%$ 的潜空间坐标被强行挤压在 $\pm 1.0$ 边界上（几何上退化为向六维超立方体顶点 $\{-1, +1\}^6$ 坍缩）。实测表明，FACodec 的真实说话人音色向量紧密分布在极薄的超球壳流形上（$L_2$ 范数为 $6.08 \pm 0.13$，$\sigma=0$ 解码范数为 $5.93$），而边界饱和后的解码音色向量平均范数在测试集上塌缩至 $4.41$（在先验极端顶点处甚至发散至 $10.36$），直接击穿了 FACodec 解码器的声学增益稳定域。
+\end{enumerate}
+
+\subsubsection{改进设计：ELBO 尺度修复与零隐私损耗方差对齐缩放}
+针对上述两处定位明确的模块缺陷，我们分别对 \texttt{dpvc/utils.py} 中的 VAE 训练目标与 \texttt{model\_embedding\_vae.py} 中的潜变量加噪后处理算子进行了改进设计，修改前后的真实核心代码与数学公式对照如下：
+
+\vspace{2mm}
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+  \codebox{修改前 1：原代码 sum 与 mean 混用（KL 缩小 $1536\times$）}{%
+    recon\_loss = ((x - recon)**2).\textbf{sum()}\\
+    self.kl = -0.5 * torch.\textbf{mean}(1 + logvar\\
+    \hspace*{6mm}- mu.pow(2) - logvar.exp())\\
+    loss = recon\_loss + beta * self.kl
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  \codebox{修改后 1：统一按特征维求和、按批次维求均值}{%
+    recon\_loss = ((x - recon)**2).\textbf{sum(dim=1).mean()}\\
+    kl\_loss = (-0.5 * (1 + logvar - mu.pow(2)\\
+    \hspace*{6mm}- logvar.exp()).\textbf{sum(dim=1)}).\textbf{mean()}\\
+    loss = recon\_loss + beta * kl\_loss
+  }
+\end{minipage}
+
+\vspace{2.5mm}
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+  \codebox{修改前 2：直接区间硬截断（$73.3\%$ 坐标边界饱和）}{%
+    z = self.clip\_by\_l2norm(z, 2 * U)\\
+    z = torch.\textbf{clamp}(z, min=-tau, max=tau)
+  }
+  {\zihao{-5}\[
+    \hat{z} = \operatorname{clip}\!\left(\tilde{z}\min\!\left(1,\, \frac{2U}{\|\tilde{z}\|_2}\right),\, -\tau,\, \tau\right)
+  \]}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  \codebox{修改后 2：零隐私损耗方差对齐确定性线性缩放}{%
+    shrink = math.\textbf{sqrt}(v0 / (v0 + noise\_std ** 2))\\
+    z\_post = z\_noisy * shrink
+  }
+  {\zihao{-5}\[
+    \hat{z}_k = \tilde{z}_k \sqrt{\frac{v_{0,k}}{v_{0,k} + (U\sigma)^2}}, \quad k = 1, \dots, 6
+  \]}
+\end{minipage}
+\vspace{1.5mm}
+
+两项改进的内在数学机理如下：第一，统一为“逐样本按特征维求和、按批次维求均值”的标准 $\beta$-ELBO（取 $\beta = 0.1$，并在编解码隐藏层引入 LayerNorm）后，重构项与 KL 正则恢复正确量纲配比，重训后 NS3 VAE 的后验标准差由 $0.0336$ 恢复至 $0.7322$，单样本 KL 由 $22.09$ 降至 $2.52$，潜空间规整收敛于零均值各向同性高斯球内（统一取裁剪半径 $U = 3.0$）；第二，设公开训练集上潜变量第 $k$ 维的先验边缘方差为 $v_{0,k}$，叠加独立高斯噪声 $\mathcal{N}(0, (U\sigma)^2)$ 后，$\tilde{z}_k$ 的方差膨胀为 $v_{0,k} + (U\sigma)^2$。乘以确定性收缩因子 $\sqrt{v_{0,k} / (v_{0,k} + (U\sigma)^2)}$ 后，$\operatorname{Var}(\hat{z}_k) \equiv v_{0,k}$ 被精确拉回 VAE 解码器熟悉的先验流形尺度，且保持连续平滑的高斯球对称形态（彻底消除了超立方体顶点聚集）。尤为关键的是，由于 $v_{0,k}$ 仅在离线阶段由公开语料统计固定，$(U, \sigma)$ 为公开超参数，该缩放算子对任意待保护样本均为不读取私有输入的双射仿射后处理，依据 $f$-DP 后处理不变性定理\textsuperscript{[10]}，\textbf{其额外隐私消耗严格为零}。
+
+\subsubsection{实验结果与四组控制变量消融}
+为严谨剥离“ELBO 尺度修复”与“方差对齐缩放”各自的独立贡献，我们在同一 100 句 LibriSpeech 测试集上设计了 $2 \times 2$ 四组控制变量消融实验，结果汇总于表~\ref{tab:dpvox_ext1} 与图~\ref{fig:dpvox_ext1_res}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{DP-VOXLET 拓展一：NaturalSpeech 3 底座四组控制变量消融与跨尺度评测结果（100 句标准集）}
+  \label{tab:dpvox_ext1}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \multirow{2}{*}{\textbf{实验配置}} & \multicolumn{5}{c}{\textbf{$\sigma = 5.0$ 控制变量消融}} & \multicolumn{2}{c}{\textbf{$\sigma = 10.0$ 强噪声测试}} \\
+    \cmidrule(lr){2-6}\cmidrule(l){7-8}
+    & \textbf{边界饱和率 $\downarrow$} & \textbf{解码范数} & \textbf{WER $\downarrow$} & \textbf{A-A EER $\uparrow$} & \textbf{O-A EER $\uparrow$} & \textbf{饱和率 $\downarrow$} & \textbf{WER $\downarrow$} \\
+    \midrule
+    OpenVoice v2（官方原版参照） & 26.17\% & 7.48 & 8.00\% & 34.24\% & 20.68\% & 26.67\% & 6.98\% \\
+    NaturalSpeech 3（官方原版） & 73.33\% & 4.41 & 26.43\% & 44.02\%$^\dagger$ & 37.22\%$^\dagger$ & 74.33\% & 30.97\% \\
+    NS3 + 仅修复 ELBO 尺度（仍硬截断） & 72.00\% & 5.98 & 6.09\% & 38.89\% & 32.00\% & 70.83\% & 6.26\% \\
+    NS3 + 仅增加方差对齐缩放（旧 VAE） & \textbf{0.00\%} & 6.01 & 9.49\% & 39.58\% & 33.33\% & \textbf{0.00\%} & 6.68\% \\
+    \textbf{NS3 + 完整改进一（ELBO + 方差缩放）} & \textbf{0.00\%} & \textbf{5.99} & \textbf{5.79\%} & \textbf{39.00\%} & \textbf{32.56\%} & \textbf{0.00\%} & \textbf{6.09\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  {\par\raggedright\zihao{-5}注：带 $\dagger$ 号的官方 NS3 原版高 EER 伴随 $26.43\%\text{--}30.97\%$ 的严重语音失真与削波爆音，属于可懂度受损导致的不可用虚高值；FACodec 真实干净音色范数基准为 $5.93\text{--}6.08$。\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig04_dpvox_ext1_results.pdf}
+  \caption{DP-VOXLET 拓展一实验结果：(a) $\sigma=5.0$ 下四组控制变量消融的边界饱和率与词错率对比；(b) $\sigma\in[1,10]$ 双底座隐私–可懂度帕累托权衡轨迹}
+  \label{fig:dpvox_ext1_res}
+\end{figure}
+
+表~\ref{tab:dpvox_ext1} 与图~\ref{fig:dpvox_ext1_res} 验证了两项改进的互补协同效应：（1）仅修复 ELBO 尺度虽使解码器学会了球壳范数映射，但在硬截断下仍遗留 $72.00\%$ 的边界顶点堆积；仅替换方差对齐缩放虽将饱和率清零，但旧 VAE 畸变的潜空间各向异性分布使 $\sigma=5.0$ 时 WER 仍停在 $9.49\%$；（2）完整改进一将潜变量边界饱和率彻底降为 $\mathbf{0.00\%}$，解码音色向量范数精准恢复至 $5.99$，$\sigma = 5.0$ 与 $\sigma = 10.0$ 下的 Whisper WER 分别由官方原版的 $26.43\%$、$30.97\%$ 大幅降至 $\mathbf{5.79\%}$ 与 $\mathbf{6.09\%}$；（3）如图~\ref{fig:dpvox_ext1_res}(b) 所示，改进后的 NS3 轨迹整体跃迁至左上角“高隐私 / 低词错率”理想帕累托前沿，在清晰度（WER $5.79\%$ vs $8.00\%$）与匿名强度（A-A EER $39.00\%$ vs $34.24\%$；O-A EER $32.56\%$ vs $20.68\%$）两个维度上全面超越原论文主系统 OpenVoice v2。
+
+\subsection{拓展二：敏感度核算偏差修正、基频残余泄露诊断与 DP-Pitch 组合防御}
+
+\subsubsection{问题发现：敏感度低估两倍、纯基频探针泄露与多句聚合防线衰退}
+在解决跨底座音质失真后，我们进一步从差分隐私数学严密性与多句连续发布攻击两个视角审视原系统，结合同期文献 Tsaprazlis 等人\textsuperscript{[20]}关于单句独立加噪在多句发布下隐私衰减的讨论，通过诊断实验发现了三项深层安全隐患：
+\begin{enumerate}
+  \item \textbf{全局 $L_2$ 敏感度被低估两倍}：原论文在将潜向量裁剪至半径为 $U$ 的球 $\|z'\|_2 \le U$ 后，直接取全局敏感度 $\Delta_2 = U$ 并导出 $\mu = 1/\sigma$。然而根据欧氏几何三角不等式，半径为 $U$ 的闭球内任意一对反向端点 $z'_1 = u,\, z'_2 = -u$（$\|u\|_2 = U$）之间的最大欧氏距离实为球直径 $\Delta_2 = \sup \|z'_1 - z'_2\|_2 = 2U$。原论文以半径代直径的做法使真实隐私消耗 $\mu_S = \Delta_2 / (U\sigma) = 2/\sigma$ 被低估了整整一倍。
+  \item \textbf{纯基频韵律存在显著身份残余泄露}：为定量检验原论文“内容支路 $C$ 不泄露身份”（Assumption 1）是否成立，我们在 10 位说话人（100 句）上训练了一个\textbf{仅输入 6 维基频（$F_0$）统计特征}（中位数、均值、标准差、四分位距、有声率及斜率，完全不含任何频谱包络音色信息）的轻量逻辑回归分类探针。如图~\ref{fig:dpvox_ext2}(a) 所示，原始语音上的 10 人分类准确率为 $65.0\%$；而在经过音色完全匿名化后的 OpenVoice 原版与 NS3 改进一语音上，仅凭这 6 维基频探针的识别率仍分别高达 $18.0\%$ 与 $20.0\%$，达到 10 人随机猜测基线（$10.0\%$）的近两倍，确证剥离音色后的基频韵律通道仍在持续泄露说话人身份。
+  \item \textbf{多句声纹均值聚合攻击导致防线急剧衰退}：在真实对话或语料库发布场景中，攻击者极易获取同一说话人发布的 $K$ 句匿名语音 $\{\hat{x}_1, \dots, \hat{x}_K\}$。当攻击者对提取的声纹嵌入求均值 $\bar{e} = \frac{1}{K}\sum_{i=1}^{K} e(\hat{x}_i)$ 时，各句独立采样的随机音色扰动在统计平均下按 $1/\sqrt{K}$ 相互抵消，而每句共有的基频与内容残余特征则被同相增强。实测表明（图~\ref{fig:dpvox_ext2}(b)），当聚合句数增至 $K = 5$ 时，OpenVoice v2 原版的验证 EER 由单句 $34.24\%$ 断崖式暴跌至 $\mathbf{4.67\%}$，匿名防线几近瓦解。
+\end{enumerate}
+
+\subsubsection{改进设计：严格 $2U$ 敏感度修正与前置 DP-Pitch 高斯正交组合}
+为同时弥补理论敏感度偏差与基频泄露漏洞，我们在将音色支路预算严格修正为 $\mu_S = 2/\sigma$ 的基础上，在\textbf{解耦编码器输入端之前前置了半音域基频差分隐私模块（DP-Pitch）}，修改前后流水线对比如下：
+
+\begin{center}
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\zihao{-5},
+  wf/.style={draw=RuleGray, line width=0.6pt, fill=white, minimum height=6.6mm, inner xsep=2.6mm, align=center},
+  focus/.style={draw=InkBlack, line width=0.85pt, fill=CodeBg, minimum height=6.6mm, inner xsep=2.6mm, align=center}
+]
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, 0) {修改前：};
+  \node[wf, anchor=west] (b1) at (0, 0) {输入语音 $x$};
+  \node[wf, right=4.5mm of b1] (b2) {解耦编码（保留原 $F_0$）};
+  \node[wf, right=4.5mm of b2] (b3) {6 维 DP-VAE（仅按 $U$ 扰动音色）};
+  \node[wf, right=4.5mm of b3] (b4) {声码器重合成};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b1) -- (b2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b2) -- (b3);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b3) -- (b4);
+
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, -9.8mm) {修改后：};
+  \node[wf, anchor=west] (a1) at (0, -9.8mm) {输入语音 $x$};
+  \node[focus, right=3.2mm of a1] (a2) {\textbf{前置 DP-Pitch 基频扰动}};
+  \node[focus, right=3.2mm of a2] (a3) {\textbf{NS3 离散 VQ 解耦}};
+  \node[focus, right=3.2mm of a3] (a4) {\textbf{改进 DP-VAE（严格 $2U$）}};
+  \node[wf, right=3.2mm of a4] (a5) {声码器重合成};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a1) -- (a2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a2) -- (a3);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a3) -- (a4);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a4) -- (a5);
+\end{tikzpicture}%
+}
+\end{center}
+
+具体而言，给定输入语音 $x$，先通过 PyWORLD 提取有声帧基频轨迹 $F_0(t)$，计算其相对于参考中心频率 $f_{\mathrm{ref}}$ 的半音（Semitone）中位数偏移量 $p(x)$，将其裁剪至对称半音区间 $[-U_{F0}, U_{F0}]$（全局敏感度为直径 $\Delta_{F0} = 2U_{F0}$），再按基频隐私预算 $\mu_{F0}$ 注入校准高斯偏移噪声并做方差对齐后处理 $\hat{p}$，对整句有声帧施加保语调轮廓的一致半音比例缩放：
+\begin{equation}
+  p(x) = 12\log_2\!\frac{\operatorname{median}(F_0)}{f_{\mathrm{ref}}}, \qquad \tilde{p} = \operatorname{clip}(p(x),\, -U_{F0},\, U_{F0}) + \mathcal{N}\!\left(0,\, \left(\frac{2U_{F0}}{\mu_{F0}}\right)^2\right)
+  \label{eq:dppitch_1}
+\end{equation}
+\begin{equation}
+  F_0'(t) = F_0(t) \cdot 2^{(\hat{p} - p(x))/12}, \qquad \mu_{\mathrm{total}} = \sqrt{\mu_S^2 + \mu_{F0}^2} = \sqrt{\left(\frac{2}{\sigma}\right)^2 + \mu_{F0}^2}
+  \label{eq:dppitch_2}
+\end{equation}
+由于前置基频平移与后端音色潜空间加噪分别采用独立高斯随机源，依据 Dong 等人\textsuperscript{[10]}的高斯差分隐私正交组合定理（Corollary 3.3），复合系统的精确总隐私预算严格由式~\eqref{eq:dppitch_2} 的欧氏平方和根给出（例如当 $\sigma = 5.0, \mu_{F0} = 0.40$ 时，$\mu_S = 0.40, \mu_{\mathrm{total}} = \sqrt{0.40^2 + 0.40^2} \approx 0.566$，对应严格单句理论下界 $\Phi(-\mu_{\mathrm{total}}/2) = 38.86\%$）。
+
+\subsubsection{实验结果：多句平均攻击防御与双底座解耦机理对比}
+表~\ref{tab:dpvox_ext2} 与图~\ref{fig:dpvox_ext2} 展示了在 $\sigma = 5.0, \mu_{F0} = 0.40$ 设定下双底座叠加 DP-Pitch 前后的单句、基频探针及 $K \in \{1, 2, 3, 5\}$ 多句聚合攻击对比结果。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{DP-VOXLET 拓展二：严格 $2U$ 敏感度口径下双底座与 DP-Pitch 多句聚合攻击防御结果（$\sigma = 5.0$）}
+  \label{tab:dpvox_ext2}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    \textbf{系统配置} & \textbf{严格 $\mu_{\mathrm{total}}$} & \textbf{$2U$ 理论下界} & \textbf{基频探针 $\downarrow$} & \textbf{单句 EER $\uparrow$} & \textbf{$K{=}2$ EER} & \textbf{$K{=}3$ EER} & \textbf{$K{=}5$ EER $\uparrow$} & \textbf{WER $\downarrow$} \\
+    \midrule
+    OpenVoice v2（官方原版） & 0.400 & 42.07\% & 18.0\% & 34.24\% & 23.67\% & 15.17\% & 4.67\% & 8.00\% \\
+    OpenVoice v2 + DP-Pitch & 0.566 & 38.86\% & \textbf{11.0\%} & 32.93\% & 23.33\% & 12.67\% & 5.00\% & 9.19\% \\
+    NS3 + 完整改进一（无 DP-Pitch） & 0.400 & 42.07\% & 20.0\% & 39.00\% & 25.33\% & 19.83\% & 12.00\% & \textbf{5.79\%} \\
+    \textbf{NS3 + 完整改进一 + DP-Pitch} & \textbf{0.566} & \textbf{38.86\%} & 23.0\%$^\ddagger$ & \textbf{40.71\%} & \textbf{29.67\%} & \textbf{26.67\%} & \textbf{13.67\%} & 9.79\% \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  {\par\raggedright\zihao{-5}注：$\ddagger$ 号项为 FACodec 离散韵律量化器在重合成时对极端半音偏移产生的轻微量化回弹；实测在 $\sigma \in \{1, 2, 5\}$ 各档位下，\texttt{NS3 + 完整改进一 + DP-Pitch} 的单句实测 EER（如 $\sigma=5$ 时 $40.71\% \ge 38.86\%$）均严格满足修正后的 $2U$ 组合下界。\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig05_dpvox_ext2_multiutt.pdf}
+  \caption{DP-VOXLET 拓展二实验结果：(a) 6 维纯基频分类探针识别率对比；(b) $K=1,2,3,5$ 多句声纹均值聚合攻击下的 EER 衰减与防御提升曲线}
+  \label{fig:dpvox_ext2}
+\end{figure}
+
+对实验数据的交叉比对揭示了深层的解耦机理：（1）在 OpenVoice v2 上加入 DP-Pitch 后，纯基频探针识别率已从 $18.0\%$ 精准压回接近 10 人随机猜测基线的 $11.0\%$（图~\ref{fig:dpvox_ext2}(a)），证明 DP-Pitch 已有效擦除基频通道的身份特征；但其在 $K=5$ 多句聚合攻击下的 EER 仍仅停留在 $5.00\%$，这一反差有力证明了\textbf{OpenVoice 的连续频谱内容编码器还泄露了大量非基频的细粒度共振峰与发音时序特征}；（2）相反，依托 FACodec 紧凑的离散矢量量化内容瓶颈，\texttt{NS3 + 完整改进一 + DP-Pitch} 将单句 EER 推升至 $\mathbf{40.71\%}$（严格高于修正后 $2U$ 组合下界 $38.86\%$），在 $K = 3$ 聚合攻击下较不加基频保护提升近 7 个百分点（$19.83\% \to \mathbf{26.67\%}$，较 OpenVoice 原版 $15.17\%$ 提升 $11.50$ 个百分点），在 $K = 5$ 严苛聚合攻击下将 EER 由 OpenVoice 原版的 $4.67\%$ 提升近三倍至 $\mathbf{13.67\%}$。
+
+% ==============================================================================
+% 3 论文二（VSMask）：无源码实时流式抗语音克隆的从零复现与跨代改进
+% ==============================================================================
+\section{论文二（VSMask）：无源码实时流式抗语音克隆的从零复现与跨代改进}
+
+\subsection{问题背景、原论文实时预测框架与各模块核心公式}
+在实时网络电话、在线会议与直播互动场景中，听众必须听到说话人真实自然的声音，无法采用变声匿名化；而传统离线对抗方法须等待整句话结束后迭代数十秒，无法接入实时音频流。VSMask（ACM WiSec 2023\textsuperscript{[9]}）的核心突破在于将“事后迭代求解扰动”转化为“基于历史语音流式预测未来短窗扰动”，其原论文系统框架如图~\ref{fig:orig_vsmask_arch}（原文 Figure 4）所示。
+
+\begin{figure}[!htbp]
+  \centering
+  \fcolorbox{RuleGray}{white}{\includegraphics[width=0.76\textwidth]{figures/fig06_orig_vsmask_arch.png}}
+  \caption{VSMask 原论文实时抗语音克隆系统框架图（源自原论文 Figure 4\textsuperscript{[9]}）：通过句首通用扰动头覆盖 $1.65\text{ s}$ 启动盲区，并由因果预测网络基于历史 $1.25\text{ s}$ 梅尔谱在线预测未来 $0.40\text{ s}$ 窗口扰动}
+  \label{fig:orig_vsmask_arch}
+\end{figure}
+
+由于 VSMask 完全未公开源代码与模型权重，本文严格对照原论文第 4 节及附录 A Table 4 从零完成了数学建模与工程还原，其四大核心模块及在线时序衔接机制如下：
+
+\textbf{Module I：因果滑动窗口预测网络（Predictive Model）与在线时序衔接。}在 $24\text{ kHz}$ 采样率、STFT 帧移 $\mathrm{hop} = 300$（帧率 $80\text{ fps}$，每帧 $12.5\text{ ms}$）下，系统以步长 $\gamma = 0.40\text{ s}$（$32$ 帧）向前滑动。对于第 $k$ 个滑动周期（$k \ge 0$），预测网络 $f_\theta$ 读取过去已发出的 $t = 1.25\text{ s}$（$100$ 帧，即帧区间 $[32k,\, 32k+100)$）干净对数梅尔谱 $x_t \in [0, 1]^{512 \times 100}$，在紧随其后的 $\Delta t = 0.40\text{ s}$（帧区间 $[32k+100,\, 32k+132)$）缓冲周期内完成前向推理（实测 GPU 单窗仅需 $4.02\text{ ms} \ll 400\text{ ms}$），提前输出并无缝叠加至未来 $\gamma = 0.40\text{ s}$（帧区间 $[32k+132,\, 32k+164)$）的待发送语音上：
+\begin{equation}
+  \delta^{\gamma}_{t + \Delta t} = f_\theta(x_t), \qquad f_\theta : \mathbb{R}^{1 \times 512 \times 100} \longrightarrow (-1, 1)^{1 \times 512 \times 32}
+  \label{eq:vsmask_mod1}
+\end{equation}
+\textit{原论文网络表勘误与精确还原}：在逐层核验原文附录 A Table 4 时，我们发现原文排版将第 2 层卷积视觉归入了步长 $(2, 2)$ 分组，但第 3 层标明的输入尺寸却为 $128 \times 512 \times 25$（频率维仍为 $512$、仅时间维由 $50$ 减半至 $25$）。通过严格的张量尺寸逆推，我们确认前 2 层下采样步长为 $(1, 2)$、第 3–7 层下采样步长为 $(2, 2)$（将特征压缩至瓶颈层 $512 \times 16 \times 1$），随后经 5 层步长 $(2, 2)$ 的转置卷积精确还原至 $1 \times 512 \times 32$，构建出总参数量为 $8.39\text{M}$ 的精确预测主干。
+
+\textbf{Module II：双向声纹推拉优化目标（原论文 Eq. 3）。}在训练阶段，针对指定白盒说话人编码器 $E_s(\cdot)$，为受保护说话人随机抽取一名目标说话人参考语音 $y$，在无穷范数预算 $\|\delta\|_\infty < \epsilon$ 下最小化与目标声纹的距离并最大化与本人原声声纹的距离：
+\begin{equation}
+  \min_{\theta}\; \mathcal{L}\big(E_s(x + \delta),\, E_s(y)\big) - \lambda\,\mathcal{L}\big(E_s(x + \delta),\, E_s(x)\big), \qquad \|\delta\|_\infty < \epsilon
+  \label{eq:vsmask_mod2}
+\end{equation}
+
+\textbf{Module III：句首通用扰动头（Universal Perturbation Header，原论文 Eq. 4）。}由于第一块预测输出直到第 $100 + 32 = 132$ 帧（$t + \Delta t = 1.65\text{ s}$）才能生效，说话人刚开口的前 $1.65\text{ s}$ 处于预测盲区。原论文预先在该说话人训练集 $\mathcal{D}$ 上通过离线 PGD 优化一段固定长度为 $1.65\text{ s}$（$132$ 帧）的通用扰动头 $\delta_h \in \mathbb{R}^{512 \times 132}$ 覆盖句首盲区：
+\begin{equation}
+  \min_{\delta_h}\; \sum_{x_i \in \mathcal{D}} \mathcal{L}_s(\delta_h,\, x_i,\, y), \qquad \|\delta_h\|_\infty < \epsilon
+  \label{eq:vsmask_mod3}
+\end{equation}
+
+\textbf{Module IV：ISO-226 分频加权与保留原相位可微重建。}依据人耳对 $1.6\text{--}4.0\text{ kHz}$ 中频段最敏感的等响度特性，设置三频段静态权重 $w(f)$（$<1.6\text{ kHz}$ 取 $1.15$，$1.6\text{--}4.0\text{ kHz}$ 取 $0.85$，$>4.0\text{ kHz}$ 取 $1.00$），令梅尔谱加性扰动为：
+\begin{equation}
+  \delta(f, t) = w(f)\,\epsilon\, u(f, t), \qquad w(f) \in \{1.15,\, 0.85,\, 1.00\}
+  \label{eq:vsmask_mod4}
+\end{equation}
+叠加 $\tilde{M} = \operatorname{clip}(M + \delta, 0, 1)$ 后，利用梅尔滤波器组伪逆矩阵还原线性幅度谱，并结合原始语音瞬时复数相位 $\angle X(f, t)$ 执行可微 iSTFT 与去加重还原时域波形（实测零扰动恒等逆投影重建信噪比达 $95.7\text{ dB}$，均方误差 $3.16 \times 10^{-5}$，$\mathrm{STOI} = 1.000$）。
+
+\subsection{无源码从零复现、跨模型迁移与自适应净化抗性验证}
+按照原论文第 5 节实验协议，我们在 VCTK 数据集中选取 20 位说话人（10 男 10 女），在未见测试句上按同性别与跨性别（F2F、F2M、M2F、M2M）构建 160 组克隆转换配对，以独立第三方 ECAPA-TDNN（阈值 $k = 0.25$）评测克隆攻击成功率（ASR，越低越好）与未合成原声直检准确率（ACC，越高越好）。五种方法的主实验对比与句首扰动头消融结果列于表~\ref{tab:vsmask_repro}，同期三模型（AdaIN-VC、AutoVC、SV2TTS）跨架构黑盒迁移矩阵列于表~\ref{tab:vsmask_t2}，可视化对比如图~\ref{fig:vsmask_repro} 所示。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{VSMask 无源码从零复现主实验与句首通用扰动头消融结果（VCTK 20 位说话人，160 组配对）}
+  \label{tab:vsmask_repro}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \textbf{防御方法 / 消融配置} & \textbf{克隆相似度 $\downarrow$} & \textbf{攻破率 ASR $\downarrow$} & \textbf{原论文报告 ASR} & \textbf{原声直检率 $\uparrow$} & \textbf{STOI $\uparrow$} & \textbf{PESQ $\uparrow$} & \textbf{推理耗时 (GPU)} \\
+    \midrule
+    未保护原始语音（Raw） & 0.378 & 83.12\% & 84.4\% & 100.0\% & 1.000 & 3.92 & — \\
+    随机均匀噪声（Random Noise） & 0.352 & 80.62\% & 81.9\% & 100.0\% & 0.925 & 2.72 & $<1\text{ ms}$/窗 \\
+    固定周期扰动（Periodical） & 0.061 & 1.88\% & 3.1\% & 100.0\% & 0.770 & 1.56 & $5.5\text{ ms}$/句 \\
+    离线迭代对抗（Attack-VC PGD） & 0.071 & 2.50\% & 0.6\% & 90.0\% & 0.787 & 1.56 & $31,577\text{ ms}$/句 \\
+    \textbf{VSMask（本文无源码从零复现）} & \textbf{0.065} & \textbf{1.25\%} & \textbf{1.2\%} & \textbf{100.0\%} & \textbf{0.786} & \textbf{1.53} & \textbf{4.02 ms/窗}（$30.6\text{ ms}$/句） \\
+    \midrule
+    消融：保留句首通用扰动头 $\delta_h$（句首子集） & 0.072 & \textbf{2.50\%} & — & 100.0\% & 0.786 & 1.53 & 覆盖前 $1.65\text{ s}$ 盲区 \\
+    消融：去除句首通用扰动头 $\delta_h$ & 0.324 & 77.50\% & — & 100.0\% & 0.861 & 2.09 & 前 $1.65\text{ s}$ 声纹直接暴露 \\
+    消融：仅评估 $>1.65\text{ s}$ 预测网络保护段 & 0.052 & \textbf{0.00\%} & — & 100.0\% & 0.782 & 1.52 & 纯预测网络独立生效 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{VSMask 原论文 Table 2 同期三款编码器（2018—2019）跨模型迁移攻击成功率复现结果}
+  \label{tab:vsmask_t2}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{训练白盒编码器 $\backslash$ 测试目标克隆系统} & \textbf{AdaIN-VC（24 kHz, 512-Mel）} & \textbf{AutoVC（22.05 kHz, 80-Mel）} & \textbf{SV2TTS（16 kHz, 40-Mel）} \\
+    \midrule
+    未保护原始语音基线 & 83.12\%（0.378） & 72.50\%（0.423） & 83.33\%（0.341） \\
+    VSMask（AdaIN-VC 监督训练） & \textbf{1.25\%}（0.065） & \textbf{0.00\%}（0.110） & \textbf{0.00\%}（0.109） \\
+    VSMask（AutoVC 监督训练） & \textbf{0.00\%}（0.045） & \textbf{0.00\%}（0.077） & \textbf{0.00\%}（0.053） \\
+    VSMask（SV2TTS 16 kHz 窄带监督训练） & 45.83\%（0.217） & 12.50\%（0.188） & \textbf{8.33\%}（0.121） \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  {\par\raggedright\zihao{-5}注：括号内为克隆后语音与真实说话人注册声纹的 ECAPA-TDNN 余弦相似度均值；窄带 SV2TTS（16 kHz）反向迁移至宽带 AdaIN-VC（24 kHz）时出现 $45.83\%$ 破防，初步暴露出高频频带盲区现象。\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig07_vsmask_repro.pdf}
+  \caption{VSMask 无源码复现结果：(a) VCTK 20 人五方法攻破率与句首扰动头消融对比；(b) 原论文 Table 3 WaveGuard 七种信号预处理下的克隆语音余弦相似度复现}
+  \label{fig:vsmask_repro}
+\end{figure}
+
+从表~\ref{tab:vsmask_repro}、表~\ref{tab:vsmask_t2} 与图~\ref{fig:vsmask_repro} 可见：本文从零复现的 VSMask 将综合克隆攻破率由未保护的 $83.12\%$ 压至 $\mathbf{1.25\%}$，与原论文报告的 $1.2\%$ 高度吻合，原声直检率保持 $100.0\%$，且单次 $400\text{ ms}$ 窗口推理仅耗时 $4.02\text{ ms}$，比离线 PGD（$31.58\text{ s}$）快逾三个数量级；一旦去除句首扰动头 $\delta_h$，开头 $1.65\text{ s}$ 裸露音频即令攻破率飙升至 $77.50\%$；在 WaveGuard 七种经典信号预处理下，克隆相似度均值稳定维持在 $0.044\text{--}0.079$（远低于阈值 $0.25$），完整复现了原论文的全部实验结论。
+
+\subsection{拓展一（机制 A）：有损压缩失效归因、同相位乘性声道滤波与静音门控}
+
+\subsubsection{问题发现：跨现代编码器与有损信道退化及控制监督归因实验}
+原版 VSMask 在 $\epsilon = 0.15$ 时听感底噪较重（$\mathrm{PESQ} = 1.53$）。当调回原论文推荐的听感平衡预算 $\epsilon = 0.10$（$\mathrm{PESQ} \approx 2.04$），并将其置于 2024 年以后的真实威胁场景——即语音经过即时通信广泛使用的 Opus 有损压缩（$16\text{ kbps} / 12\text{ kbps}$）或神经语音增强净化（MetricGAN+，参考 De-AntiFake\textsuperscript{[21]} 评测协议）后，送入 2024 年零样本克隆模型 OpenVoice V2 与 NaturalSpeech 3（FACodec）时，原版 VSMask 的防御效果急剧退化（8 人基准下 OV2 + Opus 16k 攻破率反弹至 $54.17\%$，NS3 + Opus 16k 高达 $66.67\%$）。
+
+面对这一现象，一个最关键的科学追问是：\textbf{究竟是 VSMask 的在线预测网络框架本身已经过时、还是仅仅因为 2019 年的训练编码器太老、抑或是原论文的“宽带加性频谱叠加算子”存在本质缺陷？}为严格解开这一因果链条，我们在固定原版宽带加性算子与网络结构不变的前提下，设计了\textbf{控制监督编码器替换实验}（4 人性别均衡集，12 条未见语句），结果如图~\ref{fig:vsmask_ext1_diag} 所示。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig08_vsmask_ext1_diag.pdf}
+  \caption{VSMask 拓展一问题发现与归因诊断：(a) 固定加性算子下更换 2024 新代理模型训练在未见 NS3 攻破率与词错率上的表现；(b) 有损编码与神经降噪下 $>4\text{ kHz}$ 高频扰动方向余弦留存率对比}
+  \label{fig:vsmask_ext1_diag}
+\end{figure}
+
+图~\ref{fig:vsmask_ext1_diag} 给出了两条极具说服力的实证证据：
+\begin{enumerate}
+  \item \textbf{更换现代监督编码器无法拯救跨架构泛化，证实病根在于加性算子}：当直接改用 2024 年的 OpenVoice V2 作为白盒训练监督时，其在 OpenVoice V2 自身上的同编码器攻破率虽降至 $8.33\%$（证明 $8.39\text{M}$ 在线预测网络框架本身并未过时、拟合能力充足），但迁移至\textbf{未见过的另一现代模型 NaturalSpeech 3 时，无损攻破率依然停留在 $58.33\%$，与使用 2019 老编码器训练的结果（$58.33\%$）分毫不差}，且为对抗线性谱提取器而注入的强加性噪声使 Whisper WER 由 $2.38\%$ 恶化 $6.5$ 倍至 $15.38\%$！这严格证明：宽带加性算子极易诱导神经网络“偷懒”——仅在高频与非共振峰区堆砌针对特定监督编码器的脆弱对抗毛刺，缺乏跨编码器通用的物理迁移能力。
+  \item \textbf{离流形高频分量被有损编码剥离，且静音段持续底噪严重拉低信噪比}：如图~\ref{fig:vsmask_ext1_diag}(b) 所示，原版加性扰动在 $>4\text{ kHz}$ 高频段的方向余弦相似度经 Opus 12 kbps 压缩与 MetricGAN+ 降噪后分别暴跌至 $\mathbf{0.21}$ 与 $\mathbf{0.15}$（几乎被心理声学编码器当作背景杂音彻底抹除）；同时，原版预测网络末端的 $\tanh$ 层在说话人停顿静音期间仍持续输出非零偏置噪声（静音帧扰动幅度达有声帧的 $81.1\%$），导致整句波形信噪比跌至 $-1.58\text{ dB}$。
+\end{enumerate}
+
+\subsubsection{改进设计：同相位平滑乘性声道滤波与可微静音门控（机制 A）}
+受 VoiceBlock\textsuperscript{[16]}（实时流式滤波对抗）与 AdvReverb\textsuperscript{[17]}（卷积型频谱着色隐蔽性优势）的启发，我们彻底废除了宽带加性频谱叠加，提出\textbf{同相位平滑乘性声道滤波与可微语音活性门控（机制 A）}，修改前后的信号调制流程与核心公式对比如下：
+
+\begin{center}
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\zihao{-5},
+  wf/.style={draw=RuleGray, line width=0.6pt, fill=white, minimum height=6.6mm, inner xsep=2.6mm, align=center},
+  focus/.style={draw=InkBlack, line width=0.85pt, fill=CodeBg, minimum height=6.6mm, inner xsep=2.6mm, align=center}
+]
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, 0) {修改前：};
+  \node[wf, anchor=west] (b1) at (0, 0) {输入复数谱 $X(t,f)$};
+  \node[wf, right=4.2mm of b1] (b2) {宽带加性噪声 $w(f)\epsilon u(t,f)$};
+  \node[wf, right=4.2mm of b2] (b3) {全时段直接叠加（含脆弱高频与静音段底噪）};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b1) -- (b2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b2) -- (b3);
+
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, -9.8mm) {修改后：};
+  \node[wf, anchor=west] (a1) at (0, -9.8mm) {输入复数谱 $X(t,f)$};
+  \node[focus, right=3.4mm of a1] (a2) {\textbf{共振峰平滑滤波响应 $H(t,f)$}};
+  \node[focus, right=3.4mm of a2] (a3) {\textbf{因果静音软门控 $p_{\mathrm{sp}}(t)$}};
+  \node[wf, right=3.4mm of a3] (a4) {同相位乘性谐波调制};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a1) -- (a2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a2) -- (a3);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a3) -- (a4);
+\end{tikzpicture}%
+}
+\end{center}
+
+在数学形式上，原版加性算子为 $X_{\mathrm{prot}}(t,f) = X(t,f) + w(f)\epsilon u(t,f)$（扰动能量独立于原语音）；而机制 A 在复数 STFT 域保持原始瞬时相位 $\angle X(t,f)$ 严格不变，将网络控制输出经二维高斯平滑核 $\mathcal{S}_{k_f, k_t}$（频域核宽 $k_f = 7$、时域核宽 $k_t = 5$）约束为平滑共振峰包络，并在声道核心带通掩码 $m(f)$（聚焦人声主能量与前四共振峰频带，抑制 $<80\text{ Hz}$ 次声与 $>7.2\text{ kHz}$ 脆弱边缘高频）及最大对数增益 $\alpha = 12.5\text{ dB}$ 下构造实数正值滤波响应 $H(t,f)$，再经由 100\% 因果指数移动平均能量估计的语音活性门控 $p_{\mathrm{sp}}(t) \in [0, 1]$ 施加帧能量守恒的同相位乘性调制：
+\begin{equation}
+  H(t, f) = 10^{\frac{\alpha}{20}\, m(f)\,\tanh\big(\mathcal{S}_{k_f, k_t}(u(t, f))\big)}, \qquad X_{\mathrm{prot}}(t, f) = \Big[1 + p_{\mathrm{sp}}(t)\big(H(t, f) - 1\big)\Big] X(t, f)
+  \label{eq:v2_mecha}
+\end{equation}
+式~\eqref{eq:v2_mecha} 具备三重物理优势：（1）\textbf{静音段绝对零底噪}：当说话人停顿时，$X(t,f) \approx 0$ 且 $p_{\mathrm{sp}}(t) \to 0$，乘性增益自动退化为恒等映射 $1$，从物理机制上根除了停顿底噪；（2）\textbf{零相位失配伪影}：$H(t,f) > 0$ 为纯实数平滑增益，完全保留天然声门激励谐波相位相干性；（3）\textbf{同源谐波耦合抗压缩与跨模型迁移}：扰动能量严格调制在说话人自身的基频谐波与共振峰峰值之上，既无法被 Opus 或 MetricGAN+ 当作离流形噪声剥离，又迫使预测网络通过重塑跨编码器通用的物理声道共振峰能量比来改变音色表征。
+
+\subsubsection{实验结果：$2\times 2$ 正交消融、负面探索记录与语谱残差证据}
+为验证跨代防御提升究竟来自“乘性声道滤波算子”还是其他辅助特征损失，我们在\textbf{全程仅使用 2019 年 AdaIN-VC 监督、100\% 隔离所有现代测试克隆模型}的严格设定下，完成了“扰动算子（加性 vs 乘性）$\times$ 训练损失（单一 AdaIN-VC vs 叠加自监督 WavLM 与声学多特征复合损失）”的 $2 \times 2$ 正交消融实验，结果汇总于表~\ref{tab:vsmask_ext1_abl}，时频语谱残差物理对比如图~\ref{fig:vsmask_ext1_spec} 所示。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{VSMask 拓展一：代理模型替换归因与 $2\times 2$ 算子–损失正交消融结果（4 人均衡诊断集，12 条未见句）}
+  \label{tab:vsmask_ext1_abl}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llccccccc@{}}
+    \toprule
+    \textbf{实验阶段与算子–损失配置} & \textbf{训练监督模型} & \textbf{PESQ $\uparrow$} & \textbf{SNR (dB) $\uparrow$} & \textbf{WER $\downarrow$} & \textbf{未见 OV2 无损 $\downarrow$} & \textbf{未见 OV2+Op16k $\downarrow$} & \textbf{未见 NS3 无损 $\downarrow$} & \textbf{未见 NS3+Op16k $\downarrow$} \\
+    \midrule
+    归因基线：宽带加性算子（原版） & 2019 AdaIN-VC & 2.14 & $-0.50$ & 2.38\% & 41.67\% & 50.00\% & 58.33\% & 58.33\% \\
+    归因对照 1：宽带加性 + 换新代理 & 2024 OpenVoice V2 & 2.08 & $-1.15$ & 15.38\% & 8.33\%$^*$ & 8.33\%$^*$ & 58.33\% & 50.00\% \\
+    归因对照 2：宽带加性 + 双代理联合 & AdaIN + OV2 & 2.13 & $-0.62$ & 3.21\% & 0.00\%$^*$ & 8.33\%$^*$ & 41.67\% & 41.67\% \\
+    \midrule
+    正交消融 1：宽带加性 + 多特征复合损失 & 2019 AdaIN-VC + WavLM & 2.10 & $+0.81$ & 3.15\% & 66.67\% & 75.00\% & 58.33\% & 58.33\% \\
+    正交消融 2：乘性滤波 + 纯信号声学损失 & 无任何克隆编码器 & 2.23 & \textbf{+5.12} & 2.08\% & 83.33\% & 66.67\% & 33.33\% & 25.00\% \\
+    正交消融 3：乘性滤波 + 多特征复合损失 & 2019 AdaIN-VC + WavLM & 2.14 & $+3.88$ & 2.48\% & 25.00\% & 41.67\% & \textbf{16.67\%} & \textbf{16.67\%} \\
+    \textbf{正交消融 4：乘性滤波 + 单一老编码器（机制 A）} & \textbf{仅 2019 AdaIN-VC} & \textbf{2.36} & $+3.33$ & \textbf{1.39\%} & \textbf{0.00\%} & \textbf{16.67\%} & \textbf{16.67\%} & \textbf{16.67\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  {\par\raggedright\zihao{-5}注：$*$ 号为白盒同模型测试；下半部分四组正交消融全程零接触 OpenVoice V2、NaturalSpeech 3、AutoVC 与 ECAPA-TDNN。\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig09_vsmask_ext1_spec.pdf}
+  \caption{VSMask 拓展一时频语谱幅度残差对比（说话人 \texttt{p275}）：(a) 原版宽带加性扰动在句首尾及句间静音段引入明显宽带底噪；(b) 机制 A 同相位乘性声道滤波将扰动严格锁定于人声共振峰谐波，静音段残差自动归零}
+  \label{fig:vsmask_ext1_spec}
+\end{figure}
+
+表~\ref{tab:vsmask_ext1_abl} 与图~\ref{fig:vsmask_ext1_spec} 给出了极其干净的消融结论：（1）\textbf{算子物理归纳偏置主导跨代泛化跃升}：全程仅使用 2019 年的 AdaIN-VC 监督，仅将宽带加性算子替换为同相位乘性声道滤波，未见过的 OpenVoice V2（Opus 16k）与 NaturalSpeech 3（Opus 16k）攻破率便从 $50.00\%$、$58.33\%$ 双双骤降至 $\mathbf{16.67\%}$（OV2 无损更是降至 $\mathbf{0.00\%}$），同时 Whisper WER 降至 $\mathbf{1.39\%}$，PESQ 提升至 $\mathbf{2.36}$，Opus 12k 与 MetricGAN+ 下的高频方向留存率大幅抬升至 $0.55$ 与 $0.57$（图~\ref{fig:vsmask_ext1_diag}(b)）；（2）\textbf{如实记录两项负面探索结论}：我们在早期版本中曾尝试并入冻结 WavLM 自监督特征与信道增强的多特征复合损失（正交消融 1 与 3），以及在幅度谱上用 \texttt{grid\_sample} 做频率翘曲（Frequency Warping），但受控消融证明多特征复合损失与 AdaIN-VC 梯度方向存在冲突，反而使 OV2 + Opus 16k 攻破率从 $16.67\%$ 回升至 $41.67\%$，而纯幅度谱频率翘曲因缺乏相位声码器同步会产生金属颤音（PESQ 跌至 $1.57$）。依据奥卡姆剃刀与实验实证，我们果断剔除了无正向增益的冗余分支，确立了纯净高效的机制 A。
+
+\subsection{拓展二（机制 C）：单点随机目标个体分化诊断与异性别群体分布散度}
+
+\subsubsection{问题发现：平均指标掩盖下的极端个体失效诊断}
+将机制 A 扩展至完整的 8 位测试说话人均衡基准（4 男：\texttt{p241, p252, p254, p275}；4 女：\texttt{p225, p228, p264, p266}，共 24 条未见语句）后，虽然 OpenVoice V2 + Opus 16k 下的 8 人平均攻破率已由原版 $54.17\%$ 降至 $25.00\%$，但逐人拆解分析却暴露出严重的个体性能分化问题（见图~\ref{fig:vsmask_ext2_mechc}(a)）：跨说话人攻破率标准差高达 $32.3\%$（相似度标准差达 $0.100$），其中男性说话人 \texttt{p275} 的攻破率竟高达 $\mathbf{100.0\%}$（克隆后 ECAPA 相似度 $0.312 > 0.25$）。
+
+究其根因，原论文优化目标式~\eqref{eq:vsmask_mod2} 为每位受保护用户仅从数据集中\textbf{随机抽取单一目标说话人 $y$} 进行点对点欧氏牵引。高维声纹流形上的单点随机抽签具有高度偶然性：一旦抽中的单个目标点与源说话人音色几何距离过近，或恰好位于代理编码器的局部流形边缘，预测网络的梯度牵引方向便会严重失稳，导致特定个体在黑盒克隆器下彻底破防。
+
+\subsubsection{改进设计：异性别目标群体对角高斯分布与闭式 Bhattacharyya 散度（机制 C）}
+受 Interspeech 2026 前沿工作 NaVo\textsuperscript{[18]} 群体分布对齐思想的启发，我们将原论文脆弱的“随机单点牵引”升级为确定性的\textbf{异性别目标群体分布散度优化（机制 C）}，修改前后损失结构对比如图：
+
+\begin{center}
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\zihao{-5},
+  wf/.style={draw=RuleGray, line width=0.6pt, fill=white, minimum height=6.6mm, inner xsep=2.6mm, align=center},
+  focus/.style={draw=InkBlack, line width=0.85pt, fill=CodeBg, minimum height=6.6mm, inner xsep=2.6mm, align=center}
+]
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, 0) {修改前：};
+  \node[wf, anchor=west] (b1) at (0, 0) {受保护嵌入 $E_s(x_{\mathrm{prot}})$};
+  \node[wf, right=4.2mm of b1] (b2) {随机抽取单目标点 $E_s(y)$};
+  \node[wf, right=4.2mm of b2] (b3) {点对点 $L_2$ 牵引（随机性大、个体易破防）};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b1) -- (b2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b2) -- (b3);
+
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, -9.8mm) {修改后：};
+  \node[wf, anchor=west] (a1) at (0, -9.8mm) {受保护嵌入分布 $Q(\mu_p, \Sigma_p)$};
+  \node[focus, right=3.4mm of a1] (a2) {\textbf{异性别群体高斯分布 $P(\mu_c, \Sigma_c)$}};
+  \node[focus, right=3.4mm of a2] (a3) {\textbf{闭式 Bhattacharyya 散度最小化}};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a1) -- (a2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a2) -- (a3);
+\end{tikzpicture}%
+}
+\end{center}
+
+具体做法分两步执行：首先，在训练前离线提取训练集中全部异性别说话人（严格排除测试集）在冻结 2019 AdaIN-VC 编码器下的单位球面归一化声纹向量，统计异性别目标群体的对角高斯分布参数 $P = \mathcal{N}(\mu_c, \operatorname{diag}(\sigma_c^2))$，并对各维样本方差施加收缩系数为 $0.08$ 的正则垫底以消除高维小样本奇异性（在工程实现中，我们还排查并修复了 PyTorch 中误写 \texttt{F.normalize(x, -1)} 会将第二位置参数当作范数阶数 $p=-1$ 而非维度 \texttt{dim=-1} 的隐蔽陷阱）。其次，在训练阶段最小化受保护声纹分布 $Q = \mathcal{N}(\mu_p, \operatorname{diag}(\sigma_p^2))$ 与异性别群体分布 $P$ 之间的闭式对角 Bhattacharyya 分布散度，并叠加推离源说话人自身声纹的余弦排斥项（按源与目标群体中心夹角做圆锥归一化以均衡推拉梯度）：
+\begin{equation}
+  D_B(Q \,\|\, P) = \frac{1}{4}\sum_{i=1}^{d}\frac{(\mu_{p,i} - \mu_{c,i})^2}{\sigma_{p,i}^2 + \sigma_{c,i}^2} + \frac{1}{2}\sum_{i=1}^{d}\ln\!\left(\frac{\sigma_{p,i}^2 + \sigma_{c,i}^2}{2\sigma_{p,i}\sigma_{c,i}}\right), \qquad \mathcal{L}_{\mathrm{C}} = D_B(Q \,\|\, P) + \eta\,\cos\!\big(E_s(x_{\mathrm{prot}}),\, E_s(x)\big)
+  \label{eq:v2_mechc}
+\end{equation}
+相比普通欧氏距离将所有嵌入维度等权看待，式~\eqref{eq:v2_mechc} 第一项通过分母方差 $\sigma_{p,i}^2 + \sigma_{c,i}^2$ 的倒数加权，自动将梯度集中投向\textbf{异性别群体内方差最小、即跨性别音色区分度最高的核心声纹主轴维度}（各向异性马氏牵引）；相比非对称且在低重叠区易梯度爆炸的 KL 散度，Bhattacharyya 散度对称、解析光滑，且完全在训练期计算，推理期零额外开销。
+
+\subsubsection{实验结果：个体方差抑制与 8 说话人综合基准评测}
+表~\ref{tab:vsmask_step4} 与图~\ref{fig:vsmask_ext2_mechc} 汇总了 8 位说话人（24 条未见测试句）在全套跨代黑盒克隆器与压缩/净化信道下的综合基准结果。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{VSMask 拓展二：8 说话人综合基准评测（全程仅 2019 AdaIN-VC 监督，现代克隆器与压缩信道 100\% 未见）}
+  \label{tab:vsmask_step4}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccccccc@{}}
+    \toprule
+    \textbf{防御方案} & \textbf{注册耗时} & \textbf{PESQ $\uparrow$} & \textbf{SNR $\uparrow$} & \textbf{WER $\downarrow$} & \textbf{OV2 无损 $\downarrow$} & \textbf{OV2 Op16k $\downarrow$} & \textbf{OV2 Op12k $\downarrow$} & \textbf{OV2 降噪 $\downarrow$} & \textbf{NS3 Op16k $\downarrow$} & \textbf{个体相似度标准差 $\downarrow$} \\
+    \midrule
+    未保护原始语音 & $0\text{ s}$ & 3.87 & $+71.0\text{ dB}$ & 0.00\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 95.8\% & 0.052 \\
+    VSMask 原版（2023 加性） & $45\text{ s}$/人 & 2.04 & $-1.58\text{ dB}$ & 6.45\% & 37.5\% & 54.2\% & 58.3\% & 37.5\% & 66.7\% & 0.089 \\
+    参照：白盒 OV2 加性版$^*$ & $98\text{ s}$/人 & 2.23 & $-0.42\text{ dB}$ & — & 8.3\%$^*$ & 29.2\%$^*$ & — & — & — & — \\
+    仅机制 A（单点随机目标） & $42\text{ s}$/人 & 2.61 & $+3.42\text{ dB}$ & \textbf{3.64\%} & 29.2\% & 25.0\% & 20.8\% & 16.7\% & 54.2\% & 0.100 \\
+    \textbf{机制 A + C（本文改进版）} & \textbf{42 s/人} & \textbf{2.65} & $+3.69\text{ dB}$ & 4.43\% & \textbf{12.5\%} & \textbf{8.3\%} & \textbf{4.2\%} & \textbf{8.3\%} & \textbf{41.7\%} & \textbf{0.057} \\
+    机制 D 在线 FiLM（免注册） & \textbf{0 s} & 2.58 & \textbf{+4.12 dB} & 5.00\% & 45.8\% & 50.0\% & 54.2\% & 33.3\% & 62.5\% & 0.114 \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  {\par\raggedright\zihao{-5}注：“OV2 降噪”指攻击者在克隆前先使用 MetricGAN+ 神经语音增强模型做去噪净化反制；$*$ 号参照行直接将 OpenVoice V2 纳入白盒训练。\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig10_vsmask_ext2_mechc.pdf}
+  \caption{VSMask 拓展二（机制 C）实验结果：(a) 8 位说话人个体攻破率对比（\texttt{p275} 由 $100\%$ 归零，8 人中 7 人实现零攻破）；(b) OpenVoice V2 + Opus 16 kbps 下的逐人克隆语音 ECAPA 余弦相似度分布}
+  \label{fig:vsmask_ext2_mechc}
+\end{figure}
+
+实验结果表明：叠加机制 C 后，此前在单点目标下 $100.0\%$ 被攻破的最差个体 \texttt{p275} 攻破率直接降至 $\mathbf{0.0\%}$（ECAPA 相似度由 $0.312$ 压低至 $0.157 < 0.25$），8 位说话人中有 7 位实现零攻破，跨个体相似度标准差由 $0.100$ 压缩近半至 $\mathbf{0.057}$；在即时通信典型信道 OpenVoice V2 + Opus 16 kbps 下，综合攻破率由原版 $54.2\%$ 大幅降至 $\mathbf{8.3\%}$（在更严苛的 Opus 12 kbps 与 MetricGAN+ 净化下更低至 $\mathbf{4.2\%}$ 与 $\mathbf{8.3\%}$），甚至以完全黑盒的方式大幅反超了直接拿 OpenVoice V2 做白盒训练的加性参照版（$29.2\%$），同时感知音质 PESQ 由 $2.04$ 升至 $\mathbf{2.65}$、信噪比由 $-1.58\text{ dB}$ 跃升至 $\mathbf{+3.69\text{ dB}}$。
+
+\subsection{拓展三（机制 D）：长停顿与注册瓶颈诊断、在线因果 FiLM 及性别频段机理探究}
+
+\subsubsection{问题发现：真实通话长停顿截断失效与逐人微调注册瓶颈}
+当进一步将系统推向真实在线语音通话落地时，原版 VSMask 的流式部署架构还面临两项突出瓶颈：
+\begin{enumerate}
+  \item \textbf{依赖静态句首头引发长停顿/中段截断防御退化}：真实对话并非一气呵成的单句朗读，说话人中途停顿思考（如 $>1.5\text{ s}$ 静音）极为常见，且攻击者完全可使用端点检测（VAD）直接截取停顿后重新开口的 $2.5\text{--}3\text{ s}$ 清晰片段\textsuperscript{[6]}。此时开头最初 $1.65\text{ s}$ 的句首通用扰动头 $\delta_h$ 已被丢弃，而原论文并未给出停顿重启保护机制，且因果预测网络的 $1.25\text{ s}$ 历史输入窗被静音填满。我们构造“$1.8\text{ s}$ 前文 + $1.6\text{ s}$ 静音停顿 + $2.6\text{ s}$ 新起声语段”并仅截取停顿后语段进行实测，原版 VSMask 在 OpenVoice V2 与 NaturalSpeech 3 上的攻破率分别反弹至 $\mathbf{54.2\%}$（相似度 $0.267$）与 $\mathbf{66.7\%}$（相似度 $0.325$）。
+  \item \textbf{逐人微调整套网络限制陌生用户即插即用}：原版式~\eqref{eq:vsmask_mod2} 不仅句首扰动头 $\delta_h$ 是私人的，连整套 $8.39\text{M}$ 参数的预测网络 $f_{\theta_s}$ 均需采集每位用户的多句干净录音单独微调（实测 GPU 注册耗时约 $45\text{ s}$/人），无法在用户首次打开麦克风的瞬间提供零注册保护。
+\end{enumerate}
+
+\subsubsection{改进设计：稳态/动态解耦与在线因果 FiLM 适配（机制 D）}
+针对上述两项部署痛点，机制 D 从控制场时间结构与网络多说话人条件化两方面进行了架构改造：
+
+\begin{center}
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\zihao{-5},
+  wf/.style={draw=RuleGray, line width=0.6pt, fill=white, minimum height=6.6mm, inner xsep=2.6mm, align=center},
+  focus/.style={draw=InkBlack, line width=0.85pt, fill=CodeBg, minimum height=6.6mm, inner xsep=2.6mm, align=center}
+]
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, 0) {修改前：};
+  \node[wf, anchor=west] (b1) at (0, 0) {句首固定扰动头 $\delta_h$（仅保前 $1.65\text{ s}$）};
+  \node[wf, right=3.8mm of b1] (b2) {单说话人独立微调模型 $f_{\theta_s}$（$45\text{ s}$/人）};
+  \node[wf, right=3.8mm of b2] (b3) {输出扰动};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b1) -- (b2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (b2) -- (b3);
+
+  \node[anchor=east, font=\zihao{-5}\heiti] at (-2mm, -9.8mm) {修改后：};
+  \node[focus, anchor=west] (a1) at (0, -9.8mm) {\textbf{在线因果谱统计编码 $z_{\mathrm{spk}}(t)$}};
+  \node[focus, right=3.2mm of a1] (a2) {\textbf{多人共享网络 + FiLM 调制}};
+  \node[focus, right=3.2mm of a2] (a3) {\textbf{全时段稳态基底 $u_{\mathrm{base}}(f)$ + 动态输出}};
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a1) -- (a2);
+  \draw[-{Stealth[length=1.6mm]}, InkBlack, line width=0.6pt] (a2) -- (a3);
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{稳态频域基底与动态预测解耦（消除句首依赖与停顿盲区）}：将乘性滤波器的对数控制场拆解为不依赖短时历史滑窗、全时段持续生效的说话人频域稳态声道基底 $u_{\mathrm{base}}(f)$，叠加预测网络输出的时变动态细调 $\gamma\,u_{\mathrm{dyn}}(t, f)$（并辅以历史窗能量低于阈值时的瞬时稳态回退混合）：
+  \begin{equation}
+    u(t, f) = u_{\mathrm{base}}(f) + \gamma\, u_{\mathrm{dyn}}(t, f)
+    \label{eq:mechd_base}
+  \end{equation}
+  即使攻击者完全裁去句首 $1.65\text{ s}$ 或专门截取长停顿后刚开口的首个窗口，全时段驻留的稳态共振峰基底 $u_{\mathrm{base}}(f)$ 仍能在起音首帧立即生效。
+  \item \textbf{多说话人共享网络与在线因果 FiLM 调制（实现零秒免注册）}：引入 Perez 等人\textsuperscript{[19]}提出的特征线性调制（Feature-wise Linear Modulation, FiLM）机制，在与 8 人测试集完全互斥的英文训练说话人集上联合训练一套共享预测主干，外挂极轻量的因果声学统计分支（约 $+0.66\text{M}$ 参数）：流式推理时仅从已滑过的有声帧梅尔谱均值与标准差中实时提取说话人上下文画像 $z_{\mathrm{spk}}(t)$，在线预测稳态基底 $u_{\mathrm{base}}(z_{\mathrm{spk}})$ 并生成通道仿射缩放与偏移参数对卷积特征图 $F^{(l)}$ 执行动态调制：
+  \begin{equation}
+    \operatorname{FiLM}\big(F^{(l)};\, z_{\mathrm{spk}}(t)\big) = \Big(1 + \gamma^{(l)}\big(z_{\mathrm{spk}}(t)\big)\Big) \odot F^{(l)} + \beta^{(l)}\big(z_{\mathrm{spk}}(t)\big)
+    \label{eq:mechd_film}
+  \end{equation}
+  残差参数化 $1 + \gamma^{(l)}$（零初始化）保证了训练初期恒等直通的稳定性，使陌生新用户无需录制注册语料即可获得 $0.0\text{ s}$ 即插即用保护。
+\end{enumerate}
+
+\subsubsection{实验结果与 FiLM v2 性别反向滤波塌缩的进一步深度诊断}
+机制 D 的抗长停顿截断、零注册跨语种泛化与 GPU/CPU 流式延迟评测结果如图~\ref{fig:vsmask_ext3_mechd} 及表~\ref{tab:vsmask_mechd_deep} 所示：（1）在丢弃全部句首扰动头的 $1.6\text{ s}$ 长停顿重起声截断攻击下（图~\ref{fig:vsmask_ext3_mechd}(a)），\texttt{机制 A+C+稳态基底}将 OpenVoice V2 攻破率由原版 $54.2\%$ 大幅压低至 $\mathbf{12.5\%}$，NaturalSpeech 3 攻破率由 $66.7\%$ 降至 $\mathbf{45.8\%}$；（2）仅在 12 位互斥英文说话人上训练的在线 FiLM 免注册模型（\texttt{FiLM v1}，$0\text{ s}$ 注册）在长停顿下仍将 OpenVoice V2 攻破率压至 $\mathbf{29.2\%}$（显著优于需 45 秒逐人微调的原版 VSMask $54.2\%$），保持高听感质量（$\mathrm{PESQ} = 2.58, \mathrm{SNR} = +4.12\text{ dB}$），且直接零样本跨语种迁移至从未见过的普通话测试语音时，将 OpenVoice V2 克隆相似度由 $0.750$ 拉低至 $0.580$；（3）在流式实时性上（图~\ref{fig:vsmask_ext3_mechd}(b)），RTX 4060 GPU 处理 $400\text{ ms}$ 窗口仅需 $\mathbf{3.70\text{--}6.00\text{ ms}}$（最高达 $156\times$ 实时），即便在无独显纯 CPU（i9-13900H）上单窗亦仅需 $\mathbf{49.3\text{--}57.0\text{ ms}}$（$11.8\text{--}13.5\times$ 实时）。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig11_vsmask_ext3_mechd.pdf}
+  \caption{VSMask 拓展三（机制 D）实验结果：(a) $1.6\text{ s}$ 长静音停顿丢弃句首扰动头后的抗截断攻破率对比；(b) RTX 4060 GPU 与纯 CPU 流式 $400\text{ ms}$ 单窗推理耗时}
+  \label{fig:vsmask_ext3_mechd}
+\end{figure}
+
+\textbf{进一步深度探究：为什么零注册 FiLM 在 NaturalSpeech 3 上仍落后于单人微调版？}
+观察图~\ref{fig:vsmask_ext3_mechd}(a) 与表~\ref{tab:vsmask_step4} 可见，尽管零注册 \texttt{FiLM v1} 在 OpenVoice V2 长停顿下表现优异（$29.2\%$），但在离散编解码克隆器 NaturalSpeech 3 上攻破率仍偏高（无损 $62.5\%$、长停顿 $70.8\%$）。为彻底查明零注册通用模型的性能边界，我们进一步设计并开展了\textbf{Stage 6 扩展诊断实验（\texttt{FiLM v2}）}：将训练集扩充至本地全部 16 位互斥说话人（7 男 9 女，406 句），把编码器全部 \texttt{BatchNorm2d} 替换为批无关的 \texttt{GroupNorm} 以消除单说话人微批次统计漂移，引入冻结 2019 AdaIN 声纹嵌入作为纯净条件输入，并增设\textbf{自动软性别路由器与男$\to$女 / 女$\to$男双专家稳态基底 + 5 尺度逐层解码器 FiLM}（外加仅需 $1.6\text{ s}$ 微调 2,496 个条件参数的 \texttt{FiLM v2-FastAdapt} 档位）。对比数据与频段增益诊断汇总于表~\ref{tab:vsmask_mechd_deep} 与图~\ref{fig:film_v2_diag}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{机制 D 深入探索：单人微调、在线 FiLM v1 与分性别路由 FiLM v2 在未见男女子集上的机理诊断对比}
+  \label{tab:vsmask_mechd_deep}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccccccc@{}}
+    \toprule
+    \textbf{模型变体} & \textbf{注册耗时} & \textbf{自动性别路由} & \textbf{WER $\downarrow$} & \textbf{未见男声 OV2 $\downarrow$} & \textbf{未见女声 OV2 $\downarrow$} & \textbf{全体 OV2 无损} & \textbf{长停顿 OV2} & \textbf{未见中文 NS3 相似度 $\downarrow$} & \textbf{GPU 单窗} \\
+    \midrule
+    机制 A+C+基底（单人专精上限） & $42.0\text{ s}$/人 & — & 4.43\% & \textbf{8.3\%} & \textbf{16.7\%} & \textbf{12.5\%} & \textbf{12.5\%} & — & \textbf{3.70 ms} \\
+    机制 D：FiLM v1（12 人 / BN / 单基底） & \textbf{0.0 s} & — & 5.00\% & 50.0\% & 41.7\% & \textbf{45.8\%} & \textbf{29.2\%} & $0.769 \to 0.677$ & 5.94 ms \\
+    探索：FiLM v2（16 人 / GN / 双专家软路由） & \textbf{0.0 s} & \textbf{100.0\%} & \textbf{1.61\%} & \textbf{8.3\%}（3/4 归零） & 91.7\% & 50.0\% & 50.0\% & $0.769 \to \mathbf{0.546}$ & 28.34 ms \\
+    探索：FiLM v2-FastAdapt（仅微调条件头） & $1.64\text{ s}$/人 & \textbf{100.0\%} & 4.39\% & 16.7\% & 83.3\% & 50.0\% & 37.5\% & — & 28.34 ms \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig12_film_v2_gender_band.pdf}
+  \caption{零注册通用模型物理边界深度诊断：(a) \texttt{FiLM v2} 在未见男声上将 OV2 无损攻破率压至 $8.3\%$、WER 降至 $1.61\%$，但在未见女声上出现严重分化；(b) 四个声学频带的稳态基底增益对比揭示单一共享解码器导致的“女$\to$男低频增厚基底”同号塌缩机理}
+  \label{fig:film_v2_diag}
+\end{figure}
+
+图~\ref{fig:film_v2_diag} 揭示了一个极具学术价值的物理现象：一方面，\texttt{FiLM v2} 的自动性别路由在 8 位未见说话人上达到了 $\mathbf{100.0\%}$ 的准确率，将全体 WER 由 $5.00\%$ 大幅降至 $\mathbf{1.61\%}$，未见普通话 NS3 克隆相似度进一步压低至 $\mathbf{0.546}$，且\textbf{在 4 位未见男性说话人上将 OpenVoice V2 无损攻破率直接压低至 $\mathbf{8.3\%}$（其中 \texttt{p241, p254, p275} 三人全部实现 $0.0\%$ 零攻破，追平了 42 秒单人微调上限！）}；但另一方面，4 位未见女性说话人却出现 $91.7\%$ 的高破防率，致使 8 人整体指标未超越更均衡轻量的 \texttt{FiLM v1}（故主系统仍采用综合表现与 $5.94\text{ ms}$ 延迟更优的 \texttt{FiLM v1}）。
+
+通过提取各模型学到的 512 维稳态声道基底在四个物理频带的对数增益均值（图~\ref{fig:film_v2_diag}(b)），我们找到了确切的声学机理：单人专精模型为将女声（如 \texttt{p264}）伪装向男性声纹簇，必须学出\textbf{强力的低频胸腔带正增益}（$\mathrm{low} = +0.80$）以增厚低频能量；而将男声（如 \texttt{p254}）推向女性声纹簇则需要\textbf{抑制低频能量}（$\mathrm{low} < 0$）。尽管 \texttt{FiLM v2} 分离了两个稳态专家基底，但后端 $8.39\text{M}$ 反卷积解码器主干依然由男女样本共享权重，训练初期的共享梯度将女声专家的低频带一并拖入了负增益局部极小（$\mathrm{low} = -0.32$，与男声专家 $-0.31$ 同号塌缩）。这一实验实证清晰指明了通用实时防克隆的下一步演进方向：应依托已达 $100\%$ 准确率的前端因果性别路由，在后端部署\textbf{零权重共享的两套独立轻量性别专家解码器}。
+
+% ==============================================================================
+% 4 华为云在线交互系统实现与工程部署
+% ==============================================================================
+\section{华为云在线交互系统实现与工程部署}
+
+\subsection{统一 HTTPS 导航门户与双论文独立站点架构}
+为将两篇论文的复现与改进成果转化为直观可测、随时可访问的在线系统，我们在华为云弹性云服务器（ECS，公网入口 \url{https://119.3.239.200/}）上构建了“统一导航门户 + 双论文独立子站”的全栈交互平台。前端完全采用零外部 CDN 依赖的原生模块化 HTML/CSS/JavaScript 编写，确保在校园网与公网环境下均能毫秒级稳定加载；顶层通过 Nginx 配置自签名 SSL/TLS 加密与反向代理，解决了现代浏览器在非 HTTPS 环境下禁用 \texttt{navigator.mediaDevices.getUserMedia} 麦克风现场录音接口的安全上下文限制，并将两套独立的 FastAPI 推理后端分别挂载于清晰隔离的路由空间下，同时为两套系统各自配备了独立的项目使用说明页与标准 REST 上传处理接口。
+
+\subsection{核心交互功能与系统界面展示}
+在线平台围绕“可上传/现场录音实时推理、可切换算法版本横向对比、可试听典型案例、可查阅全套实验图表”四大目标构建，两套独立站点的实际运行界面如图~\ref{fig:huawei_ui} 所示：
+\begin{enumerate}
+  \item \textbf{DP-VOXLET 离线说话人匿名化独立站（图~\ref{fig:huawei_ui}(a)）}：支持上传 WAV/MP3/FLAC/M4A/OGG 等常见音频文件、浏览器端麦克风即时录制或一键加载预置测试样例；支持自由切换“NS3 + 拓展一修复版（推荐）”、“NS3 + 拓展一 + DP-Pitch”、“OpenVoice v2 原版”及“NS3 原版（未修复失真对照）”四种算法模型，并连续调节噪声尺度 $\sigma$。前端实时同步解算严格 $2U$ 口径下的隐私预算 $\mu$ 与理论 EER 下界，推理完成后即时返回匿名音频在线播放与下载、声纹余弦相似度变化、Whisper 转写文本及波形与梅尔语谱对比图。
+  \item \textbf{VSMask v2 实时抗语音克隆独立站（图~\ref{fig:huawei_ui}(b)）}：集成“在线实时防护处理”、“多阶段跨压缩案例对比试听”与“全部 19 幅实验图表查阅库”三大功能模块。在案例对比台可并排试听未防护原声、2023 原版 VSMask、VSMask v2 机制 A+C 主力版与通用免注册版在保护后的自身听感（附 PESQ 评分），并直观对照经过 OpenVoice V2 无损克隆、OpenVoice V2 + 微信级 Opus 16k 压缩后克隆以及 NaturalSpeech 3 克隆后的仿冒音频与 ECAPA-TDNN 实时攻防判定结果（突破 / 拦截）；在线处理页同样支持任意语音上传或现场录音，实时输出流式保护音频、耗时倍率、客观音质指标及在线克隆验证得分。
+\end{enumerate}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig13_huawei_cloud_ui.pdf}
+  \caption{华为云 HTTPS 在线交互平台双独立站点运行界面实拍：(a) DP-VOXLET 在线匿名化推理与参数调节界面；(b) VSMask v2 多阶段抗克隆与跨 Opus 压缩案例并排试听判定界面}
+  \label{fig:huawei_ui}
+\end{figure}
+
+\subsection{纯 CPU 云服务器离线封装与常驻高可用优化}
+针对云服务器无独立 GPU 且公网访问海外模型仓库受限的工程环境，我们完成了三项针对性部署优化：（1）排查并剥离了上游 OpenVoice \texttt{ToneColorConverter} 初始化时强制联网拉取 \texttt{WavMark} 水印模型的隐式外网依赖（改用底层 \texttt{OpenVoiceBaseClass} 纯离线构造），将全部自研改进权重、预训练底座、ECAPA-TDNN 与 Whisper 模型完整打包为本地离线镜像；（2）采用按需延迟加载（Lazy Loading）与推理后显存/内存回收策略，配合 Linux Swap 交换分区保护，防止多模型并发驻留引发内存溢出；（3）全部服务均编写标准 \texttt{systemd} 守护单元（\texttt{Restart=always}）并联动 Nginx 开机自启，确保云服务器重启后无需人工干预即可自动恢复全套线上服务。
+
+% ==============================================================================
+% 5 跨范式综合对比、客观局限与全文总结
+% ==============================================================================
+\section{跨范式综合对比、客观局限与全文总结}
+
+\subsection{双范式工程选型指南与跨路线共性科学规律}
+综合本文两篇论文的实验数据，表~\ref{tab:selection_guide} 给出了面向不同业务需求与算力条件的语音隐私保护工程选型指南。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{本文复现与改进的五种代表性系统工程选型对照矩阵}
+  \label{tab:selection_guide}
+  \zihao{-5}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{目标业务场景} & \textbf{推荐本文模型配置} & \textbf{关键隐私/抗克隆指标} & \textbf{语音质量与可懂度} & \textbf{部署与时延特性} \\
+    \midrule
+    离线单句语音公开脱敏 & DP-VOXLET：NS3 + 改进一 & 单句 A-A EER $39.00\%$（可证明 $\mu$-GDP） & $\mathrm{WER} = 5.79\%$，饱和率 $0.0\%$ & 离线批处理（$\sim 0.22\text{ s}$/句） \\
+    同说话人多句连续语料发布 & DP-VOXLET：NS3 + 改进一 + DP-Pitch & $K{=}3/5$ 聚合 EER $26.67\% / 13.67\%$ & $\mathrm{WER} = 9.79\%$，基频联合保护 & 离线批处理，严格 $2U$ 组合下界 \\
+    高安全级实时通话 / 直播主播 & VSMask v2：机制 A + C + 稳态基底 & OV2+Opus16k 攻破率 $\mathbf{8.33\%}$，长停顿 $12.5\%$ & $\mathrm{PESQ} = 2.65, \mathrm{SNR} = +3.69\text{ dB}$ & 需 $42\text{ s}$ 注册；GPU $3.7\text{ ms}$ / CPU $57\text{ ms}$ \\
+    陌生用户首次接入即时通话 & VSMask v2：机制 D 在线因果 FiLM & 长停顿 OV2 攻破率 $29.17\%$，支持跨语种 & $\mathrm{PESQ} = 2.58, \mathrm{SNR} = +4.12\text{ dB}$ & \textbf{0 秒免注册}；GPU $6.0\text{ ms}$ / CPU $49\text{ ms}$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+跨越“离线差分隐私匿名”与“在线实时对抗防克隆”两条截然不同的技术路线，本研究的诊断与改进过程共同印证了两条深层声学安全规律：
+\begin{enumerate}
+  \item \textbf{流形内扰动（On-Manifold Perturbation）是打破“安全–音质–信道鲁棒性”不可能三角的唯一通途}：无论是 DP-VOXLET 中直接在 256 维空间加噪或 $\pm 1$ 硬截断造成的超立方体顶点坍缩，还是 VSMask 原版在梅尔谱上强加的离流形高频纹波，一旦扰动脱离自然人声音色球壳或声道共振峰谐波结构，轻则被有损编码与降噪器轻易剥离，重则直接摧毁语音可懂度（WER 飙升至 $26\%\text{--}100\%$）。本文提出的方差对齐高斯缩放与同相位平滑乘性声道滤波，本质上均是将隐私扰动严格约束在合法声学流形内部，因而同时收获了音质改善与跨模型泛化提升。
+  \item \textbf{离散神经编解码瓶颈在攻防两端呈现高度对称的“双刃剑”特性}：NaturalSpeech 3（FACodec）紧凑的因子化离散矢量量化（RVQ）瓶颈在作为防守方匿名化底座时，能比连续特征编码器（OpenVoice）更彻底地阻断非基频声纹残余泄露，取得最高的单句与多句匿名上限；而当其转换角色作为黑盒攻击方克隆器时，同一离散量化瓶颈又能过滤微弱频谱扰动并借助独立韵律通路恢复部分说话人特征，成为所有测试考官中最难防御的硬骨头。
+\end{enumerate}
+
+\subsection{客观局限性与未来研究方向}
+本着实事求是的学术态度，本文工作仍存在以下四方面客观局限与明确的后续改进路径：
+\begin{enumerate}
+  \item \textbf{离散编解码克隆器的残余韵律突破}：在严格黑盒条件下，机制 A+C 已将未见 NaturalSpeech 3 + Opus 16k 的攻破率由原版 $66.7\%$ 压降至 $41.7\%$，但绝对值仍高于连续谱克隆器 OpenVoice V2（$8.3\%$）。这是因为同相位乘性滤波完全保留了原始语音基频与发声节奏，未来可在不破坏自然听感的前提下引入微幅因果瞬时基频抖动或全通微相位色散以联合干扰 FACodec 的独立韵律量化支路。
+  \item \textbf{DP-Pitch 的传统声码器二次合成损耗}：论文一拓展二采用传统信号处理声码器 PyWORLD 执行基频提取与波形重合成，带来了约 $3.5\text{--}4.0$ 个百分点的额外词错率损耗；后续可将半音域高斯差分隐私偏移直接嵌入 FACodec 的神经韵律特征输入端，消除二次波形重合成损失。
+  \item \textbf{免注册通用模型的零权重共享分性别多语种扩展}：如第 3.5.3 节图~\ref{fig:film_v2_diag} 所实证，单一共享解码器难以同时承载男女反向的低频共振峰搬移，且现有训练集仅含 12–16 位英文说话人；下一步应利用已达 $100\%$ 准确率的前端自动性别路由，直接连接两套完全无权重共享的男女独立轻量预测解码器，并在百人级中英双语语料（VCTK + AISHELL-3）上联合训练。
+  \item \textbf{大规模真人主观盲听与物理空间回传（Over-the-Air）测试}：当前音质评估基于客观指标（PESQ、STOI、WER、SNR），未来需补充真人平均意见分（MOS）双盲评测及扬声器外放–房间混响–麦克风重拾音的物理声学信道测试。
+\end{enumerate}
+
+\subsection{全文总结}
+本文紧扣生成式语音克隆时代的声纹隐私保护需求，完成了开源可证明匿名化框架 DP-VOXLET 与无源码实时抗克隆框架 VSMask 的完整复现、深度缺陷诊断、机制改进与华为云在线系统部署。针对两篇论文在跨底座迁移、多句聚合攻击、跨代黑盒泛化、有损信道压缩、个体随机方差及长停顿免注册落地中暴露的真实问题，本文以严谨的控制变量实验层层溯源，提出了 ELBO 尺度修复、零隐私损耗方差对齐缩放、严格 $2U$ 口径 DP-Pitch 正交组合、同相位平滑乘性声道滤波、异性别群体 Bhattacharyya 散度以及稳态/动态解耦与在线因果 FiLM 等一系列改进机制，在理论严谨性、实验闭环度与工程可用性上均取得了扎实成果。
+
+% ==============================================================================
+% 参考文献（完整涵盖两篇复现原文、PPT 精选 4 篇核心机制文献、6 篇关键调研文献及评测基准）
+% ==============================================================================
+\begin{thebibliography}{99}
+\zihao{-5}\setlength{\itemsep}{1.2pt}
+
+\bibitem{chou2019adainvc}
+Chou J C, Yeh C C, Lee H Y. One-shot voice conversion by separating speaker and content representations with instance normalization[C]//Proceedings of Interspeech. 2019: 664-668.
+
+\bibitem{qian2019autovc}
+Qian K, Zhang Y, Chang S, et al. AutoVC: Zero-shot voice style transfer with only autoencoder loss[C]//Proceedings of the 36th International Conference on Machine Learning (ICML). PMLR, 2019: 5210-5219.
+
+\bibitem{jia2018sv2tts}
+Jia Y, Zhang Y, Weiss R, et al. Transfer learning from speaker verification to multispeaker text-to-speech synthesis[C]//Advances in Neural Information Processing Systems (NeurIPS). 2018, 31: 4480-4490.
+
+\bibitem{qin2024openvoice}
+Qin Z, Zhao W, Yu X, et al. OpenVoice: Versatile instant voice cloning[J]. arXiv preprint arXiv:2312.01479, 2024.
+
+\bibitem{ju2024naturalspeech3}
+Ju Z, Wang Y, Shen K, et al. NaturalSpeech 3: Zero-shot speech synthesis with factorized codec and diffusion models[C]//Proceedings of the 41st International Conference on Machine Learning (ICML). PMLR, 2024: 22605-22623.
+
+\bibitem{wang2025stolen}
+Wang K, et al. From one stolen utterance: Assessing the risks of voice cloning in the AIGC era[C]//Proceedings of the IEEE Symposium on Security and Privacy (IEEE S\&P). IEEE, 2025.
+
+\bibitem{desplanques2020ecapa}
+Desplanques B, Thienpondt J, Demuynck K. ECAPA-TDNN: Emphasized channel attention, propagation and aggregation in TDNN based speaker verification[C]//Proceedings of Interspeech. 2020: 3830-3834.
+
+\bibitem{dpvoxlet2026}
+DP-VOXLET Authors. DP-VOXLET: Provable speaker anonymization for disentangled speech representations[J]. arXiv preprint arXiv:2608.30969, 2026.
+
+\bibitem{wang2023vsmask}
+Wang Y, Guo H, Wang G, et al. VSMask: Defending against voice synthesis attack via real-time predictive perturbation[C]//Proceedings of the 16th ACM Conference on Security and Privacy in Wireless and Mobile Networks (ACM WiSec). 2023: 239-250.
+
+\bibitem{dong2022gdp}
+Dong J, Roth A, Su W J. Gaussian differential privacy[J]. Journal of the Royal Statistical Society: Series B (Statistical Methodology), 2022, 84(1): 3-37.
+
+\bibitem{han2020voiceindist}
+Han H, et al. Voice-indistinguishability: Protecting voiceprint in privacy-preserving speech data release[C]//Proceedings of the ACM SIGSAC Conference on Computer and Communications Security (ACM CCS). 2020.
+
+\bibitem{shamsabadi2023dpsa}
+Shamsabadi A S, et al. Differentially private speaker anonymization[J]. Proceedings on Privacy Enhancing Technologies (PoPETs), 2023.
+
+\bibitem{huang2021attackvc}
+Huang C Y, Lin Y Y, Lee H Y, et al. Defending your voice: Adversarial attack on voice conversion[C]//Proceedings of the IEEE Spoken Language Technology Workshop (SLT). IEEE, 2021: 552-559.
+
+\bibitem{yu2023antifake}
+Yu Z, Zhai S, Zhang N. AntiFake: Using adversarial audio to prevent unauthorized speech synthesis[C]//Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security (ACM CCS). 2023: 459-473.
+
+\bibitem{zhang2025safespeech}
+Zhang Z, et al. SafeSpeech: Robust and universal voice protection against malicious speech synthesis[C]//Proceedings of the 34th USENIX Security Symposium (USENIX Security). 2025.
+
+\bibitem{oreilly2022voiceblock}
+O'Reilly P, Bugler A, Bhandari K, et al. VoiceBlock: Privacy through real-time adversarial attacks with audio-to-audio models[C]//Advances in Neural Information Processing Systems (NeurIPS). 2022, 35: 30058-30070.
+
+\bibitem{chen2023advreverb}
+Chen M, et al. AdvReverb: Rethinking the stealthiness of audio adversarial examples[J]. IEEE Transactions on Information Forensics and Security (IEEE TIFS), 2023, 18: 4567-4581.
+
+\bibitem{park2026navo}
+Park S, et al. NaVo: Natural voice protection against voice cloning attacks via generative universal adversarial audio[C]//Proceedings of Interspeech. 2026.
+
+\bibitem{perez2018film}
+Perez E, Strub F, de Vries H, et al. FiLM: Visual reasoning with a general conditioning layer[C]//Proceedings of the 32nd AAAI Conference on Artificial Intelligence (AAAI). 2018, 32(1): 3942-3951.
+
+\bibitem{tsaprazlis2026share}
+Tsaprazlis E, Varsamis V, Feng T, et al. Can we share speech data with differential privacy?[J]. arXiv preprint arXiv:2611.38236, 2026.
+
+\bibitem{fan2025deantifake}
+Fan W, et al. De-AntiFake: Rethinking the protective perturbations against voice cloning attacks[C]//Proceedings of the 42nd International Conference on Machine Learning (ICML). PMLR, 2025.
+
+\end{thebibliography}
+
+% ==============================================================================
+% 附录：开源仓库、部署地址与成员分工说明
+% ==============================================================================
+\vspace{2.5mm}
+\noindent{\zihao{4}\heiti 附录：开源代码仓库、云端在线系统地址与成员贡献说明}
+\vspace{1.2mm}
+
+\noindent{\zihao{5}\heiti 1. 代码仓库、模型权重与华为云在线演示清单}
+\begin{itemize}\setlength{\itemsep}{1.2pt}\setlength{\topsep}{2pt}
+  \zihao{-5}
+  \item 华为云 HTTPS 统一门户与双独立在线系统：\url{https://119.3.239.200/}（内含 DP-VOXLET 在线匿名化站与 VSMask v2 实时抗克隆站）
+  \item 论文一（DP-VOXLET 复现、潜空间校正与 DP-Pitch 拓展）开源仓库：\url{https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo}
+  \item 论文二（VSMask 无源码从零复现与 VSMask v2 改进）开源仓库：\url{https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo}
+  \item 自研训练权重与预训练底座云端下载（GitHub Releases \texttt{v1.0-weights}，各仓库均内置 \texttt{python deploy/download\_weights.py} 一键拉取）：\\
+  \url{https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo/releases/tag/v1.0-weights}\\
+  \url{https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights}
+\end{itemize}
+
+\vspace{1.0mm}
+\noindent{\zihao{5}\heiti 2. 团队成员贡献说明（严格遵循课程大作业每人 50 字以内规范，提交前填入姓名与学号）}
+
+\begin{center}
+  \vspace{-1mm}
+  \zihao{-5}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{3.0cm}p{9.2cm}@{}}
+    \toprule
+    \textbf{成员角色} & \textbf{姓名与学号} & \textbf{个人核心工作简述（50 字以内）} \\
+    \midrule
+    独立完成（单人组） & {[}姓名 / 学号{]} & 独立完成无源码 VSMask 从零复现与三项改进、DP-VOXLET 复现与两项改进、双站前端开发及华为云部署。 \\
+    \bottomrule
+  \end{tabular*}
+\end{center}
+
+\end{document}

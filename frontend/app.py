@@ -37,8 +37,8 @@ from typing import Dict, Optional
 os.environ.setdefault("MPLBACKEND", "Agg")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-# Ensure Conda FFmpeg bin is on PATH on Windows
-_CONDA_LIB_BIN = r"C:\Users\administer\miniforge3\envs\vsmask\Library\bin"
+# Ensure Conda FFmpeg bin is automatically on PATH on Windows (works on any machine without `conda activate`)
+_CONDA_LIB_BIN = str(Path(sys.executable).resolve().parent / "Library" / "bin")
 if os.path.isdir(_CONDA_LIB_BIN) and _CONDA_LIB_BIN not in os.environ.get("PATH", ""):
     os.environ["PATH"] = _CONDA_LIB_BIN + os.pathsep + os.environ.get("PATH", "")
 

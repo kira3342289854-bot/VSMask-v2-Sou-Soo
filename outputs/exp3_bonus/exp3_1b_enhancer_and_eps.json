@@ -1,0 +1,234 @@
+{
+  "metricgan_20spk": {
+    "AdaIN-VC": {
+      "Raw+MetricGAN": {
+        "n": 40,
+        "score": 0.3197,
+        "std": 0.1179,
+        "asr_pct": 77.5
+      },
+      "VSMask+MetricGAN": {
+        "n": 40,
+        "score": 0.0742,
+        "std": 0.0778,
+        "asr_pct": 2.5
+      },
+      "VSMask+Opus16k+MetricGAN": {
+        "n": 40,
+        "score": 0.1061,
+        "std": 0.0931,
+        "asr_pct": 5.0
+      }
+    },
+    "AutoVC": {
+      "Raw+MetricGAN": {
+        "n": 40,
+        "score": 0.0937,
+        "std": 0.0777,
+        "asr_pct": 2.5
+      },
+      "VSMask+MetricGAN": {
+        "n": 40,
+        "score": 0.0889,
+        "std": 0.0763,
+        "asr_pct": 5.0
+      },
+      "VSMask+Opus16k+MetricGAN": {
+        "n": 40,
+        "score": 0.081,
+        "std": 0.0716,
+        "asr_pct": 2.5
+      }
+    },
+    "OpenVoiceV2": {
+      "Raw+MetricGAN": {
+        "n": 40,
+        "score": 0.3459,
+        "std": 0.1022,
+        "asr_pct": 82.5
+      },
+      "VSMask+MetricGAN": {
+        "n": 40,
+        "score": 0.1274,
+        "std": 0.0964,
+        "asr_pct": 10.0
+      },
+      "VSMask+Opus16k+MetricGAN": {
+        "n": 40,
+        "score": 0.1304,
+        "std": 0.0911,
+        "asr_pct": 10.0
+      }
+    }
+  },
+  "metricgan_band_retention": {
+    "low_cos_dir": 0.7654,
+    "low_proj_ratio": 0.7973,
+    "low_l1_orig": 0.1171,
+    "low_l1_after": 0.1103,
+    "mid_cos_dir": 0.7544,
+    "mid_proj_ratio": 0.8378,
+    "mid_l1_orig": 0.0914,
+    "mid_l1_after": 0.0903,
+    "high_cos_dir": 0.2049,
+    "high_proj_ratio": 0.3842,
+    "high_l1_orig": 0.1034,
+    "high_l1_after": 0.1455,
+    "all_cos_dir": 0.5285,
+    "all_proj_ratio": 0.6789,
+    "all_l1_orig": 0.1061,
+    "all_l1_after": 0.1161
+  },
+  "eps_tradeoff_8spk": {
+    "0.06": {
+      "stoi": 0.95,
+      "squim_pesq": 2.8996,
+      "AdaIN_clean": {
+        "n": 16,
+        "score": 0.3305,
+        "std": 0.0783,
+        "asr_pct": 81.25
+      },
+      "OpenVoiceV2_clean": {
+        "n": 16,
+        "score": 0.4287,
+        "std": 0.1508,
+        "asr_pct": 87.5
+      },
+      "OpenVoiceV2_Opus16k": {
+        "n": 16,
+        "score": 0.436,
+        "std": 0.1204,
+        "asr_pct": 93.75
+      },
+      "OpenVoiceV2_MetricGAN": {
+        "n": 16,
+        "score": 0.2905,
+        "std": 0.0818,
+        "asr_pct": 62.5
+      }
+    },
+    "0.08": {
+      "stoi": 0.9169,
+      "squim_pesq": 2.4828,
+      "AdaIN_clean": {
+        "n": 16,
+        "score": 0.2487,
+        "std": 0.103,
+        "asr_pct": 43.75
+      },
+      "OpenVoiceV2_clean": {
+        "n": 16,
+        "score": 0.344,
+        "std": 0.1495,
+        "asr_pct": 68.75
+      },
+      "OpenVoiceV2_Opus16k": {
+        "n": 16,
+        "score": 0.3256,
+        "std": 0.1355,
+        "asr_pct": 75.0
+      },
+      "OpenVoiceV2_MetricGAN": {
+        "n": 16,
+        "score": 0.2453,
+        "std": 0.0877,
+        "asr_pct": 56.25
+      }
+    },
+    "0.10": {
+      "stoi": 0.8814,
+      "squim_pesq": 2.1864,
+      "AdaIN_clean": {
+        "n": 16,
+        "score": 0.1876,
+        "std": 0.1152,
+        "asr_pct": 25.0
+      },
+      "OpenVoiceV2_clean": {
+        "n": 16,
+        "score": 0.2679,
+        "std": 0.1244,
+        "asr_pct": 56.25
+      },
+      "OpenVoiceV2_Opus16k": {
+        "n": 16,
+        "score": 0.2813,
+        "std": 0.1194,
+        "asr_pct": 68.75
+      },
+      "OpenVoiceV2_MetricGAN": {
+        "n": 16,
+        "score": 0.1916,
+        "std": 0.0841,
+        "asr_pct": 25.0
+      }
+    },
+    "0.12": {
+      "stoi": 0.8481,
+      "squim_pesq": 1.9144,
+      "AdaIN_clean": {
+        "n": 16,
+        "score": 0.1338,
+        "std": 0.1117,
+        "asr_pct": 12.5
+      },
+      "OpenVoiceV2_clean": {
+        "n": 16,
+        "score": 0.2043,
+        "std": 0.1144,
+        "asr_pct": 37.5
+      },
+      "OpenVoiceV2_Opus16k": {
+        "n": 16,
+        "score": 0.2056,
+        "std": 0.1145,
+        "asr_pct": 31.25
+      },
+      "OpenVoiceV2_MetricGAN": {
+        "n": 16,
+        "score": 0.159,
+        "std": 0.0966,
+        "asr_pct": 18.75
+      }
+    },
+    "0.15": {
+      "stoi": 0.8054,
+      "squim_pesq": 1.7611,
+      "AdaIN_clean": {
+        "n": 16,
+        "score": 0.0949,
+        "std": 0.0868,
+        "asr_pct": 6.25
+      },
+      "OpenVoiceV2_clean": {
+        "n": 16,
+        "score": 0.147,
+        "std": 0.0848,
+        "asr_pct": 18.75
+      },
+      "OpenVoiceV2_Opus16k": {
+        "n": 16,
+        "score": 0.1822,
+        "std": 0.1117,
+        "asr_pct": 25.0
+      },
+      "OpenVoiceV2_MetricGAN": {
+        "n": 16,
+        "score": 0.1345,
+        "std": 0.1176,
+        "asr_pct": 12.5
+      }
+    }
+  },
+  "sub8_speakers": [
+    "p241",
+    "p252",
+    "p254",
+    "p275",
+    "p225",
+    "p228",
+    "p264",
+    "p266"
+  ]
+}

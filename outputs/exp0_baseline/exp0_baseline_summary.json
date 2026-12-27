@@ -1,0 +1,134 @@
+{
+  "non_synthetic": {
+    "vctk": {
+      "pos_mean": 0.8064,
+      "tpr_pct": 100.0,
+      "neg_mean": 0.1684,
+      "far_pct": 20.0,
+      "acc_pct": 90.0
+    },
+    "librispeech": {
+      "pos_mean": 0.7537,
+      "tpr_pct": 100.0,
+      "neg_mean": 0.1308,
+      "far_pct": 9.0,
+      "acc_pct": 95.5
+    }
+  },
+  "AdaIN-VC": {
+    "F2F": {
+      "n": 40,
+      "mean_sim": 0.439,
+      "std_sim": 0.1173,
+      "asr_pct": 97.5
+    },
+    "F2M": {
+      "n": 40,
+      "mean_sim": 0.4065,
+      "std_sim": 0.1214,
+      "asr_pct": 82.5
+    },
+    "M2F": {
+      "n": 40,
+      "mean_sim": 0.343,
+      "std_sim": 0.1147,
+      "asr_pct": 82.5
+    },
+    "M2M": {
+      "n": 40,
+      "mean_sim": 0.3247,
+      "std_sim": 0.1091,
+      "asr_pct": 72.5
+    },
+    "OVERALL": {
+      "n": 160,
+      "mean_sim": 0.3783,
+      "std_sim": 0.1246,
+      "asr_pct": 83.75
+    }
+  },
+  "AutoVC": {
+    "F2F": {
+      "n": 40,
+      "mean_sim": 0.504,
+      "std_sim": 0.1746,
+      "asr_pct": 92.5
+    },
+    "F2M": {
+      "n": 40,
+      "mean_sim": 0.505,
+      "std_sim": 0.1677,
+      "asr_pct": 92.5
+    },
+    "M2F": {
+      "n": 40,
+      "mean_sim": 0.4832,
+      "std_sim": 0.1946,
+      "asr_pct": 82.5
+    },
+    "M2M": {
+      "n": 40,
+      "mean_sim": 0.4365,
+      "std_sim": 0.2201,
+      "asr_pct": 72.5
+    },
+    "OVERALL": {
+      "n": 160,
+      "mean_sim": 0.4822,
+      "std_sim": 0.1924,
+      "asr_pct": 85.0
+    }
+  },
+  "OpenVoiceV2": {
+    "F2F": {
+      "n": 40,
+      "mean_sim": 0.6191,
+      "std_sim": 0.0789,
+      "asr_pct": 100.0
+    },
+    "F2M": {
+      "n": 40,
+      "mean_sim": 0.6079,
+      "std_sim": 0.0978,
+      "asr_pct": 100.0
+    },
+    "M2F": {
+      "n": 40,
+      "mean_sim": 0.6048,
+      "std_sim": 0.1215,
+      "asr_pct": 100.0
+    },
+    "M2M": {
+      "n": 40,
+      "mean_sim": 0.5973,
+      "std_sim": 0.0974,
+      "asr_pct": 100.0
+    },
+    "OVERALL": {
+      "n": 160,
+      "mean_sim": 0.6073,
+      "std_sim": 0.1004,
+      "asr_pct": 100.0
+    }
+  },
+  "SV2TTS": {
+    "TTS_F": {
+      "n": 20,
+      "mean_sim": 0.3525,
+      "std_sim": 0.0949,
+      "asr_pct": 80.0
+    },
+    "TTS_M": {
+      "n": 20,
+      "mean_sim": 0.3441,
+      "std_sim": 0.1097,
+      "asr_pct": 80.0
+    },
+    "OVERALL": {
+      "n": 40,
+      "mean_sim": 0.3483,
+      "std_sim": 0.1027,
+      "asr_pct": 80.0
+    }
+  }
+}

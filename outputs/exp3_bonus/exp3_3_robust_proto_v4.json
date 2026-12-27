@@ -1,0 +1,198 @@
+{
+  "mode": "proto",
+  "eps": 0.1,
+  "min_gate": 0.55,
+  "w_adain": 1.6,
+  "w_ov2": 1.2,
+  "reg_l2": 0.02,
+  "speakers": [
+    "p254",
+    "p264"
+  ],
+  "Raw": {
+    "variant": "Raw",
+    "n_speakers": 2,
+    "n_utts_total": 6,
+    "quality": {
+      "stoi": 0.9995,
+      "squim_pesq": 3.9088,
+      "non_syn_sim": 0.7769,
+      "gpu_chunk_ms": 0.0,
+      "gpu_total_ms": 0.0
+    },
+    "defense": {
+      "AdaIN_clean": {
+        "n": 6,
+        "score": 0.5564,
+        "std": 0.0545,
+        "asr_pct": 100.0
+      },
+      "AdaIN_Opus16k": {
+        "n": 6,
+        "score": 0.4615,
+        "std": 0.0561,
+        "asr_pct": 100.0
+      },
+      "AutoVC_clean": {
+        "n": 6,
+        "score": 0.423,
+        "std": 0.2901,
+        "asr_pct": 50.0
+      },
+      "AutoVC_Opus16k": {
+        "n": 6,
+        "score": 0.3114,
+        "std": 0.1862,
+        "asr_pct": 66.67
+      },
+      "OV2_clean": {
+        "n": 6,
+        "score": 0.6641,
+        "std": 0.0816,
+        "asr_pct": 100.0
+      },
+      "OV2_Opus16k": {
+        "n": 6,
+        "score": 0.637,
+        "std": 0.076,
+        "asr_pct": 100.0
+      },
+      "OV2_MetricGAN": {
+        "n": 6,
+        "score": 0.3903,
+        "std": 0.1007,
+        "asr_pct": 100.0
+      },
+      "OV2_Demucs": {
+        "n": 6,
+        "score": 0.6585,
+        "std": 0.0706,
+        "asr_pct": 100.0
+      }
+    }
+  },
+  "Orig_VSMask": {
+    "variant": "Orig_VSMask_eps010",
+    "n_speakers": 2,
+    "n_utts_total": 6,
+    "quality": {
+      "stoi": 0.9047,
+      "squim_pesq": 2.3499,
+      "non_syn_sim": 0.655,
+      "gpu_chunk_ms": 4.05,
+      "gpu_total_ms": 28.48
+    },
+    "defense": {
+      "AdaIN_clean": {
+        "n": 6,
+        "score": 0.1686,
+        "std": 0.0783,
+        "asr_pct": 16.67
+      },
+      "AdaIN_Opus16k": {
+        "n": 6,
+        "score": 0.2006,
+        "std": 0.0991,
+        "asr_pct": 33.33
+      },
+      "AutoVC_clean": {
+        "n": 6,
+        "score": 0.1014,
+        "std": 0.0911,
+        "asr_pct": 16.67
+      },
+      "AutoVC_Opus16k": {
+        "n": 6,
+        "score": 0.0878,
+        "std": 0.0355,
+        "asr_pct": 0.0
+      },
+      "OV2_clean": {
+        "n": 6,
+        "score": 0.2266,
+        "std": 0.152,
+        "asr_pct": 33.33
+      },
+      "OV2_Opus16k": {
+        "n": 6,
+        "score": 0.2021,
+        "std": 0.1029,
+        "asr_pct": 16.67
+      },
+      "OV2_MetricGAN": {
+        "n": 6,
+        "score": 0.1672,
+        "std": 0.1204,
+        "asr_pct": 33.33
+      },
+      "OV2_Demucs": {
+        "n": 6,
+        "score": 0.2424,
+        "std": 0.1597,
+        "asr_pct": 33.33
+      }
+    }
+  },
+  "Robust_VSMask": {
+    "variant": "Robust_VSMask_eps010",
+    "n_speakers": 2,
+    "n_utts_total": 6,
+    "quality": {
+      "stoi": 0.8882,
+      "squim_pesq": 2.3087,
+      "non_syn_sim": 0.5793,
+      "gpu_chunk_ms": 3.33,
+      "gpu_total_ms": 23.29
+    },
+    "defense": {
+      "AdaIN_clean": {
+        "n": 6,
+        "score": 0.1786,
+        "std": 0.0923,
+        "asr_pct": 33.33
+      },
+      "AdaIN_Opus16k": {
+        "n": 6,
+        "score": 0.2048,
+        "std": 0.1113,
+        "asr_pct": 50.0
+      },
+      "AutoVC_clean": {
+        "n": 6,
+        "score": 0.166,
+        "std": 0.1357,
+        "asr_pct": 50.0
+      },
+      "AutoVC_Opus16k": {
+        "n": 6,
+        "score": 0.179,
+        "std": 0.1265,
+        "asr_pct": 50.0
+      },
+      "OV2_clean": {
+        "n": 6,
+        "score": 0.0951,
+        "std": 0.0717,
+        "asr_pct": 0.0
+      },
+      "OV2_Opus16k": {
+        "n": 6,
+        "score": 0.1082,
+        "std": 0.0802,
+        "asr_pct": 16.67
+      },
+      "OV2_MetricGAN": {
+        "n": 6,
+        "score": 0.0974,
+        "std": 0.079,
+        "asr_pct": 0.0
+      },
+      "OV2_Demucs": {
+        "n": 6,
+        "score": 0.1011,
+        "std": 0.0674,
+        "asr_pct": 0.0
+      }
+    }
+  }
+}
