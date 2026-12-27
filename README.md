@@ -2,8 +2,8 @@
 
 本仓库为《语音识别与合成》课程项目代码仓库之一（作者：王宇豪，学号：1120241065）。本项目共完成两篇语音隐私保护论文的复现、分析与改进，并部署了在线交互系统：
 
-- **论文二（本仓库，未开源论文，选题编号 `R044 / A037`）**：*VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation*（ACM WiSec 2023，`arXiv:2305.05736`，无官方开源代码与权重）
-- **论文一（配套仓库，开源论文）**：*DP-VOXLET: Provable Speaker Anonymization for Disentangled Speech Representations*（`arXiv:2608.30969`），仓库地址：https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo
+- **论文二（本仓库，未开源论文，选题编号 `A037`）**：*VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation*（ACM WiSec 2023，`arXiv:2305.05736`，无官方开源代码与权重）
+- **论文一（配套仓库，开源论文，选题编号 `N007`）**：*DP-VOXLET: Provable Speaker Anonymization for Disentangled Speech Representations*（Interspeech 2026 / `arXiv:2608.30969`），仓库地址：https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo
 - **华为云在线系统**：
   - 统一导航入口：https://119.3.239.200/
   - VSMask 子系统：https://119.3.239.200/vsmask/ （接口文档：https://119.3.239.200/vs/docs ）
