@@ -15,13 +15,13 @@ code/checkpoints/
 # Large generated outputs, datasets & runtime sessions
 data/
 outputs/*
+!outputs/*/
+outputs/*/*
+!outputs/*/*.json
 !outputs/figures/
 !outputs/figures/**
 !outputs/v2_listening_demo/
 !outputs/v2_listening_demo/**
-!outputs/*/
-outputs/*/*
-!outputs/*/*.json
 frontend/sessions/
 deploy/*.tar.gz
 *.flac
