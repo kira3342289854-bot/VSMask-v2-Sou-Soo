@@ -1,6 +1,7 @@
 # 生成式语音克隆时代的语音隐私保护：可证明说话人匿名化与实时主动微扰的复现、分析与改进
 
-**王宇豪（学号：1120241065）**
+**王宇豪（学号：1120241065）**  
+**开源代码与权重仓库**：论文一（DP-VOXLET）<https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo> ｜ 论文二（VSMask）<https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo> ｜ 华为云在线系统 <https://119.3.239.200/>
 
 ---
 
