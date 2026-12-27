@@ -208,13 +208,13 @@ def save_spectrogram_comparison_png(raw_24k: np.ndarray, prot_24k: np.ndarray, o
             spine.set_color("#334155")
 
     librosa.display.specshow(Sr, sr=24000, hop_length=256, x_axis="time", y_axis="mel", ax=axes[0], cmap="magma", vmin=-80, vmax=0)
-    axes[0].set_title("原始语音 Mel 频谱 (Raw)", color="#f1f5f9", fontsize=10, fontweight="bold")
+    axes[0].set_title("Original Mel Spectrogram (Raw)", color="#f1f5f9", fontsize=10, fontweight="bold")
 
     librosa.display.specshow(Sp, sr=24000, hop_length=256, x_axis="time", y_axis="mel", ax=axes[1], cmap="magma", vmin=-80, vmax=0)
-    axes[1].set_title(f"保护后语音 ({title_prot})", color="#34d399", fontsize=10, fontweight="bold")
+    axes[1].set_title(f"Protected Audio ({title_prot})", color="#34d399", fontsize=10, fontweight="bold")
 
     im = librosa.display.specshow(Diff, sr=24000, hop_length=256, x_axis="time", y_axis="mel", ax=axes[2], cmap="inferno", vmin=0, vmax=30)
-    axes[2].set_title("绝对扰动残差 |Protected - Raw| (dB)", color="#38bdf8", fontsize=10, fontweight="bold")
+    axes[2].set_title("Modulation Residual |Protected - Raw| (dB)", color="#38bdf8", fontsize=10, fontweight="bold")
     cb = fig.colorbar(im, ax=axes[2], shrink=0.9, format="%.0f dB")
     cb.ax.yaxis.set_tick_params(color="#cbd5e1", labelsize=8)
     plt.setp(cb.ax.yaxis.get_ticklabels(), color="#cbd5e1")
@@ -568,7 +568,13 @@ async def api_protect(
         "orig_vsmask": f"2023 原版 ({speaker})",
         "robust_v1": f"Robust v1 ({speaker})",
     }.get(engine, engine)
-    save_spectrogram_comparison_png(raw_24k, prot_24k, sdir / "spectrogram.png", eng_title)
+    eng_plot_title = {
+        "v2_universal": "V2 Universal FiLM",
+        "v2_mech_ac": f"V2 Mech A+C ({speaker})",
+        "orig_vsmask": f"2023 Original ({speaker})",
+        "robust_v1": f"Robust v1 ({speaker})",
+    }.get(engine, engine)
+    save_spectrogram_comparison_png(raw_24k, prot_24k, sdir / "spectrogram.png", eng_plot_title)
 
     meta = {
         "session_id": sid,
