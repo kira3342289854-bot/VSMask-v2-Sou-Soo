@@ -150,6 +150,8 @@ python code/run_protect.py \
 ```bash
 # 自动选择 GPU 或 CPU（可加 --device cpu 测试纯 CPU 模式）
 python frontend/app.py --host 0.0.0.0 --port 8000
+# 若配合课程统一前端平台（algorithm_research_frontend）联调，请使用 8002 端口（已内置 POST /process 适配接口）：
+# python frontend/app.py --host 127.0.0.1 --port 8002
 ```
 
 启动后在浏览器访问 `http://127.0.0.1:8000/`（Swagger 接口文档地址为 `http://127.0.0.1:8000/docs`）。运行以下脚本可自动测试全部四种防护引擎、Opus 16k 信道模拟、OpenVoice V2 在线克隆测试与纯 CPU 推理：

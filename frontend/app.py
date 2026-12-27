@@ -31,7 +31,7 @@ import pystoi
 import soundfile as sf
 import torch
 import torch.nn.functional as F
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -663,6 +663,111 @@ def api_simulate_attack(req: AttackRequest):
             "wav_url": f"/sessions/{req.session_id}/cloned_protected.wav",
         },
     }
+
+
+@app.post("/process")
+async def api_platform_process(
+    request: Request,
+    input_audio: Optional[UploadFile] = File(default=None),
+    method_id: str = Form(default="a037_vsmask"),
+    parameters: str = Form(default="{}"),
+):
+    """Unified course frontend adapter endpoint (lym-lab/algorithm_research_frontend contract)."""
+    if input_audio is None or not input_audio.filename:
+        return JSONResponse(status_code=400, content={"error": "请上传待保护的原始语音文件。"})
+    try:
+        params = json.loads(parameters) if parameters else {}
+        if not isinstance(params, dict):
+            raise ValueError("parameters must be a JSON object")
+    except Exception as exc:
+        return JSONResponse(status_code=400, content={"error": f"参数 JSON 解析失败：{exc}"})
+
+    engine = str(params.get("engine", "v2_universal"))
+    speaker = str(params.get("speaker", "p275"))
+    channel = str(params.get("channel", "opus16k"))
+    run_clone_test = bool(params.get("run_clone_test", True))
+    try:
+        alpha_db = float(params.get("alpha_db", 12.5))
+        eps = float(params.get("eps", 0.10))
+    except (TypeError, ValueError):
+        return JSONResponse(status_code=400, content={"error": "数值参数 alpha_db 或 eps 格式无效。"})
+
+    try:
+        prot_res = await api_protect(
+            engine=engine,
+            speaker=speaker,
+            alpha_db=alpha_db,
+            eps=eps,
+            channel=channel,
+            sample_id=None,
+            file=input_audio,
+        )
+    except HTTPException as exc:
+        return JSONResponse(status_code=exc.status_code, content={"error": str(exc.detail)})
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"error": f"实时防克隆处理失败：{exc}"})
+
+    sid = prot_res["session_id"]
+    base = str(request.base_url).rstrip("/")
+    out_wav_url = prot_res["urls"]["channel_wav"] if channel != "clean" else prot_res["urls"]["protected_wav"]
+
+    artifacts = [
+        {
+            "kind": "audio",
+            "label": f"受保护输出语音（{prot_res['engine_label']}，{prot_res['channel_label']}）",
+            "filename": f"vsmask_{engine}_{channel}.wav",
+            "url": f"{base}{out_wav_url}",
+        },
+        {
+            "kind": "image",
+            "label": "原始梅尔谱、保护语音谱与调制残差对比图",
+            "filename": f"vsmask_{engine}_spectrogram.png",
+            "url": f"{base}{prot_res['urls']['spectrogram_png']}",
+        },
+    ]
+
+    report_payload = {"protection": prot_res}
+    msg = (
+        f"VSMask 流式保护完成（单窗耗时 {prot_res['timing']['chunk_ms']} ms，"
+        f"{prot_res['timing']['realtime_x']}× 实时，SNR {prot_res['quality']['snr_db']} dB）"
+    )
+
+    if run_clone_test:
+        try:
+            atk_res = api_simulate_attack(AttackRequest(session_id=sid))
+            report_payload["clone_evaluation"] = atk_res
+            artifacts.append({
+                "kind": "audio",
+                "label": f"对照：未保护原声经 OpenVoice V2 克隆音频（ECAPA={atk_res['raw_attack']['score']}）",
+                "filename": "cloned_from_unprotected_raw.wav",
+                "url": f"{base}{atk_res['raw_attack']['wav_url']}",
+            })
+            artifacts.append({
+                "kind": "audio",
+                "label": f"验证：受保护语音经 OpenVoice V2 克隆音频（ECAPA={atk_res['protected_attack']['score']}）",
+                "filename": "cloned_from_protected.wav",
+                "url": f"{base}{atk_res['protected_attack']['wav_url']}",
+            })
+            msg += (
+                f"，OpenVoice V2 零样本克隆测试：原声相似度 {atk_res['raw_attack']['score']} → "
+                f"保护后 {atk_res['protected_attack']['score']}（阈值 0.25，{atk_res['protected_attack']['verdict']}）。"
+            )
+        except Exception as exc:
+            report_payload["clone_evaluation_error"] = str(exc)
+            msg += "。"
+    else:
+        msg += "。"
+
+    report_path = SESSION_ROOT / sid / "report.json"
+    report_path.write_text(json.dumps(report_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    artifacts.append({
+        "kind": "json",
+        "label": "流式延迟、客观音质与抗克隆验证报告",
+        "filename": f"vsmask_{engine}_report.json",
+        "url": f"{base}/sessions/{sid}/report.json",
+    })
+
+    return {"message": msg, "artifacts": artifacts}
 
 
 def main():
