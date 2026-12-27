@@ -1,11 +1,4 @@
-"""
-Exp 2 Step 1: Train VSMask checkpoints for all 20 VCTK speakers (10M + 10F)
-with ISO-226 three-band equal-loudness weighting (eps=0.15, calibrated to
-Table 1 effective waveform budget & STOI ~0.85-0.88), plus 6 speakers (3M + 3F)
-without weighting (Uniform) for Appendix B ablation.
-
-Resumable: automatically skips any speaker whose checkpoint already exists.
-"""
+"""Train VSMask headers and predictive networks for 20 VCTK speakers."""
 
 from __future__ import annotations
 

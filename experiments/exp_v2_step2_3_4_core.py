@@ -1,15 +1,4 @@
-"""
-VSMask v2 — Stage 2 Joint A+B, Stage 3 Controlled Ablation, & Stage 4 Mechanism C Runner.
-
-STRICT ZERO-SHOT BLACK-BOX PROTOCOL:
-  OpenVoice V2 (2024), NaturalSpeech 3 FACodec (2024), AutoVC (2019), and ECAPA-TDNN
-  are 100% EXCLUDED from training!
-
-Modes:
-  --mode step2_ab   : Joint A + B validation on DIAG4 (compare directly against Step 1 D0/D1/D2!)
-  --mode step3_abl  : Full orthogonal ablation (Only-A, Only-B, Zero-Clone-Examiner A+B, Joint A+B)
-  --mode step4_c    : Mechanism C (Bhattacharyya cohort distribution) vs Joint A+B on DIAG4 or SUB8
-"""
+"""2x2 perturbation-operator vs training-loss orthogonal ablation runner."""
 
 from __future__ import annotations
 

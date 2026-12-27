@@ -703,10 +703,9 @@
               将 2023 原版加性机制迁移至 2024 现代零样本克隆模型（OpenVoice V2、NaturalSpeech 3）与真实 VoIP 压缩（FFmpeg Opus 16 kbps）后，加性扰动被大幅剥离，OV2+Opus16k 克隆突破率高达 54.2%、NS3+Opus16k 达 66.7%，且静音停顿段存在明显底噪。为此我们设计了 VSMask v2 的四项核心改进：
             </p>
             <ul class="readme-list">
-              <li><strong>机制 A（同相位乘性调制）：</strong>放弃加性噪声，改为临界频带内的同相位乘性幅度调制，使扰动与语音能量绑定，抵抗 Opus 16k 低码率压缩剥离。</li>
-              <li><strong>机制 B（黑盒自监督训练）：</strong>引入多分辨率声学目标，避免对单一白盒声纹编码器过拟合。</li>
-              <li><strong>机制 C（人群声纹散度）：</strong>以人群散度替代固定单点目标说话人，破解困难样本（如男声 p275）100% 翻车问题。</li>
-              <li><strong>机制 D（静音门控与 0 秒 Online-FiLM）：</strong>在语音停顿段关闭调制（残噪降幅 95%+），并支持未知说话人免注册 0 秒泛化（含跨语种中文测试）。</li>
+              <li><strong>机制 A（频谱包络乘性滤波）：</strong>改为保持短时相位不变的频谱包络乘性滤波与静音门控，使调制集中在有声段谐波共振峰上，提高 Opus 16k 编码下的保留率。</li>
+              <li><strong>机制 C（异性别说话人分布匹配）：</strong>以异性别说话人高斯分布闭式 Bhattacharyya 距离替代单个随机目标说话人，将个体 p275 的克隆攻击成功率由 100% 降至 0%。</li>
+              <li><strong>机制 D（静态/动态分量分解与在线 FiLM）：</strong>在长静音停顿后利用静态滤波分量维持保护，并支持未注册说话人的免注册在线调制。</li>
             </ul>
             <p style="margin-top:10px;">
               实测结果：机制 A+C 将 OpenVoice V2 + Opus 16k 克隆突破率压低至 <strong>8.3%</strong>，PESQ 提升至 <strong>2.65</strong>，SNR 提升至 <strong>+3.69 dB</strong>，GPU 流式推演 3.7 ms/窗（156× 实时），纯 CPU 57 ms/窗（11.8× 实时）。

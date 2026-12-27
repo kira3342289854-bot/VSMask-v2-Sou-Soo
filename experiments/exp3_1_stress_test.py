@@ -1,19 +1,4 @@
-"""
-Exp 3 Step 1 & 2: Real-World Threat Stress Test & Mechanistic Data Collection
-on all 20 VCTK speakers' original VSMask protected audios (from Exp 2).
-
-Tests 3 modern threat axes:
-  A. Cross-generation zero-shot cloning: OpenVoice V2 (20 speakers, 40 intra-gender pairs)
-  B. Real-world lossy compression: FFmpeg Opus (32k / 16k / 12k) & AAC (32k)
-  C. Modern deep neural purification: Demucs (htdemucs vocals stem extraction)
-
-Simultaneously collects mechanistic evidence (Tier 3):
-  1. Three-band Mel perturbation energy retention (<1.6kHz / 1.6-4kHz / >4kHz)
-     before vs after Opus compression and Demucs purification.
-  2. Multi-space speaker embeddings (AdaIN-VC 128-d, OpenVoice V2 256-d, ECAPA 192-d)
-     for Raw, VSMask, VSMask+Opus16k, VSMask+Demucs, and Target Speaker -> saved to .npz
-     for geometric drift / PCA / t-SNE analysis.
-"""
+"""Evaluate original VSMask under lossy codecs and modern zero-shot voice cloning models."""
 
 from __future__ import annotations
 

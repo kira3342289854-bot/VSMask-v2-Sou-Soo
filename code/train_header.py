@@ -1,15 +1,4 @@
-"""
-VSMask Universal Perturbation Header Trainer (Section 4.3, Eq. 4).
-
-Optimizes a universal perturbation header delta_h of length t + delta_t = 1.65s
-(132 frames @ 80 fps for AdaIN-VC) via PGD over clipped speech segments from the
-victim speaker x, pushing E_s(x_i + delta_h) toward opposite-gender target speaker
-E_s(y) and away from victim E_s(x_i):
-
-    min_{delta_h} sum_{x_i in D} [ MSE(E_s(x_i + delta_h), E_s(y))
-                                   - lambda * MSE(E_s(x_i + delta_h), E_s(x_i)) ]
-    s.t. weighted L_inf constraint (Eq. 5).
-"""
+"""Offline PGD trainer for the 1.65 s universal perturbation header (VSMask Eq. 4)."""
 
 from __future__ import annotations
 

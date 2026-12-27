@@ -1,18 +1,4 @@
-"""
-Exp 3 Step 3 & 4: Controlled Evaluation of Robust-VSMask vs Original VSMask
-at the High-Clarity Realistic Operating Point (eps = 0.10, target STOI >= 0.86).
-
-Modes:
-  --mode proto : 2-speaker prototype test (p264 Female + p254 Male) to inspect & tune before scaling
-  --mode full  : Full 8-speaker controlled benchmark (sub8: 4M + 4F) + Ablation (Ensemble-only vs Ensemble+EoT+Gate)
-
-Evaluates on unseen test utterances with TRUE .wav disk round-trip across:
-  - Speech Quality: STOI, SQUIM-PESQ, Non-synthetic ECAPA Sim
-  - White-box / Surrogate models: AdaIN-VC (clean, Opus 16k), OpenVoice V2 (clean, Opus 16k, MetricGAN+, Demucs)
-  - Strictly Unseen Black-Box Model: AutoVC + HiFi-GAN (clean, Opus 16k)
-  - Strictly Unseen Black-Box ASV Evaluator: SpeechBrain ECAPA-TDNN (k=0.25)
-  - Real-Time Streaming Latency: GPU ms/chunk & total_ms
-"""
+"""Train and evaluate the white-box dual-encoder reference model."""
 
 from __future__ import annotations
 

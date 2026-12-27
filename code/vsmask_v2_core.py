@@ -1,31 +1,4 @@
-"""
-VSMask v2 Core Architecture & Loss Modules (Final Calibrated Mechanisms A, B, and C).
-
-Strictly preserves VSMask's core predictive backbone:
-  - Identical 8.39M VSMaskPredictiveNet (512x100 -> 512x32, 1.25s -> 0.4s causal forecast)
-  - Identical 1.65s Universal Header + 0.4s Sliding Predictive Chunk streaming pipeline
-
-Modularly controlled by boolean flags (serving Steps 2, 3, 4, and 5 uniformly):
-  - Mechanism A (`use_mech_a`):
-      Co-phase Smooth Multiplicative Vocal-Tract Spectral Filter (inspired by VoiceBlock, NeurIPS 2022
-      & AdvReverb, IEEE TIFS 2023) + Speaker-Stationary Base / Causal Predictive Residual decomposition
-      (u_base(f) + VSMaskPredictiveNet) + 100% Causal Speech-Presence Room-Tone Pass-Through.
-        * Physically eliminates silence/pause hiss & additive phase-magnitude inconsistency
-        * Perturbation locks strictly to vocal harmonics -> resistant to Opus 16k/12k & MetricGAN+
-  - Mechanism B (`use_mech_b`):
-      100% Cloning-Model-Agnostic Timbre-Content Disentangled Guidance + Psychoacoustic Codec EoT
-      (inspired by SpeechShield, IEEE/IFIP DSN 2026 & SafeSpeech, USENIX Security 2025):
-        1. Frozen Universal Foundation SSL Model (WavLM-Base+, 16 kHz raw waveform):
-           cone-normalized timbre disruption + Layer-11 phonetic/semantic content guard (keeps WER ~0-2%)
-        2. Pure DSP Acoustic Vocal-Tract Loss: liftered 80-7600 Hz MFCC + F1-F4 Formant SFM
-        3. Gentle Multi-Resolution STFT perceptual smoothness guard (prevents comb ringing)
-        4. Psychoacoustic Codec EoT (16k/12k bandwidth limit + differentiable STFT soft-thresholding)
-      STRICT BLACK-BOX RULE: OpenVoice V2 (2024), NaturalSpeech 3 FACodec (2024), AutoVC (2019),
-      and SpeechBrain ECAPA-TDNN are 100% EXCLUDED from training!
-  - Mechanism C (`use_mech_c`):
-      Closed-Form Diagonal Bhattacharyya Cohort Divergence D_B(Q || P) (inspired by NaVo, Interspeech 2026)
-      against opposite-gender speaker cohorts across WavLM, AdaIN, and DSP cepstrum spaces.
-"""
+"""Phase-preserving multiplicative spectral envelope filter (Mech A) and Bhattacharyya loss (Mech C)."""
 
 from __future__ import annotations
 

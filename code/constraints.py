@@ -1,16 +1,4 @@
-"""
-Differentiable Spectral Transforms, Phase-Preserving Waveform Injection,
-and ISO 226 Equal-Loudness Frequency-Band Weighting for VSMask.
-
-Exact alignment with AdaIN-VC & VSMask (ACM WiSec 2023) Section 4.4 / Table 4:
-  - sr = 24000 Hz, n_fft = 2048, hop_length = 300 (12.5 ms = 80 fps),
-    win_length = 1200 (50 ms), n_mels = 512, preemphasis = 0.97
-  - Equal-loudness three-band amplitude weights (Section 4.4 & 5.2):
-      Low  (< 1.6 kHz)     : 1.15 * eps
-      Mid  (1.6 - 4.0 kHz) : 0.85 * eps   (highest human hearing sensitivity)
-      High (> 4.0 kHz)     : 1.00 * eps
-    Default eps = 0.10.
-"""
+"""Differentiable STFT/Mel transforms, phase-preserving iSTFT, and ISO-226 band weights."""
 
 from __future__ import annotations
 

@@ -1,20 +1,4 @@
-"""
-VSMask v2 — Stage 4 Full 8-Speaker Benchmark (SUB8, 24 unseen utterances):
-Evaluating Mechanism C (Closed-Form Diagonal Bhattacharyya Cohort Divergence, NaVo Interspeech'26)
-on top of the Stage 3 Ablation-Winning Mechanism A Champion Base!
-
-Compares strictly apples-to-apples across ALL 8 balanced speakers (4M + 4F, 24 unseen test utterances):
-  1. D_Raw            : Unprotected clean speech
-  2. Orig_VSMask      : 100% Original Additive VSMask (2019 AdaIN-VC, eps=0.10)
-  3. V2_MechA         : Mechanism A Champion (Co-Phase Smooth Multiplicative Vocal-Tract Filter
-                        + u_base(f) + Causal PredictiveNet + Room-Tone Pass-Through, single-point target)
-  4. V2_MechA_plus_C  : Mechanism A + Mechanism C (Opposite-gender cohort Gaussian Bhattacharyya Divergence)
-
-STRICT ZERO-EXAMINER GUARANTEE:
-  - OpenVoice V2 (2024), NaturalSpeech 3 FACodec (2024), AutoVC (2019), and ECAPA-TDNN are
-    100% EXCLUDED from training — and ZERO extra neural models (not even WavLM!) are used!
-  - Also evaluates per-speaker variance (std across 8 speakers) & worst-case speakers (p225, p252).
-"""
+"""8-speaker black-box evaluation of Mechanism A and Mechanism A+C."""
 
 from __future__ import annotations
 

@@ -1,17 +1,4 @@
-"""
-Standalone Pure-PyTorch WavLM-Base+ Universal Self-Supervised Speech Foundation Guide.
-
-Loads the locally cached HuggingFace `microsoft/wavlm-base-plus-sv` checkpoint directly
-into native `torchaudio.models.wavlm_base()` + TDNN x-vector head with ZERO `transformers`
-dependency and ZERO voice-cloning examiner leakage.
-
-In a single differentiable 16 kHz forward pass, returns BOTH:
-  1. `timbre_emb` (B, 512): L2-normalized universal SSL speaker/timbre representation
-     (weighted combination of all 13 WavLM layers -> TDNN -> stats pooling -> 512-d).
-  2. `content_feat` (B, T', 768): Late Transformer layer (Layer 11) phonetic/lexical
-     representation (Chen et al., IEEE JSTSP 2022) used as a content-preservation guard
-     so STOI and Whisper WER stay high while timbre shifts!
-"""
+"""Frozen WavLM-Base+ feature extractor used in multi-feature loss ablation."""
 
 from __future__ import annotations
 

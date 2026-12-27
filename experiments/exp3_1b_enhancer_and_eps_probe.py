@@ -1,17 +1,4 @@
-"""
-Exp 3 Step 1b: Follow-up Stress Test driven by Step 3.1 findings.
-
-Step 3.1 revealed:
-  - Music-separator Demucs (htdemucs) retains 90.1% of VSMask perturbation (passes speech-band noise into vocals).
-  - WeChat-grade Opus 16k strips 36-43% of mid/high-band perturbation, raising OpenVoice V2 ASR from 7.5% -> 20.0% even at heavy eps=0.15 (STOI=0.786).
-
-Now we test TWO critical missing pieces:
-  1. A TRUE neural speech enhancement denoiser: SpeechBrain MetricGAN+ (speechbrain/metricgan-plus-voicebank),
-     specifically trained to remove background noise from human speech (unlike music-separator htdemucs),
-     evaluated on all 20 speakers' eps=0.15 VSMask wavs.
-  2. The Usability-Robustness Cliff at realistic high-clarity budget (eps=0.08 & eps=0.10, STOI > 0.85)
-     on 8 speakers (4M + 4F) under AdaIN-VC, AutoVC, OpenVoice V2 + Opus 16k + MetricGAN+.
-"""
+"""Perturbation budget sweep and neural speech enhancement attenuation evaluation."""
 
 from __future__ import annotations
 

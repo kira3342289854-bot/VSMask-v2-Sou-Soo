@@ -1,23 +1,4 @@
-"""
-VSMask & VSMask v2 Interactive Real-Time Protection & Attack Simulation Web App (FastAPI).
-
-Features:
-  - Upload wild audio (.wav/.mp3/.flac/.ogg/.webm/.m4a), record from browser mic, or load curated VCTK/Chinese samples.
-  - Switch protection engines live:
-      1. v2_universal : VSMask v2 Universal Online-FiLM (D-2) — 0-second enrollment for ANY wild/unseen speaker!
-      2. v2_mech_ac   : VSMask v2 Mechanism A + C (Personalized SUB8) — Max defense (8.3% OV2+Opus16k, PESQ 2.65)
-      3. orig_vsmask  : 2023 Original VSMask (ACM WiSec 2023 Baseline, eps=0.10)
-      4. robust_v1    : Robust-VSMask v1 (White-Box OV2 + EoT + RMS Gate reference)
-  - Optional real channel transmission simulation (Clean / WeChat Opus 16k / Low-Bitrate Opus 12k).
-  - Real-time latency readout (chunk ms, total ms, RTF, real-time multiplier), STOI, SQUIM-PESQ, SNR, Quiet-Frame L1,
-    ECAPA non-synthetic similarity, and 3-panel Mel Spectrogram + Residual visualization.
-  - One-click 2024 OpenVoice V2 Voice Cloning Attack Simulator (Raw vs Protected side-by-side + ECAPA-TDNN k=0.25 verdict).
-  - Full GPU and pure-CPU compatibility (Huawei Cloud ECS ready!).
-
-Launch:
-  python 02_VSMask/frontend/app.py --host 0.0.0.0 --port 8000
-  python 02_VSMask/frontend/app.py --device cpu --port 8000   # Verify pure-CPU cloud mode locally
-"""
+"""VSMask & VSMask v2 FastAPI web service for real-time voice protection and cloning evaluation."""
 
 from __future__ import annotations
 
@@ -469,10 +450,10 @@ def health():
         "universal_ready": eng.uni_net is not None,
         "speakers": [{"id": s, "label": f"{s} · {SPEAKER_META.get(s, '')}"} for s in avail_ac],
         "engines": [
-            {"id": "v2_universal", "name": "VSMask v2 0秒通用版 (Online-FiLM D-2)", "desc": "零注册即插即用，适合任意野生上传/现场录音", "ready": eng.uni_net is not None},
-            {"id": "v2_mech_ac", "name": "VSMask v2 机制 A+C 主力版 (推荐定制)", "desc": "同相位乘性调音 + 人群散度，OV2+Opus16k 仅 8.3% / PESQ 2.65", "ready": len(avail_ac) > 0},
-            {"id": "orig_vsmask", "name": "2023 原版 VSMask (ACM WiSec 基线)", "desc": "原论文加性频谱扰动机制，用于直观对照听感与抗压缩差距", "ready": len(avail_orig) > 0},
-            {"id": "robust_v1", "name": "Robust-VSMask v1 (白盒 OV2+EoT 参照)", "desc": "阶段 3 白盒异构双编码器 + EoT + 门控对照版", "ready": len(avail_rob) > 0},
+            {"id": "v2_universal", "name": "VSMask v2 通用版 (在线 FiLM)", "desc": "无需预先注册，支持任意上传语音与现场录音", "ready": eng.uni_net is not None},
+            {"id": "v2_mech_ac", "name": "VSMask v2 机制 A+C (预训练说话人)", "desc": "保持相位频谱包络乘性滤波 + 异性别分布匹配（OV2+Opus16k ASR 8.3%, PESQ 2.65）", "ready": len(avail_ac) > 0},
+            {"id": "orig_vsmask", "name": "2023 原版 VSMask (ACM WiSec 基线)", "desc": "原论文梅尔谱加性扰动基线，用于对照听感与抗压缩差异", "ready": len(avail_orig) > 0},
+            {"id": "robust_v1", "name": "Robust-VSMask v1 (白盒 OV2 参照)", "desc": "白盒双编码器联合训练参照方案", "ready": len(avail_rob) > 0},
         ],
         "samples": [{k: v for k, v in s.items() if k not in {"path", "src_content"}} for s in get_curated_samples()],
     }

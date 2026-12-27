@@ -1,18 +1,4 @@
-"""
-Exp 1: From-Scratch VSMask Core Validation & Hyperparameter Calibration.
-
-Tests on 2 high-baseline VCTK speakers (p264 Female, p254 Male):
-  1. Universal Header PGD training (1.65s = 132 frames, Eq. 4)
-  2. Real-Time Predictive Network training (Table 4 exact, Eq. 3)
-  3. True .wav disk round-trip evaluation (save protected .wav -> reload -> AdaIN-VC -> ECAPA-TDNN)
-  4. Non-synthetic STOI, SQUIM-PESQ, and ECAPA similarity (anchored to Paper Table 1)
-  5. Component sanity checks:
-       - Short-clip attack (first 1.65s): Full VSMask vs Predictive-Only (no header)
-       - Tail-clip attack (after 1.65s): Full VSMask (verifying predictive net standalone!)
-       - With ISO-226 weight vs W/O weight (Appendix B preview)
-  6. GPU & CPU streaming inference latency check (< 400 ms real-time budget)
-  7. Early cross-model transfer check (AutoVC & OpenVoice V2)
-"""
+"""Single-speaker validation and hyperparameter check for VSMask reproduction."""
 
 from __future__ import annotations
 

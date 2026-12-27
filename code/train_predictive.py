@@ -1,17 +1,4 @@
-"""
-VSMask Real-Time Predictive Network Trainer (Section 4.2, Eq. 3 & Figure 4).
-
-Workflow (exact match with Paper Section 4.2 & 4.3):
-  - Pre-trained universal header delta_h covers frames [0 : 132] (1.65s).
-  - For each causal sliding window k = 0, 1, ..., K-1:
-      Input  : clean speech Mel frames [32*k : 32*k + 100]  (t = 1.25s)
-      Output : predicted perturbation delta_k of shape (512, 32)  (gamma = 0.40s)
-      Applied: future frames [132 + 32*k : 132 + 32*(k+1)]  (delay delta_t = 0.40s)
-  - Concatenated full perturbation delta = [delta_h, delta_0, delta_1, ...] is
-    injected into the waveform via differentiable phase-preserving projection,
-    then evaluated by AdaIN-VC SpeakerEncoder E_s using Eq. (3):
-      min_theta  MSE(E_s(x + delta), E_s(y)) - lambda * MSE(E_s(x + delta), E_s(x)).
-"""
+"""Trainer for the causal sliding-window predictive network (VSMask Eq. 3)."""
 
 from __future__ import annotations
 

@@ -1,15 +1,4 @@
-"""
-VSMask v2 — Stage 5 Full Mechanism D Evaluation:
-  - D-1: Severe Long-Pause Mid-Stream Re-Onset Attack (1.5s silence pause + fresh 2.5s spoken turn,
-         NO leading 1.65s header!) comparing Orig_VSMask vs V2_MechA_plus_C (no fallback) vs
-         V2_MechA_plus_C + D-1 (causal fallback) vs Universal D-2 across all 8 speakers (24 utts).
-  - D-2a: Speaker-Independent Zero-Shot Plug-and-Play Evaluation on ALL 8 NEVER-SEEN speakers (SUB8,
-         24 unseen utterances, 0.0s enrollment!) trained ONLY on 12 completely disjoint VCTK speakers
-         using 2019 AdaIN-VC + Mech A + Mech C.
-  - D-2b: Zero-Shot Cross-Lingual Mandarin Chinese Speech Test (0.0s enrollment, English-trained model
-         applied directly to local Mandarin Chinese speech under OpenVoice V2 & NaturalSpeech 3 cloning!).
-  - D-3: Real-Time Streaming Latency Benchmark on BOTH GPU (RTX 4060) and CPU (i9-13900H).
-"""
+"""Long-pause post-silence cloning test, online FiLM evaluation, and CPU/GPU latency benchmark."""
 
 from __future__ import annotations
 

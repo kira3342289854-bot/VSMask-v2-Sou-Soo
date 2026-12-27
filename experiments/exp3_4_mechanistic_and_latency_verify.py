@@ -1,12 +1,4 @@
-"""
-Exp 3 Step 4: Mechanistic Verification & Real-Time Latency Proof for Robust-VSMask.
-
-Compares Orig_VSMask (eps=0.10) vs Robust_VSMask (eps=0.10) on the 8-speaker benchmark (24 utterances):
-  1. Frequency-Band Perturbation Retention under Opus 16k & MetricGAN+ (<1.6k / 1.6-4k / >4k / All)
-  2. Embedding Space Rebound (cos_to_raw: Clean vs Opus 16k vs MetricGAN+) across AdaIN / OpenVoiceV2 / ECAPA
-  3. Causal Energy Gating Redistribution (Active-speech vs Quiet-frame perturbation RMS ratio)
-  4. Real-Time Streaming Latency Benchmark on BOTH GPU and CPU (proving ZERO neural overhead!)
-"""
+"""Frequency-band directional retention and streaming window latency benchmark."""
 
 from __future__ import annotations
 

@@ -1,20 +1,4 @@
-"""
-One-command downloader & verifier for VSMask & VSMask v2 model weights.
-
-Downloads pre-packaged self-trained checkpoints and target VC/ASV model weights
-from GitHub Releases (`v1.0-weights`), with automatic mainland China proxy fallback
-and skip-if-present verification so TAs can run the project immediately after `git clone`.
-
-Usage:
-  # 1. Recommended default: download runtime + V2 evaluation weights (Web UI, CLI, smoke tests, V2 evals)
-  python deploy/download_weights.py
-
-  # 2. Download ALL weights including legacy 2018-2019 AutoVC & SV2TTS reproduction targets
-  python deploy/download_weights.py --all
-
-  # 3. Force mainland China GitHub Release mirror acceleration
-  python deploy/download_weights.py --china-mirror
-"""
+"""Download and verify model checkpoints and evaluation weights for VSMask."""
 
 from __future__ import annotations
 
@@ -151,7 +135,7 @@ def main() -> None:
 
     print("\n" + "=" * 72)
     print("全部所需模型权重已准备就绪！现在可直接运行：")
-    print("  1. 野生音频一键保护 CLI : python code/run_protect.py -i outputs/v2_listening_demo/audio/zh_victim_1.wav -o outputs/demo_out.wav")
+    print("  1. 单条音频命令行处理 : python code/run_protect.py -i outputs/v2_listening_demo/audio/zh_victim_1.wav -o outputs/demo_out.wav")
     print("  2. 启动 Web 实时攻防前端: python frontend/app.py --host 0.0.0.0 --port 8000")
     print("  3. 全功能自动化冒烟测试 : python frontend/test_smoke.py")
     print("=" * 72)

@@ -1,20 +1,4 @@
-"""
-Unified Wild-Audio Real-Time Anti-Cloning CLI for VSMask & VSMask v2.
-
-Supports arbitrary wild audio formats (.wav / .mp3 / .flac / .m4a / .ogg / .webm)
-and all four protection engines:
-  - v2_universal : [Default] VSMask v2 Online-FiLM (Mechanism D) — 0-second zero-enrollment for ANY wild speaker
-  - v2_mech_ac   : VSMask v2 Mechanism A + C (personalized SUB8 speaker, strongest black-box anti-cloning)
-  - orig_vsmask  : 2023 Original VSMask baseline (ACM WiSec 2023, additive Mel perturbation + 1.65s header)
-  - robust_v1    : Historical white-box Robust-VSMask v1 reference
-
-Examples:
-  # 1. Zero-enrollment protection on any wild audio (works out-of-the-box for unseen speakers)
-  python code/run_protect.py --input outputs/v2_listening_demo/audio/zh_victim_1.wav --output outputs/demo_zh_protected.wav
-
-  # 2. Personalized Mechanism A+C protection with WeChat Opus 16 kbps transmission simulation
-  python code/run_protect.py --input outputs/v2_listening_demo/audio/p275_prot_raw.wav --output outputs/demo_p275_ac.wav --engine v2_mech_ac --speaker p275 --opus 16k
-"""
+"""Command-line real-time anti-cloning audio protection tool for VSMask."""
 
 from __future__ import annotations
 
@@ -105,7 +89,7 @@ def require_ckpt(p: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="VSMask & VSMask v2 野生音频实时防克隆命令行工具")
+    parser = argparse.ArgumentParser(description="VSMask & VSMask v2 实时防克隆音频处理命令行工具")
     parser.add_argument("--input", "-i", required=True, help="输入音频路径（支持 .wav/.mp3/.flac/.m4a/.ogg/.webm）")
     parser.add_argument("--output", "-o", required=True, help="输出受保护音频路径（.wav）")
     parser.add_argument(

@@ -1,18 +1,4 @@
-"""
-VSMask Real-Time Audio Protection & Baseline Perturbation Engine.
-
-Supports:
-  - vsmask           : Universal Header + Real-Time Predictive Network + ISO-226 Weighting
-  - vsmask_noweight  : Ablation without ISO-226 weighting (Appendix B)
-  - header_only      : Only 1.65s universal header at speech start (tail unprotected)
-  - predictive_only  : Only predictive network (leading 1.65s blind spot unprotected)
-  - periodical       : Periodical universal header repeated across full utterance (Table 1 baseline)
-  - random_noise     : Random uniform Mel/waveform noise (Table 1 baseline, eps_n = 0.15)
-  - offline_pgd      : Offline Attack-VC PGD upper bound (Table 1 baseline, 1500 steps)
-
-Also provides causal chunk-by-chunk latency benchmarking (preprocess + predict + reconstruct)
-and wild audio (.wav/.flac/.mp3) CLI entry point.
-"""
+"""Streaming waveform protection and baseline perturbation methods for VSMask."""
 
 from __future__ import annotations
 

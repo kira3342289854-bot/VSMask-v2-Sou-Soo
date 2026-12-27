@@ -1,23 +1,4 @@
-"""
-Robust-VSMask: Upgrading Real-Time VSMask for 2024-2026 Voice Cloning & Lossy Channels.
-
-Zero extra inference latency (~4 ms/chunk, identical Table 4 PredictiveNet backbone!).
-Three modular training-time & causal-gating upgrades driven by Exp 3.1/3.2 findings:
-  1. Multi-Encoder Ensemble Surrogate (inspired by AntiFake, CCS 2023):
-       Jointly optimizes L2-normalized cosine embedding loss across:
-         - AdaIN-VC SpeakerEncoder (24 kHz, 512-Mel)
-         - OpenVoice V2 ref_enc    (22.05 kHz, full linear STFT)
-       NOTE: Evaluation ASV (SpeechBrain ECAPA-TDNN) & AutoVC are strictly excluded
-       from training to preserve 100% black-box evaluation integrity.
-  2. Differentiable Channel & Purification EoT (inspired by SafeSpeech, USENIX 2025):
-       Applies randomized differentiable transformations during training:
-         - Band-limiting resample roundtrip (24k -> 12k/16k -> 24k, matching Opus 16k / MetricGAN+)
-         - Mild additive quantization/codec noise + temporal/spectral smoothing
-         - Random onset/tail crop (mitigating attacker VAD trim shift found in Exp 1)
-  3. Causal Speech-Energy Adaptive Gating + Mild L2 Perceptual Regularization:
-       Scales perturbation smoothly with per-frame speech energy so quiet/pause
-       regions avoid audible hiss, boosting STOI & SQUIM-PESQ at eps=0.10.
-"""
+"""White-box dual-encoder + EoT reference baseline (Robust-VSMask v1)."""
 
 from __future__ import annotations
 

@@ -1,24 +1,4 @@
-"""
-VSMask v2 — Stage 6 FiLM v2 Experiment Runner (Phase 1 Train + White-Box Audit -> Phase 2 Full Eval).
-
-100% isolated from all previous verified Step 5 files and PPT assets:
-  - Checkpoint: code/checkpoints/v2_step6_film_v2/universal_film_v2.pt
-  - Output dir: outputs/exp_v2_step6_film_v2/
-
-Evaluates BOTH:
-  1. FiLM_v2_ZeroShot (0.0s enrollment, 16 disjoint speakers, GroupNorm + AdaIN speaker cond +
-     Gender-Routed 2-Expert Soft-MoE Base + 5-Scale Decoder FiLM)
-  2. FiLM_v2_FastAdapt (~2.5-3.0s test-time adaptation of ONLY 2,496 conditioning params;
-     15x faster than 45s per-speaker training, auto gender routing, frozen 8.39M backbone)
-
-Across the EXACT same Step 5 benchmark:
-  - 8 NEVER-SEEN speakers (SUB8: 4M + 4F, 24 unseen utterances)
-  - 4 Examiners (AdaIN-VC, AutoVC, OpenVoice V2, NaturalSpeech 3 FACodec)
-  - Channels: Clean, Opus 16k, Opus 12k, MetricGAN+, MidCrop
-  - Severe 1.6s Long-Pause Mid-Stream Re-Onset Attack (FIG. 07A)
-  - Cross-Lingual Mandarin Chinese Zero-Shot Test
-  - GPU (RTX 4060) & CPU real-time streaming latency benchmark
-"""
+"""Train and evaluate gender-routed FiLM v2 and analyze 4-band static filter gains."""
 
 from __future__ import annotations
 

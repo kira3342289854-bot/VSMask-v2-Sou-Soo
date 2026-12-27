@@ -1,19 +1,4 @@
-"""
-VSMask v2 — Stage 1 Attribution Diagnostic Experiment (Teacher Obsolescence vs. Mechanism Obsolescence).
-
-Strictly isolates the training teacher variable while keeping 100% of Original VSMask's
-mechanism UNCHANGED (original Table 4 VSMaskPredictiveNet, additive Mel perturbation M+delta,
-static ISO-226 3-band clamp 1.15/0.85/1.0, 1.65s PGD universal header, NO EoT, NO Energy Gate):
-
-  - D_Raw          : Unprotected clean speech baseline
-  - D0_OldTeacher  : 100% Original VSMask trained on 2019 AdaIN-VC ONLY
-  - D1_NewTeacher  : 100% Original VSMask trained on 2024 OpenVoice V2 ONLY
-  - D2_DualTeacher : 100% Original VSMask trained on AdaIN-VC + OpenVoice V2 (NO EoT, NO Gate)
-
-Evaluated across 2 eras / 4 cloning examiners (including 100% unseen 2024 NaturalSpeech 3 FACodec),
-lossy channels (Opus 16k, Opus 12k, MetricGAN+), Whisper WER, SQUIM-PESQ, quiet-frame hiss,
-and unit-normalized directional cosine cos_dir.
-"""
+"""Surrogate encoder replacement control experiment under fixed additive perturbation."""
 
 from __future__ import annotations
 

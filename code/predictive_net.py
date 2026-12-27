@@ -1,31 +1,4 @@
-"""
-VSMask Real-Time Predictive Neural Network (f_theta).
-
-Strictly implements ACM WiSec 2023 Section 4.2 & Appendix A Table 4:
-  - 7 Down-sampling blocks:
-      ReflectionPad2d(1) -> Conv2d(3x3, stride) -> BatchNorm2d -> PReLU
-  - 5 Up-sampling blocks:
-      Blocks 1..4: ConvTranspose2d(3x3, stride=(2,2), padding=1, output_padding=1) -> LeakyReLU(0.2)
-      Block 5    : ConvTranspose2d(3x3, stride=(2,2), padding=1, output_padding=1) -> Tanh
-
-Exact Table 4 shape verification for AdaIN-VC (1 x 512 x 100 -> 1 x 512 x 32):
-  Down 1:   1 x 512 x 100  --stride (1,2)-->   32 x 512 x 50
-  Down 2:  32 x 512 x 50   --stride (1,2)-->  128 x 512 x 25   (*)
-  Down 3: 128 x 512 x 25   --stride (2,2)-->  256 x 256 x 13
-  Down 4: 256 x 256 x 13   --stride (2,2)-->  256 x 128 x 7
-  Down 5: 256 x 128 x 7    --stride (2,2)-->  512 x 64  x 4
-  Down 6: 512 x 64  x 4    --stride (2,2)-->  512 x 32  x 2
-  Down 7: 512 x 32  x 2    --stride (2,2)-->  512 x 16  x 1
-  Up 1  : 512 x 16  x 1    --stride (2,2)-->  256 x 32  x 2
-  Up 2  : 256 x 32  x 2    --stride (2,2)-->  128 x 64  x 4
-  Up 3  : 128 x 64  x 4    --stride (2,2)-->   64 x 128 x 8
-  Up 4  :  64 x 128 x 8    --stride (2,2)-->   32 x 256 x 16
-  Up 5  :  32 x 256 x 16   --stride (2,2)-->    1 x 512 x 32 -> Tanh
-
-  (*) Paper Table 4 erratum note: the horizontal separator in Table 4 visually groups
-      Row 2 under stride (2,2), yet Row 3's listed Input Size is 128x512x25 (H unchanged
-      at 512, W halved 50->25), proving Layer 2 uses stride (1,2) and Layers 3..7 use (2,2).
-"""
+"""8.39M-parameter causal sliding-window predictive network (VSMask Section 4.2 & Table 4)."""
 
 from __future__ import annotations
 

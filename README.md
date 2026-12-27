@@ -1,82 +1,86 @@
-# VSMask & VSMask v2：实时流式抗语音克隆系统（真非开源论文从零复现与跨代机理改进）
+# VSMask 实时流式抗语音克隆无源码复现与改进
 
-> **《语音识别与合成》课程大作业**（**真非开源论文单题路线 · 表内编号 `R044 / A037`**；经助教确认合讲的姐妹**开源论文项目**见 👉 **[DP-VOXLET-Sou-Soo](https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo)**）  
-> **原论文**：*VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation*（ACM WiSec 2023, `arXiv:2305.05736`，**完全无官方开源代码与权重**）  
-> **华为云 HTTPS 在线系统（24h 常驻，支持浏览器现场录音、Opus 压缩模拟与 OpenVoice V2 实时攻防判定）**：  
-> - **VSMask v2 独立站**：https://119.3.239.200/vsmask/ （Swagger API：https://119.3.239.200/vs/docs ）  
-> - **双论文统一导航门户**：https://119.3.239.200/  
-> **自研与评测模型权重云端发布页（GitHub Releases `v1.0-weights`）**：https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights
+本仓库为《语音识别与合成》课程项目代码仓库之一（作者：王宇豪，学号：1120241065）。本项目共完成两篇语音隐私保护论文的复现、分析与改进，并部署了在线交互系统：
 
-本项目严格对照原论文数学公式与附录网络结构表（并勘误还原第 2 层 `(1, 2)` 步长印刷分组错误），**100% 从零实现了 8.39M 参数因果滑动窗口预测网络与 1.65s 句首通用扰动头**，在 VCTK 20 位说话人（160 组配对）上精准复现原论文全部实验；随后面向 2024 现代黑盒克隆器（`OpenVoice V2`、`NaturalSpeech 3 FACodec`）、即时通信 `Opus` 有损压缩及真实长停顿通话场景，提出了 **三项跨代改进（机制 A / C / D 及分性别路由 `FiLM v2` 频段机理分析）**，并完成了 **Web 实时攻防平台与华为云纯 CPU HTTPS 常驻部署**。
+- **论文二（本仓库，未开源论文，选题编号 `R044 / A037`）**：*VSMask: Defending Against Voice Synthesis Attack via Real-Time Predictive Perturbation*（ACM WiSec 2023，`arXiv:2305.05736`，无官方开源代码与权重）
+- **论文一（配套仓库，开源论文）**：*DP-VOXLET: Provable Speaker Anonymization for Disentangled Speech Representations*（`arXiv:2608.30969`），仓库地址：https://github.com/kira3342289854-bot/DP-VOXLET-Sou-Soo
+- **华为云在线系统**：
+  - 统一导航入口：https://119.3.239.200/
+  - VSMask 子系统：https://119.3.239.200/vsmask/ （接口文档：https://119.3.239.200/vs/docs ）
 
 ---
 
-## 一、模型权重上传与云端下载声明（助教运行必读）
+## 1. 主要工作内容
 
-严格遵循课程大作业 PPT（Slide 4）*“提交至 GitHub 并确保可以运行，对应权重上传至云盘并在 README 里面声明链接”* 的要求：因单个预测网络权重约 `32–38 MB`、全套多说话人与评测骨干权重合计逾 `1.5 GB`（超出 Git 仓库常规单文件追踪限制），**本项目全部自研训练权重与目标模型评测权重均已完整打包上传至本仓库 GitHub Releases 云端存储（`v1.0-weights`），并提供一行命令自动下载、解压与校验脚本**：
+1. **无源码完整复现**：对照原论文第 4 节公式与附录 A Table 4 网络维度表（根据第 3 层输入尺寸 $128 \times 512 \times 25$ 勘误还原第 2 层卷积步长为 `(1, 2)`），从零实现了可微 STFT/Mel 原相位波形逆变换、ISO-226 三频段等响度加权、1.65 s 句首通用扰动头与 8.39M 参数因果滑动窗口预测网络。在 VCTK 20 位说话人（160 组同性别与跨性别攻击配对）上复现出 1.25% 的克隆攻击成功率（原论文为 1.2%）与 4.02 ms 的单窗 GPU 推理耗时，并完整复现了句首头消融、同期三款语音转换模型（AdaIN-VC、AutoVC、SV2TTS）跨模型迁移以及 WaveGuard 七种信号预处理实验。
+2. **改进一（频谱包络乘性滤波与静音门控，机制 A）**：针对原方法在 Opus 有损音频编码（16 kbps / 12 kbps）与 2024 年零样本克隆模型（OpenVoice V2、NaturalSpeech 3）下攻击成功率回升至 54.2%–66.7% 且静音段存在背景底噪（信噪比 $-1.58\text{ dB}$）的问题，先通过替换训练替代编码器的控制变量实验证明失效主因在于梅尔谱加性扰动集中在易被压缩滤除的高频段与静音段。随后在仅使用 2019 年 AdaIN-VC 编码器监督的黑盒条件下，将加性叠加改为保持短时相位不变的平滑频谱包络乘性滤波与因果短时能量静音门控，提高了有损编码下的调制保留率与语音质量。
+3. **改进二（异性别说话人高斯分布匹配，机制 C）**：针对原论文为每位用户随机抽取单个目标说话人导致个体间防御效果波动较大（8 位测试说话人中 `p275` 的攻击成功率仍为 100.0%）的问题，将训练目标改为最小化受保护语音批次嵌入与异性别说话人群体对角高斯分布之间的闭式 Bhattacharyya 距离，使 `p275` 攻击成功率降至 0.0%，8 人在 OpenVoice V2 + Opus 16 kbps 下的平均黑盒攻击成功率降至 8.3%，PESQ 提高至 2.65。
+4. **改进三（长停顿语段保护、多说话人在线 FiLM 与性别频段分析，机制 D）**：针对通话中途长静音停顿后重新开口语段缺乏句首头保护以及新用户需预先微调注册（约 42–45 s/人）的问题，引入持续作用的静态频谱滤波分量与多说话人在线因果特征线性调制（FiLM），在纯 CPU 上实现 49.3–57.0 ms/窗（超过 11 倍实时）的免注册流式推理。同时通过扩展实验（`FiLM v2`）对比分析了共享反卷积解码器在男、女说话人相反低频滤波增益方向下的梯度冲突现象。
+5. **Web 交互系统与华为云纯 CPU 部署**：构建了支持音频上传、浏览器 HTTPS 麦克风录音、FFmpeg Opus 压缩模拟与在线调用 OpenVoice V2 发起零样本克隆验证的 Web 系统，并常驻部署于华为云弹性云服务器。
 
-### 1. 一键自动下载与部署命令（强烈推荐）
-在克隆仓库并激活环境后，仅需在项目根目录执行一行命令，脚本即会自动下载并解压至 `code/checkpoints/` 与 `code/target_models/weights/`（内置国内 GitHub Release 加速镜像自动回退与完整性校验）：
-```bash
-# 默认一键拉取运行 Web 前端、野生音频 CLI、冒烟测试及 VSMask v2 评测所需的全部核心权重：
-python deploy/download_weights.py --china-mirror
+---
 
-# 如需同时拉取早期 2018-2019 AutoVC / SV2TTS 跨模型迁移复现权重，请加 --all：
-python deploy/download_weights.py --all --china-mirror
+## 2. 仓库目录结构
+
+```text
+VSMask-v2-Sou-Soo/
+├── README.md
+├── code/
+│   ├── constraints.py               # 可微 STFT/Mel 变换、保留原相位逆变换与 ISO-226 分频段加权
+│   ├── predictive_net.py            # 8.39M 参数因果滑动窗口预测网络（原论文附录 Table 4）
+│   ├── train_header.py              # 1.65 s 句首通用扰动头离线 PGD 训练
+│   ├── train_predictive.py          # 原版因果预测网络训练
+│   ├── protect_audio.py             # 原版流式保护推理与对比基线方法
+│   ├── vsmask_v2_core.py            # 机制 A（频谱包络乘性滤波+静音门控）与机制 C（Bhattacharyya 距离）
+│   ├── vsmask_v2_mech_d.py          # 机制 D（静态/动态分量分解与多说话人在线因果 FiLM）
+│   ├── vsmask_v2_film_v2.py         # 分性别双分支多说话人模型（FiLM v2）与频段增益分析
+│   ├── robust_vsmask.py             # 白盒双编码器联合训练对照基线
+│   ├── wavlm_ssl_guide.py           # 多特征复合损失消融所用的冻结 WavLM 特征提取器
+│   ├── v2_eval_harness.py           # 黑盒克隆模型、Opus 有损信道与客观音质统一评测模块
+│   ├── run_protect.py               # 单条音频实时防克隆命令行工具
+│   ├── target_models/               # AdaIN-VC / AutoVC / SV2TTS / OpenVoice V2 / ECAPA-TDNN 封装
+│   └── checkpoints/                 # 训练权重存放目录（通过 download_weights.py 下载解压）
+├── experiments/
+│   ├── exp0_baseline.py             # VCTK 数据集划分与未保护语音克隆基线评测
+│   ├── exp1_validate.py             # 单说话人复现验证与超参数核对
+│   ├── exp2_train_all_vctk.py       # VCTK 20 位说话人句首头与预测网络批量训练
+│   ├── exp2_eval_table1_ablation_waveguard.py  # 原论文 Table 1 主实验、句首头消融与 Table 3 信号变换
+│   ├── exp2_table2_cross_model.py   # 原论文 Table 2 同期三模型跨模型迁移实验
+│   ├── exp3_1_stress_test.py        # 有损压缩与现代克隆模型下的性能退化测试
+│   ├── exp3_1b_enhancer_and_eps_probe.py       # 幅度预算 ε 扫描与语音增强降噪测试
+│   ├── exp3_3_robust_vsmask.py      # 白盒双编码器参照模型训练与评测
+│   ├── exp3_4_mechanistic_and_latency_verify.py # 分频段扰动保留率与单窗推理耗时测试
+│   ├── exp_v2_step1_diagnostic.py   # 改进一：固定加性扰动下替换替代编码器控制变量实验
+│   ├── exp_v2_step2_3_4_core.py     # 改进一：扰动方式与损失函数 2×2 正交消融实验
+│   ├── exp_v2_step4_mech_c_sub8.py  # 改进二：8 位说话人机制 A 与机制 A+C 黑盒综合评测
+│   ├── exp_v2_step5_mech_d.py       # 改进三：长停顿后语段测试、免注册在线 FiLM 与耗时评测
+│   ├── exp_v2_step6_film_v2.py      # 改进三：分性别双分支 FiLM v2 实验与四频段增益分析
+│   └── exp4_generate_all_figures.py # 汇总实验 JSON 数据生成对比图表
+├── outputs/
+│   ├── figures/                     # 实验生成的汇总对比图（6 幅 PNG）
+│   ├── v2_listening_demo/           # 内置中英文测试音频与跨信道克隆对比试听音频（41 条 WAV）
+│   └── exp*/                        # 各实验阶段保存的定量评测结果 JSON
+├── frontend/
+│   ├── app.py                       # FastAPI 后端服务与在线 OpenVoice V2 克隆验证接口
+│   ├── test_smoke.py                # GPU / 纯 CPU 全接口自动化测试脚本
+│   └── static/                      # 前端交互页面与静态资源
+└── deploy/
+    ├── download_weights.py          # 自训权重与评测模型权重一键下载校验脚本
+    ├── requirements_cloud_cpu.txt   # Python 依赖清单
+    ├── prepare_cloud_bundle.py      # 云端离线部署归档打包脚本
+    ├── setup_huawei_ecs.sh          # 华为云 ECS 一键安装与 systemd 服务注册脚本
+    ├── nginx_speech_portal.conf     # Nginx HTTPS 反向代理配置
+    ├── Dockerfile                   # 容器镜像构建文件
+    └── docker-compose.yml           # Docker Compose 启动配置
 ```
 
-### 2. 云端权重归档包直链清单
-云端发布主页：https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights （手动下载后直接在仓库根目录 `tar -xzf <文件名>` 解压即可）
-
-| 云端权重归档包 | 解压路径 | 包含权重与用途说明 | 云端直接下载链接 |
-| :--- | :--- | :--- | :--- |
-| **`vsmask_v2_self_trained_core.tar.gz`** *(必装)* | `code/checkpoints/` | **自研核心权重**：0 秒免注册通用模型 `universal_film_vsmask.pt`、分性别路由探索模型 `universal_film_v2.pt`、8 说话人主力模型 `V2_MechA_plus_C/*.pt` | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_v2_self_trained_core.tar.gz) |
-| **`vsmask_baselines_and_ablations.tar.gz`** *(必装)* | `code/checkpoints/` | **基线与消融自训权重**：2023 原版 VSMask 8 人权重 `orig_eps010/*.pt`、白盒参照 `Robust v1` 权重 `full/*.pt`、仅机制 A 消融权重 `V2_MechA/*.pt` | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_baselines_and_ablations.tar.gz) |
-| **`vsmask_web_and_eval_backbones.tar.gz`** *(必装)* | `code/target_models/weights/` | **Web 实时攻防与评测骨干**：`SpeechBrain ECAPA-TDNN`、`OpenVoice V2`、`2019 AdaIN-VC` 监督编码器、`MetricGAN+` 神经增强净化模型 | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_web_and_eval_backbones.tar.gz) |
-| `vsmask_legacy_vc_backbones.tar.gz` *(可选)* | `code/target_models/weights/` | **早期跨模型复现权重**：`2019 AutoVC` + `2018 SV2TTS`（仅重跑原论文 Table 2 同期三模型迁移矩阵需要） | [点击下载 (GitHub Release)](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_legacy_vc_backbones.tar.gz) |
-
-> 此外，Web 前端与测试脚本依赖的 **41 个中英文测试与案例对比音频**（`outputs/v2_listening_demo/`，7.9 MB）及 **全部实验汇总 JSON 数据**（`outputs/*/*.json`）均已直接纳入 Git 仓库追踪，下载权重后 100% 开箱即跑。
-
 ---
 
-## 二、对照课程大作业 PPT 评分细则完成度矩阵（100 分 + 15 分加分项）
+## 3. 环境配置与模型权重说明
 
-| 课程评分模块（源自官方 PPT Slide 2–5） | 分值 | 本项目对应实现与交付物定位 |
-| :--- | :---: | :--- |
-| **1. 无源码论文核心方法从零复现 + 野生音频输入输出** | **25 分** | 从零实现可微 STFT/Mel 原相位逆投影、ISO-226 三频段加权、1.65s 句首通用扰动头与 8.39M 因果预测网络（[`code/`](code/)）；提供任意野生音频一键保护 CLI [`code/run_protect.py`](code/run_protect.py) |
-| **2. 实验结果验证** | **10 分** | VCTK 20 位说话人（160 组配对）复现克隆攻击成功率（ASR） **`1.25%`**（高度吻合原论文 `1.2%`），单窗 GPU 延迟 **`4.02 ms`**，完整复现句首头消融、同期 `3×3` 跨模型迁移矩阵与 WaveGuard 7 种净化抗性（[`experiments/exp2_*.py`](experiments/)） |
-| **3. 案例可视化与结果分析** | **10 分** | 产出 6 幅仓库专题大图（[`outputs/figures/`](outputs/figures/)）+ 报告 7 幅矢量出版图（[`report/figures/`](report/figures/)）及多阶段跨 Opus 压缩并排试听库（[`outputs/v2_listening_demo/`](outputs/v2_listening_demo/)） |
-| **4. 接入系统前端** | **10 分** | 零外部 CDN 的 FastAPI 实时攻防前端（[`frontend/`](frontend/)），支持野生音频上传、浏览器麦克风录音、4 引擎与 Opus 16k/12k 信道切换、时频残差可视化及一键发起 2024 `OpenVoice V2` 克隆攻击判定 |
-| **5. 整套模型部署至华为云平台** | **10 分** | 已常驻部署于华为云无独显纯 CPU ECS（https://119.3.239.200/vsmask/ ），纯 CPU 流式单窗仅 **`49.3–57.0 ms`（`11.8–13.5×` 实时）**，配置 Nginx HTTPS 与 `systemd` 自动守护（[`deploy/`](deploy/)） |
-| **6. 撰写规范 README 文档** | **5 分** | 本文档 + 5 篇详实实验日志 [`experiment_logs/`](experiment_logs/) + 顶会谱系调研报告 [`paper_survey_and_roadmap/`](paper_survey_and_roadmap/) |
-| **7. 项目报告与 9 分钟汇报 PPT** | **30 分** | **29 页图文并茂项目研究报告** [`report/语音识别与合成大作业项目报告_双论文复现与深度拓展.pdf`](report/语音识别与合成大作业项目报告_双论文复现与深度拓展.pdf) + **27 页答辩 PPT 与 9 分钟讲稿** [`slides/`](slides/) |
-| **加分项层级 1：发现真实场景下问题** | **+3 分** | ① 经微信级 `Opus 16k/12k` 有损压缩及面对 2024 现代黑盒克隆器时原版攻击成功率回升至 `54.2%–66.7%` 且静音段底噪明显（`SNR = -1.58 dB`）；② 单一随机目标导致个体 `p275` 攻击成功率达 `100%`；③ `1.6s` 长停顿后重新开口语段保护失效且需 `45s/人` 微调注册 |
-| **加分项层级 2：控制变量定量实验证明** | **+4 分** | 设计**固定加性扰动方式下更换 2024 OpenVoice V2 白盒监督**的控制实验：证实未见 NS3 攻击成功率仍为 `58.33%` 且 WER 上升至 `15.38%`，同时测定 `>4 kHz` 高频扰动经 Opus 12k / MetricGAN+ 后余弦相似度降至 `0.21 / 0.15` |
-| **加分项层级 3：挖掘失效背后的物理/数学机理** | **+3 分** | ① 分析梅尔谱加性扰动集中于易被有损压缩滤除的高频段与静音段；② 分析单一随机目标说话人造成的跨个体防御波动；③ 通过 Stage 6 `FiLM v2` 四频段静态增益分析解释共享解码器在男女相反低频滤波方向下的梯度干扰 |
-| **加分项层级 4：提出并验证改进方案明显改善** | **+5 分** | 全程仅用 2019 AdaIN-VC 监督（**现代克隆器与压缩信道 100% 黑盒隔离**）：**机制 A**（保持原相位的频谱包络乘性滤波 + 静音门控）+ **机制 C**（异性别说话人高斯分布闭式 Bhattacharyya 距离）使 `p275` 攻击成功率由 `100% → 0%`、`OV2 + Opus 16k` 平均攻击成功率降至 **`8.3%`**（PESQ 升至 `2.65`）；**机制 D**（静态/动态滤波分量分解 + 在线因果 FiLM）将长停顿后语段攻击成功率降至 **`12.5%`** 并实现 **`0.0 s` 免注册跨语种保护** |
+### 3.1 环境安装
 
----
-
-## 三、核心实验结果速览（8 位测试说话人 · 现代克隆器与压缩信道 100% 黑盒未见）
-
-| 防御方案 | 注册耗时 | `PESQ` ↑ | `SNR` ↑ | `WER` ↓ | `OV2` 无损 ↓ | `OV2 + Opus 16k` ↓ | `OV2 + Opus 12k` ↓ | `OV2 + MetricGAN+` ↓ | `NS3 + Opus 16k` ↓ | 个体相似度标准差 ↓ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 未保护原始语音 | `0 s` | 3.87 | +71.0 dB | 0.00% | 100.0% | 100.0% | 100.0% | 100.0% | 95.8% | 0.052 |
-| VSMask 原版（2023 加性） | `45 s/人` | 2.04 | -1.58 dB | 6.45% | 37.5% | 54.2% | 58.3% | 37.5% | 66.7% | 0.089 |
-| *参照：白盒 OV2 加性版\** | *`98 s/人`* | *2.23* | *-0.42 dB* | *—* | *8.3%\** | *29.2%\** | *—* | *—* | *—* | *—* |
-| 仅机制 A（乘性声道滤波 + 门控） | `42 s/人` | 2.61 | +3.42 dB | **3.64%** | 29.2% | 25.0% | 20.8% | 16.7% | 54.2% | 0.100 |
-| **机制 A + C（本文主力改进版）** | **`42 s/人`** | **2.65** | +3.69 dB | 4.43% | **12.5%** | **8.3%** | **4.2%** | **8.3%** | **41.7%** | **0.057** |
-| **机制 D 在线因果 FiLM（免注册）** | **`0.0 s`** | 2.58 | **+4.12 dB** | 5.00% | 45.8% | 50.0% | 54.2% | 33.3% | 62.5% | 0.114 |
-
-| 时频语谱幅度残差对比（原版静音底噪 vs 机制 A 谐波共振峰调制） | 拓展二：机制 C 消除个体防御波动（`p275` 由 100% 降至 0%） | 拓展三：`1.6s` 长停顿后语段防护与 GPU/CPU 流式延迟 |
-| :---: | :---: | :---: |
-| ![语谱残差对比](report/figures/fig09_vsmask_ext1_spec.png) | ![机制C个体方差抑制](report/figures/fig10_vsmask_ext2_mechc.png) | ![机制D长停顿与延迟](report/figures/fig11_vsmask_ext3_mechd.png) |
-
----
-
-## 四、快速开始（助教三步本地验收指南）
-
-### 第一步：创建环境并安装依赖（Python 3.10 + FFmpeg）
+建议使用 Python 3.10（Conda 或 Miniforge 环境）并安装系统级 `ffmpeg`（用于音频解码与 `libopus` 有损压缩信道模拟）：
 
 ```bash
 git clone https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo.git
@@ -85,91 +89,135 @@ cd VSMask-v2-Sou-Soo
 conda create -n vsmask python=3.10 ffmpeg -c conda-forge -y
 conda activate vsmask
 
-# GPU 环境（CUDA 12.4，推荐）
+# GPU 环境（CUDA 12.4）
 pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
-# 若为无显卡纯 CPU 环境，请改为：
+# 无独立显卡的纯 CPU 环境请改用：
 # pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 
 pip install -r deploy/requirements_cloud_cpu.txt
 pip install --no-deps git+https://github.com/myshell-ai/OpenVoice.git
 ```
 
-### 第二步：一键下载并校验模型权重
+### 3.2 模型权重声明与下载方式
+
+由于单个因果预测网络权重约 32–38 MB、多说话人自训权重与目标评测模型权重合计约 1.5 GB，本项目全部自训模型权重与评测模型权重均已打包上传至本仓库 GitHub Releases（标签：`v1.0-weights`，地址：https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/tag/v1.0-weights ）。
+
+1. **一键自动下载、解压与完整性校验**：
 
 ```bash
+# 下载运行命令行、Web 前端、自动化测试与改进实验所需的全部核心权重：
 python deploy/download_weights.py --china-mirror
+
+# 如需同时下载原论文 Table 2 跨模型复现所用的 2018-2019 AutoVC / SV2TTS 权重：
+python deploy/download_weights.py --all --china-mirror
 ```
 
-### 第三步：运行野生音频保护 CLI、Web 前端或全自动冒烟测试
+2. **云端权重归档包清单**（手动下载后在仓库根目录执行 `tar -xzf <文件名>` 解压即可）：
 
-#### 方式 A：对任意野生测试音频一键施加实时防克隆保护（输入 $\to$ 输出完整流程）
+| 权重归档包 | 解压目标路径 | 包含权重说明 | 下载地址 |
+| :--- | :--- | :--- | :--- |
+| `vsmask_v2_self_trained_core.tar.gz` | `code/checkpoints/` | 免注册通用模型 `universal_film_vsmask.pt`、分性别双分支模型 `universal_film_v2.pt`、8 位说话人 `V2_MechA_plus_C/*.pt` | [GitHub Release 直链](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_v2_self_trained_core.tar.gz) |
+| `vsmask_baselines_and_ablations.tar.gz` | `code/checkpoints/` | 2023 原版 VSMask 权重 `orig_eps010/*.pt`、白盒参照权重 `full/*.pt`、仅机制 A 消融权重 `V2_MechA/*.pt` | [GitHub Release 直链](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_baselines_and_ablations.tar.gz) |
+| `vsmask_web_and_eval_backbones.tar.gz` | `code/target_models/weights/` | `SpeechBrain ECAPA-TDNN`、`OpenVoice V2`、`2019 AdaIN-VC` 替代编码器、`MetricGAN+` 语音增强模型 | [GitHub Release 直链](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_web_and_eval_backbones.tar.gz) |
+| `vsmask_legacy_vc_backbones.tar.gz`（可选） | `code/target_models/weights/` | `AutoVC` 与 `SV2TTS` 预训练权重（仅重跑原论文 Table 2 跨模型实验时使用） | [GitHub Release 直链](https://github.com/kira3342289854-bot/VSMask-v2-Sou-Soo/releases/download/v1.0-weights/vsmask_legacy_vc_backbones.tar.gz) |
+
+> 命令行与 Web 前端内置使用的 41 条中英文测试音频（`outputs/v2_listening_demo/`）及各阶段实验评测 JSON 数据（`outputs/exp*/`）已直接包含在 Git 仓库中。
+
+---
+
+## 4. 使用与实验复现指南
+
+### 4.1 命令行处理单条音频
+
+`code/run_protect.py` 支持对任意输入语音（`.wav` / `.mp3` / `.flac` / `.m4a` / `.ogg`）执行流式保护并输出 WAV 文件：
+
 ```bash
-# 1. 默认 0 秒免注册通用引擎（适用于任意陌生中英文说话人野生音频）
+# 1. 使用免注册在线 FiLM 通用模型处理任意说话人语音（支持中英文）
 python code/run_protect.py \
   --input outputs/v2_listening_demo/audio/zh_victim_1.wav \
   --output outputs/demo_zh_protected.wav \
   --engine v2_universal
 
-# 2. 机制 A+C 主力引擎 + 模拟微信 Opus 16 kbps 有损压缩传输
+# 2. 使用机制 A+C 模型处理预训练说话人语音，并模拟 Opus 16 kbps 有损压缩传输
 python code/run_protect.py \
   --input outputs/v2_listening_demo/audio/p275_prot_raw.wav \
   --output outputs/demo_p275_ac_opus16k.wav \
   --engine v2_mech_ac --speaker p275 --opus 16k
 ```
 
-#### 方式 B：启动交互式 Web 实时攻防演示平台
+### 4.2 启动本地 Web 前端与自动化接口测试
+
 ```bash
-# 自动检测 GPU / CPU（也可加 --device cpu 模拟华为云纯 CPU 服务器）
+# 自动选择 GPU 或 CPU（可加 --device cpu 测试纯 CPU 模式）
 python frontend/app.py --host 0.0.0.0 --port 8000
 ```
-浏览器访问 **`http://127.0.0.1:8000/`**（Swagger API 文档：`http://127.0.0.1:8000/docs`）。也可直接运行端到端全自动验收测试（一次测通全部 4 套引擎、野生音频上传、Opus 16k 压缩、`OpenVoice V2` 克隆攻击裁决与纯 CPU 模式）：
+
+启动后在浏览器访问 `http://127.0.0.1:8000/`（Swagger 接口文档地址为 `http://127.0.0.1:8000/docs`）。运行以下脚本可自动测试全部四种防护引擎、Opus 16k 信道模拟、OpenVoice V2 在线克隆测试与纯 CPU 推理：
+
 ```bash
 python frontend/test_smoke.py
 ```
 
-#### 方式 C：复现原论文与 VSMask v2 全阶段实验脚本
+### 4.3 复现原论文与改进实验
+
+全量训练与批量评测脚本默认读取 `data/VCTK-Corpus` 目录下的 VCTK 数据集（`data/splits.json` 由 `exp0_baseline.py` 生成）：
+
 ```bash
-# 原论文无源码全量复现（Exp 0–2）
+# 1. 原论文无源码复现实验（VCTK 20 位说话人、句首头消融、3×3 跨模型迁移与 WaveGuard 信号变换）
 python experiments/exp0_baseline.py
 python experiments/exp1_validate.py
 python experiments/exp2_train_all_vctk.py
 python experiments/exp2_eval_table1_ablation_waveguard.py
 python experiments/exp2_table2_cross_model.py
 
-# VSMask v2 归因诊断、正交消融与机制 A / C / D / FiLM v2 机理实验（Step 1–6）
+# 2. 有损压缩与现代克隆模型退化测试及改进实验（机制 A / C / D / FiLM v2）
+python experiments/exp3_1_stress_test.py
+python experiments/exp3_1b_enhancer_and_eps_probe.py
 python experiments/exp_v2_step1_diagnostic.py
 python experiments/exp_v2_step2_3_4_core.py --mode step3_abl --tag bal
 python experiments/exp_v2_step4_mech_c_sub8.py
 python experiments/exp_v2_step5_mech_d.py
 python experiments/exp_v2_step6_film_v2.py
+
+# 3. 由实验 JSON 数据重新生成汇总图表（输出至 outputs/figures/）
+python experiments/exp4_generate_all_figures.py
 ```
+
+### 4.4 云服务器部署说明
+
+纯 CPU 云服务器（Ubuntu 22.04，建议 4 vCPU / 8–16 GB 内存）可通过以下两种方式部署：
+
+1. **离线归档包一键部署**：在本地执行 `python deploy/prepare_cloud_bundle.py` 生成包含推理代码与权重的归档包，上传至云服务器后执行 `bash deploy/setup_huawei_ecs.sh vsmask_v2_cloud_bundle.tar.gz`，脚本会自动完成环境配置、注册 `vsmask-demo.service` 守护进程并通过健康检查（配合 `deploy/nginx_speech_portal.conf` 提供 HTTPS 反向代理）。
+2. **Docker Compose 部署**：在仓库根目录执行 `docker compose -f deploy/docker-compose.yml up -d --build`。
 
 ---
 
-## 五、项目目录结构
+## 5. 主要实验结果
 
-```text
-02_VSMask/
-├── README.md                          # 项目总览、云端权重直链声明、评分细则映射与快速运行指南
-├── code/
-│   ├── constraints.py                 # 可微 STFT/Mel、保留原相位逆投影与 ISO-226 三频段约束
-│   ├── predictive_net.py              # 原论文 Table 4 勘误还原的 8.39M 因果滑动窗口预测网络
-│   ├── train_header.py / train_predictive.py / protect_audio.py  # 原版 VSMask 训练与流式推理
-│   ├── vsmask_v2_core.py              # VSMask v2 核心：机制 A（同相位乘性声道滤波+门控）与机制 C（Bhattacharyya 散度）
-│   ├── vsmask_v2_mech_d.py            # VSMask v2 机制 D：稳态/动态解耦与 0 秒在线因果 FiLM
-│   ├── vsmask_v2_film_v2.py           # Stage 6 深度探索：GroupNorm + 自动性别软路由双专家 FiLM v2
-│   ├── run_protect.py                 # 任意野生音频一键实时防克隆命令行工具
-│   ├── target_models/                 # AdaIN-VC / AutoVC / SV2TTS / OpenVoice V2 / ECAPA-TDNN 统一封装
-│   └── checkpoints/                   # 自研训练权重目录（运行 python deploy/download_weights.py 一键部署）
-├── experiments/                       # Exp 0–2 原论文复现与 V2 Step 1–6 诊断/消融/评测全套脚本
-├── outputs/
-│   ├── figures/                       # 6 幅 300-DPI 仓库专题可视化大图
-│   ├── v2_listening_demo/             # 仓库自带的中英文测试样音与多阶段跨压缩对比试听库
-│   └── exp*/                          # 仓库自带的各阶段结构化实验结果 JSON
-├── frontend/                          # FastAPI 实时攻防前端与 GPU/CPU 全自动冒烟测试 test_smoke.py
-├── deploy/                            # 一键权重拉取 download_weights.py 与华为云纯 CPU 离线部署套件
-├── experiment_logs/                   # 00~04 全过程实验记录与排坑日志
-├── paper_survey_and_roadmap/          # 2018–2026 顶会语音防克隆技术路线调研与设计规划
-├── report/                            # 正式定稿 29 页图文并茂项目研究报告（PDF + LaTeX + Markdown + figures/）
-└── slides/                            # 正式定稿 27 页验收答辩 PPT（PDF + PPTX + 9 分钟口播讲稿与问答库）
-```
+### 5.1 原论文无源码复现结果（VCTK 20 位说话人，160 组攻击配对）
+
+| 防御方法 / 消融配置 | 克隆余弦相似度 ↓ | 复现 ASR ↓ | 原论文 ASR | 本人验证率 ↑ | STOI ↑ | PESQ ↑ | GPU 推理耗时 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 未保护原始语音（Raw） | 0.378 | 83.12% | 84.4% | 100.0% | 1.000 | 3.92 | — |
+| 随机均匀噪声（Random Noise） | 0.352 | 80.62% | 81.9% | 100.0% | 0.925 | 2.72 | < 1 ms/窗 |
+| 周期重复固定扰动（Periodical） | 0.061 | 1.88% | 3.1% | 100.0% | 0.770 | 1.56 | 5.5 ms/句 |
+| 离线迭代对抗样本（Attack-VC PGD） | 0.071 | 2.50% | 0.6% | 90.0% | 0.787 | 1.56 | 31,577 ms/句 |
+| VSMask（本文无源码复现） | 0.065 | 1.25% | 1.2% | 100.0% | 0.786 | 1.53 | 4.02 ms/窗（30.6 ms/句） |
+| 消融：去除 1.65 s 句首通用扰动头 | 0.324 | 77.50% | — | 100.0% | 0.861 | 2.09 | 前 1.65 s 原声暴露 |
+
+### 5.2 改进方案在未见克隆模型与有损信道下的黑盒评测（8 位说话人，训练仅用 2019 AdaIN-VC）
+
+| 防御方案 | 注册耗时 | PESQ ↑ | SNR ↑ | WER ↓ | OV2 无损 ↓ | OV2+Opus16k ↓ | OV2+Opus12k ↓ | OV2+MetricGAN+ ↓ | NS3+Opus16k ↓ | 个体相似度标准差 ↓ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 未保护原始语音 | 0 s | 3.87 | +71.0 dB | 0.00% | 100.0% | 100.0% | 100.0% | 100.0% | 95.8% | 0.052 |
+| VSMask 原版（2023 加性） | 45 s/人 | 2.04 | -1.58 dB | 6.45% | 37.5% | 54.2% | 58.3% | 37.5% | 66.7% | 0.089 |
+| 参照：白盒 OV2 加性版* | 98 s/人 | 2.23 | -0.42 dB | — | 8.3%* | 29.2%* | — | — | — | — |
+| 仅机制 A（乘性滤波 + 静音门控） | 42 s/人 | 2.61 | +3.42 dB | 3.64% | 29.2% | 25.0% | 20.8% | 16.7% | 54.2% | 0.100 |
+| 机制 A + C（乘性滤波 + 异性别分布匹配） | 42 s/人 | 2.65 | +3.69 dB | 4.43% | 12.5% | 8.3% | 4.2% | 8.3% | 41.7% | 0.057 |
+| 机制 D 多说话人在线 FiLM（免注册） | 0 s | 2.58 | +4.12 dB | 5.00% | 45.8% | 50.0% | 54.2% | 33.3% | 62.5% | 0.114 |
+
+> 注：表中 `OV2 无损` 至 `NS3+Opus16k` 各列数值均为克隆攻击成功率 ASR（判定阈值 ECAPA-TDNN $k = 0.25$，越低表示抗克隆效果越好），`*` 号参照行将 OpenVoice V2 纳入白盒训练。在裁去句首头的 1.6 s 长静音停顿后语段测试中，`机制 A+C+静态分量` 与 `机制 D 在线 FiLM` 将 OpenVoice V2 攻击成功率从原版的 54.2% 分别降至 12.5% 与 29.2%。
+
+| 时频调制残差与克隆相似度对比 | 机制 C 个体稳定性与主成分移位 | 机制 D 长停顿语段保护与单窗推理耗时 |
+| :---: | :---: | :---: |
+| ![语谱残差对比](outputs/figures/fig1_spectrogram_4panel.png) | ![机制C结果](outputs/figures/fig5_mech_c_variance_and_tsne.png) | ![机制D结果](outputs/figures/fig6_mech_d_pause_and_latency.png) |

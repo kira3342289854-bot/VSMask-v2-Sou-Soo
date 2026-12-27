@@ -1,12 +1,4 @@
-"""
-Exp 0: Dataset Split Construction & Unprotected Voice Synthesis Attack Baseline.
-
-Strictly follows VSMask (ACM WiSec 2023) Section 5.1 & 5.2:
-  - VCTK 48 kHz (>=3.0s) for AdaIN-VC, AutoVC (+HiFi-GAN), and OpenVoice V2
-  - LibriSpeech test-clean 16 kHz (>=3.0s) for SV2TTS
-  - ASV evaluator: SpeechBrain ECAPA-TDNN, default cosine threshold k = 0.25
-  - Gender splits: M2M, F2F, M2F, F2M (victim gender -> content source gender)
-"""
+"""Construct VCTK evaluation splits and measure unprotected voice cloning baselines."""
 
 from __future__ import annotations
 

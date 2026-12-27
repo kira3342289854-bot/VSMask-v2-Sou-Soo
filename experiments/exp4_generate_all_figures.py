@@ -1,14 +1,4 @@
-"""
-VSMask + VSMask v2 Publication-Grade Visualization Suite (Exp 4 · 10 pts)
-Generates 6 high-DPI (300 DPI) academic figures directly from verified JSON logs
-and saved .wav files (zero hardcoded approximations):
-  1. fig1_spectrogram_4panel.png          — Mel spectrogram + residual + cloned output comparison (p275)
-  2. fig2_exp2_reproduction_overview.png  — Exp 2 Table 1 + 3x3 Table 2 Heatmap + Table 3 WaveGuard
-  3. fig3_cliff_and_stripping.png         — Usability-Robustness Cliff + Band Direction Survival (Orig vs V2)
-  4. fig4_v2_five_stage_evolution.png     — V2 Step 1 Diagnostic + Step 3 Ablation + Step 4 8-Speaker Benchmark
-  5. fig5_mech_c_variance_and_tsne.png    — Per-speaker Mech C worst-case convergence + Real ECAPA PCA Shift
-  6. fig6_mech_d_pause_and_latency.png    — Stage 5 D-1 Long-Pause Re-Onset + D-3 GPU/CPU Streaming Latency
-"""
+"""Generate 6 summary evaluation figures from saved JSON logs and audio samples."""
 
 from __future__ import annotations
 
@@ -109,10 +99,10 @@ def plot_fig1_spectrogram():
 
     # Row 2: Perturbation Residual Maps + Cloned Comparison
     im_d = librosa.display.specshow(diff_orig, sr=24000, hop_length=256, x_axis="time", y_axis="mel", ax=axes[1, 0], cmap="inferno", vmin=0, vmax=30)
-    axes[1, 0].set_title("(d) 原版加性扰动残差 |Orig - Raw|\n全时域/静默帧充斥流形外高频杂音")
+    axes[1, 0].set_title("(d) 原版加性扰动残差 |Orig - Raw|\n静音段与高频段存在明显宽带噪声")
 
     librosa.display.specshow(diff_v2, sr=24000, hop_length=256, x_axis="time", y_axis="mel", ax=axes[1, 1], cmap="inferno", vmin=0, vmax=30)
-    axes[1, 1].set_title("(e) V2 乘性扰动残差 |V2 - Raw|\n严格贴合活跃语音共振峰，静默帧趋零")
+    axes[1, 1].set_title("(e) 机制 A 乘性滤波残差 |V2 - Raw|\n集中在有声段谐波共振峰处，静音帧无残差")
     fig.colorbar(im_d, ax=axes[1, :2], shrink=0.88, format="%.0f dB", label="绝对谱差 |Δ| (dB)")
 
     # Panel (f): Cloned Output Similarity Bar + Spectrogram inset contrast
@@ -126,7 +116,7 @@ def plot_fig1_spectrogram():
     b1 = axf.bar(x - w, ov_cl, w, label="OV2 Clean", color="#3b82f6")
     b2 = axf.bar(x, ov_op, w, label="OV2 + 微信 Opus 16k", color="#f59e0b")
     b3 = axf.bar(x + w, ns_cl, w, label="2024 NS3 FACodec", color="#8b5cf6")
-    axf.axhline(0.25, color="#ef4444", linestyle="--", linewidth=1.4, label="ECAPA 攻破门限 k=0.25")
+    axf.axhline(0.25, color="#ef4444", linestyle="--", linewidth=1.4, label="ECAPA 验证阈值 k=0.25")
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
@@ -207,7 +197,7 @@ def plot_fig2_exp2_reproduction():
     wg_asrs = [wg[k]["asr_pct"] for k in wg_keys]
     y = np.arange(len(wg_keys))
     bars = ax.barh(y, wg_scores, color="#3b82f6", height=0.58)
-    ax.axvline(0.25, color="#ef4444", linestyle="--", linewidth=1.3, label="攻破门限 k=0.25")
+    ax.axvline(0.25, color="#ef4444", linestyle="--", linewidth=1.3, label="验证阈值 k=0.25")
     for bar, sc, a in zip(bars, wg_scores, wg_asrs):
         ax.text(sc + 0.008, bar.get_y() + bar.get_height() / 2, f"{sc:.3f} ({a:.1f}%)", va="center", fontsize=8.5)
     ax.set_yticks(y)
@@ -245,7 +235,7 @@ def plot_fig3_cliff_and_stripping():
         ax.text(x, y + 3.0, f"{y:.1f}%", ha="center", fontsize=8, color=C_ORIG, fontweight="bold")
 
     ax.set_xlabel("原版 VSMask 扰动幅值预算 ε（越小听感越清晰）")
-    ax.set_ylabel("OpenVoice V2 克隆攻破率 ASR (%) ↓", color=C_ORIG)
+    ax.set_ylabel("OpenVoice V2 克隆攻击成功率 ASR (%) ↓", color=C_ORIG)
     ax.set_ylim(0, 108)
     ax.tick_params(axis="y", labelcolor=C_ORIG)
 
@@ -259,9 +249,9 @@ def plot_fig3_cliff_and_stripping():
     # Highlight V2 MechA+C Pareto breakthrough point at equivalent clarity!
     v2_pesq = s4["V2_MechA_plus_C"]["quality"]["squim_pesq"]
     v2_op_asr = s4["V2_MechA_plus_C"]["defense"]["OV2_Opus16k"]["asr_pct"]
-    ax.scatter([0.072], [v2_op_asr], marker="*", s=260, color=C_V2AC, edgecolor="#0f172a", zorder=10, label=f"V2 机制A+C 突破点: OV2 Opus16k={v2_op_asr:.1f}%, PESQ={v2_pesq:.2f}!")
+    ax.scatter([0.072], [v2_op_asr], marker="*", s=260, color=C_V2AC, edgecolor="#0f172a", zorder=10, label=f"机制 A+C 工作点: OV2+Opus16k={v2_op_asr:.1f}%, PESQ={v2_pesq:.2f}")
     ax.annotate(
-        f"V2 机制 A+C 打破帕累托悬崖!\nPESQ={v2_pesq:.2f} (比原版ε=0.10高+0.61)\n同时 OV2+Opus16k 仅 {v2_op_asr:.1f}%",
+        f"机制 A+C 工作点\nPESQ={v2_pesq:.2f} (高于原版 ε=0.10)\nOV2+Opus16k ASR = {v2_op_asr:.1f}%",
         xy=(0.072, v2_op_asr), xytext=(0.088, 5),
         arrowprops=dict(arrowstyle="->", color=C_V2AC, lw=1.8),
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#ecfdf5", edgecolor=C_V2AC, lw=1.2),
@@ -271,7 +261,7 @@ def plot_fig3_cliff_and_stripping():
     lines1, labels1 = ax.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax.legend(lines1 + lines2, labels1 + labels2, loc="upper right", fontsize=7.8, frameon=True)
-    ax.set_title("(a) 原版「清晰度–鲁棒性悬崖」与 V2 机制 A+C 帕累托突破\n（8 说话人均衡集，原版高清晰度点防御崩盘）")
+    ax.set_title("(a) 原版不同幅度预算 ε 下的音质–攻击成功率权衡\n（8 说话人均衡测试集，对比机制 A+C 工作点）")
 
     # (b) Band Direction Survival cos_dir under Opus 16k / Opus 12k / MetricGAN+ (Orig vs V2)
     ax = axes[1]
@@ -302,10 +292,10 @@ def plot_fig3_cliff_and_stripping():
     ax.set_xticklabels(ch_names, fontsize=9.5)
     ax.set_ylim(0, 1.03)
     ax.set_ylabel("信道/净化后对抗方向余弦留存 cos_dir ↑")
-    ax.set_title("(b) 真实信道频带剥离机理验证（SUB8 24 句）\nV2 乘性声道滤波天然抗压缩与抗神经净化")
+    ax.set_title("(b) 有损编码与语音降噪前后的扰动方向余弦相似度\n（8 位说话人 24 句，对比原版加性与乘性滤波）")
     ax.legend(loc="upper center", ncol=2, fontsize=7.8, frameon=True)
 
-    fig.suptitle("图 3：真实场景失效根因定量分析 — 清晰度悬崖与信道频带剥离（原版 vs V2 机制 A+C）", fontsize=13, fontweight="bold")
+    fig.suptitle("图 3：原版加性扰动的幅度权衡与有损信道衰减分析（对比机制 A+C）", fontsize=13, fontweight="bold")
     out = OUT_DIR / "fig3_cliff_and_stripping.png"
     fig.savefig(out)
     plt.close(fig)
@@ -324,15 +314,15 @@ def plot_fig4_v2_five_stage():
     # (a) Stage 1 Attribution Diagnostic
     ax = axes[0]
     d_keys = ["D0_OldTeacher", "D1_NewTeacher", "D2_DualTeacher"]
-    d_labels = ["D0 老考官\n(2019 AdaIN)", "D1 新考官\n(2024 OV2)", "D2 双考官\n(AdaIN+OV2)"]
+    d_labels = ["AdaIN-VC\n(2019 替代模型)", "OpenVoice V2\n(2024 替代模型)", "双编码器联合\n(AdaIN+OV2)"]
     ns3_cl = [s1[k]["defense"]["NS3_clean"]["asr_pct"] for k in d_keys]
     ad_cl = [s1[k]["defense"]["AdaIN_clean"]["asr_pct"] for k in d_keys]
     wers = [s1[k]["quality"]["whisper_wer_pct"] for k in d_keys]
     x = np.arange(3)
     w = 0.25
     b1 = ax.bar(x - w, ns3_cl, w, label="未见 2024 NS3 Clean ASR%", color="#8b5cf6")
-    b2 = ax.bar(x, ad_cl, w, label="老考官 AdaIN Clean ASR%", color="#3b82f6")
-    b3 = ax.bar(x + w, wers, w, label="语义破坏 Whisper WER%", color=C_ORIG)
+    b2 = ax.bar(x, ad_cl, w, label="2019 AdaIN Clean ASR%", color="#3b82f6")
+    b3 = ax.bar(x + w, wers, w, label="词错误率 Whisper WER%", color=C_ORIG)
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
@@ -341,17 +331,17 @@ def plot_fig4_v2_five_stage():
     ax.set_xticklabels(d_labels, fontsize=8.5)
     ax.set_ylim(0, 74)
     ax.set_ylabel("百分比 (%) ↓越低越好")
-    ax.set_title("(a) 阶段 1 归因诊断（原版加性机制不变）\n换新考官 D1：NS3 零进步且 WER 暴涨 6.5×")
+    ax.set_title("(a) 替代编码器替换归因（固定梅尔谱加性扰动）\n更换 OV2 监督未改善 NS3 迁移且 WER 升至 15.4%")
     ax.legend(loc="upper right", fontsize=7.8)
 
     # (b) Stage 3 Orthogonal Component Ablation (0 modern cloners in training!)
     ax = axes[1]
     a_items = [
-        ("原版 D0", s1["D0_OldTeacher"]),
-        ("仅机制A\n(真功臣!)", s3["V2_OnlyA_bal"]),
-        ("仅机制B\n(加性)", s3["V2_OnlyB_bal"]),
-        ("0克隆模型\n(A+B)", s3["V2_ZeroClone_AB_bal"]),
-        ("A+B联合", s3["V2_AB_bal"]),
+        ("原版加性", s1["D0_OldTeacher"]),
+        ("乘性滤波\n(机制 A)", s3["V2_OnlyA_bal"]),
+        ("加性+复合\n(AdaIN+WavLM)", s3["V2_OnlyB_bal"]),
+        ("乘性+纯频谱\n(无编码器)", s3["V2_ZeroClone_AB_bal"]),
+        ("乘性+复合\n(AdaIN+WavLM)", s3["V2_AB_bal"]),
     ]
     x = np.arange(len(a_items))
     w = 0.26
@@ -368,8 +358,8 @@ def plot_fig4_v2_five_stage():
     ax.set_xticks(x)
     ax.set_xticklabels([n for n, _ in a_items], fontsize=8)
     ax.set_ylim(0, 98)
-    ax.set_ylabel("100% 未见黑盒攻破率 ASR (%) ↓")
-    ax.set_title("(b) 阶段 3 正交消融（diag4, 零现代模型训练）\n仅机制 A 即打到 OV2 Clean 0% / WER 1.39%")
+    ax.set_ylabel("未见黑盒模型攻击成功率 ASR (%) ↓")
+    ax.set_title("(b) 扰动方式与损失函数正交消融（仅 2019 AdaIN 监督）\n单一编码器乘性滤波（机制 A）取得最低 ASR 与 WER")
     ax.legend(loc="upper right", fontsize=7.6)
 
     # (c) Stage 4 & 5 Full 8-Speaker Benchmark (SUB8, 24 unseen utts)
@@ -408,11 +398,11 @@ def plot_fig4_v2_five_stage():
     ax.set_xticks(x)
     ax.set_xticklabels(m_names, fontsize=8)
     ax.set_ylim(0, 68)
-    ax.set_ylabel("OpenVoice V2 克隆攻破率 ASR (%) ↓")
-    ax.set_title("(c) 阶段 4 全量 8 人主对比（SUB8, 24 句）\nV2 机制A+C(0 OV2训练)以 8.3% 反超白盒v1(29.2%)")
+    ax.set_ylabel("OpenVoice V2 克隆攻击成功率 ASR (%) ↓")
+    ax.set_title("(c) 8 位说话人综合对比（24 条未见句）\n机制 A+C（黑盒）将 OV2+Opus16k ASR 降至 8.3%")
     ax.legend(loc="upper right", fontsize=7.6)
 
-    fig.suptitle("图 4：VSMask v2 五阶段机理演进主成果（归因诊断 → 正交消融 → 零现代模型反超白盒 v1）", fontsize=13, fontweight="bold")
+    fig.suptitle("图 4：替代编码器归因、正交消融与 8 说话人黑盒抗克隆综合对比", fontsize=13, fontweight="bold")
     out = OUT_DIR / "fig4_v2_five_stage_evolution.png"
     fig.savefig(out)
     plt.close(fig)
@@ -469,12 +459,11 @@ def plot_fig5_mech_c_and_tsne():
     ax.bar(x - w, sc_orig, w, label="2023 原版 VSMask (ASR 54.2%)", color="#fca5a5", edgecolor="#991b1b")
     ax.bar(x, sc_a, w, label="V2 机制A 单点目标 (ASR 25.0%, std 32.3%)", color="#93c5fd", edgecolor="#1d4ed8")
     ax.bar(x + w, sc_ac, w, label="V2 机制A+C 人群散度 (ASR 8.3%, std 22.1%)", color=C_V2AC, edgecolor="#065f46")
-    ax.axhline(0.25, color="#ef4444", linestyle="--", linewidth=1.4, label="ECAPA 攻破门限 k=0.25")
+    ax.axhline(0.25, color="#ef4444", linestyle="--", linewidth=1.4, label="ECAPA 验证阈值 k=0.25")
 
-    # Highlight p275 worst-case turnaround!
     idx_275 = speakers.index("p275")
     ax.annotate(
-        "最差个体 p275 彻底逆转!\n单点目标 0.312(100%失守)\n→ 人群散度 0.157(0%全防!)",
+        "说话人 p275\n单点目标: 0.312 (ASR 100%)\n分布匹配: 0.157 (ASR 0%)",
         xy=(idx_275 + w, sc_ac[idx_275]), xytext=(idx_275 - 1.5, 0.335),
         arrowprops=dict(arrowstyle="->", color="#059669", lw=1.6),
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#ecfdf5", edgecolor="#059669"),
@@ -483,8 +472,8 @@ def plot_fig5_mech_c_and_tsne():
     ax.set_xticks(x)
     ax.set_xticklabels([f"{s}\n({'男' if s in males else '女'})" for s in speakers], fontsize=8.5)
     ax.set_ylim(0, 0.41)
-    ax.set_ylabel("OV2 + 微信 Opus 16k 克隆相似度 ↓")
-    ax.set_title("(a) 机制 C 逐说话人收敛验证（SUB8 全 8 人）\n消除随机单点目标「抽奖翻车」，跨说话人方差骤降")
+    ax.set_ylabel("OV2 + Opus 16k 克隆余弦相似度 ↓")
+    ax.set_title("(a) 机制 C 各测试说话人克隆余弦相似度对比（8 人）\n异性别分布匹配降低个体防御效果波动")
     ax.legend(loc="upper right", fontsize=7.8)
 
     # (b) Real 2D PCA Speaker Embedding Trajectory (Raw -> V2_MechA_plus_C Opposite-Gender Cohort Push!)
@@ -517,10 +506,10 @@ def plot_fig5_mech_c_and_tsne():
 
     ax.set_xlabel("声纹嵌入主成分 PC1")
     ax.set_ylabel("声纹嵌入主成分 PC2")
-    ax.set_title("(b) 真实声纹嵌入空间移位投影（SUB8 48 条未见句 PCA）\n机制 C 将保护语音定向推入异性别说话人流形腹地")
+    ax.set_title("(b) 说话人嵌入空间主成分移位投影（48 条未见句 PCA）\n受保护语音嵌入定向迁移至异性别说话人分布区域")
     ax.legend(loc="best", fontsize=8, frameon=True)
 
-    fig.suptitle("图 5：机制 C（Bhattacharyya 目标人群分布散度）个体稳定性与声纹流形移位实证", fontsize=13, fontweight="bold")
+    fig.suptitle("图 5：机制 C（异性别说话人分布 Bhattacharyya 距离）个体稳定性与主成分移位验证", fontsize=13, fontweight="bold")
     out = OUT_DIR / "fig5_mech_c_variance_and_tsne.png"
     fig.savefig(out)
     plt.close(fig)
@@ -545,8 +534,8 @@ def plot_fig6_mech_d():
 
     x = np.arange(len(keys))
     w = 0.34
-    b1 = ax.bar(x - w / 2, ov_asrs, w, label="停顿后再起声 OV2 攻破率 (%)", color=C_V2AC, edgecolor="#065f46")
-    b2 = ax.bar(x + w / 2, ns_asrs, w, label="停顿后再起声 NS3 攻破率 (%)", color="#6366f1", edgecolor="#312e81")
+    b1 = ax.bar(x - w / 2, ov_asrs, w, label="停顿后语段 OV2 攻击成功率 (%)", color=C_V2AC, edgecolor="#065f46")
+    b2 = ax.bar(x + w / 2, ns_asrs, w, label="停顿后语段 NS3 攻击成功率 (%)", color="#6366f1", edgecolor="#312e81")
     for bar, a, sc in zip(b1, ov_asrs, ov_scs):
         ax.text(bar.get_x() + bar.get_width() / 2, a + 1.5, f"{a:.1f}%\n({sc:.3f})", ha="center", va="bottom", fontsize=7.8)
     for bar, a, sc in zip(b2, ns_asrs, ns_scs):
@@ -555,8 +544,8 @@ def plot_fig6_mech_d():
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.5)
     ax.set_ylim(0, 88)
-    ax.set_ylabel("长停顿截断攻击成功率 ASR (%) ↓")
-    ax.set_title("(a) 阶段 5 拓展 D-1：1.6s 死静音长停顿中途截断攻击\n（丢弃全部句首 Header，V2 OV2 狂降 -41.7 pp！）")
+    ax.set_ylabel("长停顿截取语段攻击成功率 ASR (%) ↓")
+    ax.set_title("(a) 1.6 s 静音停顿后重新开口语段克隆测试\n（裁去句首扰动头，静态滤波分量将 OV2 ASR 降至 12.5%）")
     ax.legend(loc="upper right", fontsize=8.2)
 
     # (b) D-3 Real-Time GPU & Pure CPU Latency vs 400 ms budget
@@ -577,18 +566,18 @@ def plot_fig6_mech_d():
     for bar, ms, rtf in zip(b2, cpu_ms, cpu_rtf):
         ax.text(bar.get_x() + bar.get_width() / 2, ms + 2.5, f"{ms:.1f} ms\n({1/rtf:.1f}×实时)", ha="center", va="bottom", fontsize=8)
 
-    ax.axhline(400.0, color="#ef4444", linestyle="--", linewidth=1.4, label="实时通话单窗红线 (400 ms)")
+    ax.axhline(400.0, color="#ef4444", linestyle="--", linewidth=1.4, label="滑动窗口步长上限 (400 ms)")
     ax.set_xticks(x)
     ax.set_xticklabels(l_labels, fontsize=8.8)
-    ax.set_ylim(0, 120)  # Keep clear readable scale; annotate 400ms redline at top
-    ax.text(2.38, 108, "↑ 实时红线 = 400 ms\n（全系远低于红线，纯CPU仍 >11× 实时！）", ha="right", va="top",
+    ax.set_ylim(0, 120)
+    ax.text(2.38, 108, "窗口步长上限 = 400 ms\n（纯 CPU 约 49.3–57.0 ms，>11× 实时）", ha="right", va="top",
             fontsize=8.3, color="#b91c1c", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.3", facecolor="#fef2f2", edgecolor="#ef4444"))
-    ax.set_ylabel("单预测窗耗时 (ms / 0.4s 窗) ↓越快越好")
-    ax.set_title("(b) 阶段 5 拓展 D-3：GPU & 纯 CPU 实时流式延迟实测\n0 秒通用版在纯 CPU 上比原版更快（49.3 vs 56.9 ms）")
+    ax.set_ylabel("400 ms 窗口单次推理耗时 (ms) ↓")
+    ax.set_title("(b) GPU 与纯 CPU 滑动窗口单次前向推理耗时对比")
     ax.legend(loc="upper left", fontsize=8.2)
 
-    fig.suptitle("图 6：机制 D 实战落地验证 — 抗长停顿截断攻击与纯 CPU / GPU 实时流式推理效率", fontsize=13, fontweight="bold")
+    fig.suptitle("图 6：机制 D 实验结果 — 长停顿语段保护与 CPU / GPU 流式单窗推理耗时", fontsize=13, fontweight="bold")
     out = OUT_DIR / "fig6_mech_d_pause_and_latency.png"
     fig.savefig(out)
     plt.close(fig)

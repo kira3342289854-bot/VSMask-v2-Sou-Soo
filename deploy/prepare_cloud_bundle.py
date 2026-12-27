@@ -1,24 +1,4 @@
-"""
-Prepare a minimal, 100% self-contained deployment archive for Huawei Cloud ECS.
-
-Packages ONLY inference-essential files (zero raw datasets, zero HuggingFace
-internet downloads needed in mainland China!):
-  - code/*.py (core protection & VSMask v2 modules)
-  - frontend/ (FastAPI backend + offline single-page UI)
-  - code/checkpoints/v2_step5_mech_d/universal_film_vsmask.pt (0-sec Universal D-2)
-  - code/checkpoints/v2_step4_sub8/V2_MechA_plus_C/*.pt       (8-spk Mech A+C)
-  - code/checkpoints/exp3_robust_eps010/orig_eps010/*.pt      (8-spk 2023 Orig baseline)
-  - code/checkpoints/exp3_robust_eps010/robust_eps010/*.pt    (8-spk Robust v1 ref)
-  - code/target_models/weights/ecapa_voxceleb/                (bundled offline ECAPA-TDNN)
-  - code/target_models/weights/openvoice_v2/                  (bundled offline OpenVoice V2)
-  - code/openvoice/                                           (bundled OpenVoice python pkg, zero GitHub clone!)
-  - outputs/figures/*.png + outputs/v2_listening_demo/ + summary JSONs
-  - deploy/ (setup script, requirements, Dockerfile)
-
-Usage:
-  python 02_VSMask/deploy/prepare_cloud_bundle.py
-  # Produces: 02_VSMask/deploy/vsmask_v2_cloud_bundle.tar.gz
-"""
+"""Package inference code, demo assets, and checkpoints for cloud server deployment."""
 
 from __future__ import annotations
 

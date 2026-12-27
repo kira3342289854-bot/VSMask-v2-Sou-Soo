@@ -1,14 +1,4 @@
-"""
-Exp 2 Step 2: Full 20-Speaker Quantitative Evaluation for:
-  - Table 1  : 5 Defense Methods x 4 Gender Splits (M2M, F2F, M2F, F2M)
-               + Non-synthetic Score / Acc / STOI / SQUIM-PESQ + Latency / RTF
-  - Ablation : Appendix B (ISO-226 Weighted vs Uniform Unweighted + 3-band energy stats)
-               + Component checks (Short 1.65s with/without Header; Tail-only Predictive)
-  - Table 3  : Adaptive Attacks (Denoiser + WaveGuard: Down-Up, Quantization, Mel-128, LPC-10)
-
-All protected audios are saved as real 24 kHz .wav files on disk before feeding to
-target synthesis models (true disk round-trip) and reused in Table 2 & Stage 3!
-"""
+"""20-speaker VSMask Table 1 evaluation, header ablation, and Table 3 WaveGuard tests."""
 
 from __future__ import annotations
 

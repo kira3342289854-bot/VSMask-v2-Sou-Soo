@@ -1,31 +1,4 @@
-"""
-VSMask v2 — Next-Generation Universal FiLM v2 (Mechanism D-v2).
-
-Addresses all four verified root causes of FiLM v1 underperformance while staying
-100% compliant with strict black-box evaluation (trained ONLY with 2019 AdaIN-VC
-on 16 disjoint local VCTK speakers; OpenVoice V2, NaturalSpeech 3, AutoVC, Opus,
-MetricGAN+, and all 8 test speakers + Chinese are 100% unseen!):
-
-  1. M1 — Batch-Independent GroupNorm Backbone (Chou et al. / AdaIN-VC / Perez AAAI'18):
-       Replaces all 7 BatchNorm2d layers in VSMaskPredictiveNet DownBlocks with GroupNorm(8),
-       eliminating single-speaker micro-batch train/eval running-stat drift.
-  2. M2 — Content-Disentangled Speaker Conditioning (VoiceBlock, NeurIPS 2022):
-       Causally extracts a pure 128-d speaker embedding from active (non-silence) prefix frames
-       using the frozen 2019 AdaIN-VC SpeakerEncoder (~0.4 ms) concatenated with active-frame
-       Mel (mean, std) statistics -> pause-immune & content-disentangled profile z_spk(t).
-  3. M3 — Gender-Routed 2-Expert Soft-MoE Base + Multi-Scale Decoder Conditional GroupNorm-FiLM
-       (NaVo, Interspeech 2026 + FiLM, AAAI 2018):
-       * Eliminates male-to-female vs female-to-male opposite-direction gradient cancellation via
-         an automatic soft gender router w_g(z_spk) blending two dedicated expert steady-state bases
-         plus a speaker-specific residual: u_base = w_g*u_M2F + (1-w_g)*u_F2M + 0.6*tanh(du).
-       * Injects residual FiLM modulation (1 + tanh(gamma))*GN(h) + 0.5*tanh(beta) across ALL 5
-         scales (512 bottleneck + 256/128/64/32 decoder UpBlocks), removing the old ±0.35 choke.
-  4. M4 — Gender-Balanced Gradient Accumulation (2M + 2F / step) + Cold-Start & Mid-Pause Joint Loss
-       across all 16 disjoint local VCTK speakers (7M + 9F).
-  5. Optional Fast-Adapt (~3s Test-Time Adaptation):
-       Freezes the entire 8.39M backbone and adapts ONLY 2,496 conditioning parameters
-       (delta_u_base + delta_film) from a single ~3s utterance in ~2.5-3.0s (15x faster than 45s).
-"""
+"""GroupNorm + gender-routed dual-branch multi-speaker FiLM v2 diagnostic model."""
 
 from __future__ import annotations
 

@@ -1,21 +1,4 @@
-"""
-Exp 2 Step 3: Full 3x3 Cross-Model Transfer Matrix (Paper Table 2) &
-3-Model In-Model Defense Comparison (Paper Figure 7).
-
-Models covered (100% Paper coverage):
-  1. AdaIN-VC (VCTK 48k -> 24k, 512-mel)
-  2. AutoVC + HiFi-GAN (VCTK 48k -> 22.05k 80-mel GRU embedder / 16k VC)
-  3. SV2TTS (LibriSpeech 16k + VCTK resampled 16k, 40-mel GE2E LSTM)
-
-Architecture note:
-  - Uses our exact same VSMask framework (Universal Header + PredictiveNet + ISO-226
-    weighting + differentiable waveform projection) to train source VSMask models
-    directly against:
-      (a) AdaIN-VC (already trained for all 20 VCTK speakers in Step 1)
-      (b) AutoVC   (trained on 6 VCTK speakers: 3M + 3F, 24kHz VSMask -> differentiable 22.05k GRU embedder)
-      (c) SV2TTS   (trained on 6 LibriSpeech speakers: 3M + 3F for Fig. 7 in-model,
-                    and 6 VCTK speakers: 3M + 3F for full 3x3 Table 2 transfer to AdaIN-VC & AutoVC!)
-"""
+"""3x3 cross-model transfer evaluation across AdaIN-VC, AutoVC, and SV2TTS (Table 2)."""
 
 from __future__ import annotations
 

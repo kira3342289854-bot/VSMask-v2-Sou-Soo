@@ -1,21 +1,4 @@
-"""
-Shared V2 Evaluation Harness for VSMask Next-Generation Experiments (Steps 1–5).
-
-Provides a strictly uniform, apples-to-apples benchmark across ALL 5 stages:
-  - 4 Voice Cloning Examiners spanning 2 eras (2019 vs 2024 AIGC):
-      1. AdaIN-VC (2019, 24 kHz 512-Mel 1D-Conv)
-      2. AutoVC + HiFi-GAN (2019, 22.05 kHz 80-Mel GRU)
-      3. OpenVoice V2 (2024, 22.05 kHz 1025-bin Linear STFT + GRU)
-      4. NaturalSpeech 3 FACodec (2024, 16 kHz Discrete Factorized RVQ Codec)
-  - Independent Third-Party ASV Verifier: SpeechBrain ECAPA-TDNN (threshold k = 0.25)
-  - Real Channels & Purifiers: Clean, Opus 16 kbps, Opus 12 kbps, MetricGAN+
-  - Audio Quality & Intelligibility Redlines:
-      STOI, SQUIM-PESQ, Whisper WER (vs raw transcript), Non-Syn ECAPA Sim,
-      Quiet-Frame vs Active-Frame Mel L1, Unit-Normalized Directional Cosine cos_dir
-  - Optional Mid-Stream 3s Random Crop evaluation (for Stage 5 D-1).
-
-Zero modification to any existing Phase 1–3 files.
-"""
+"""Unified black-box voice cloning, lossy codec, and speech quality evaluation harness."""
 
 from __future__ import annotations
 

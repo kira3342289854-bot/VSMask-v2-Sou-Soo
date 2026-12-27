@@ -1,17 +1,4 @@
-"""
-VSMask v2 — Mechanism D: Practical Deployment & Streaming Robustness Extensions.
-
-  - D-1: Causal Instantaneous Pause-Re-Onset Fallback (eliminates mid-stream long-pause blind spots
-         without requiring a pre-trained 1.65s leading header on every spoken turn).
-  - D-2: Universal Speaker-Independent Online-FiLM VSMask (inspired by VoiceBlock, NeurIPS 2022):
-         * Retains the EXACT 8.39M VSMaskPredictiveNet backbone
-         * Adds a lightweight (~0.66M param, <0.3 ms) causal online speaker-conditioning FiLM branch
-           that predicts BOTH a speaker-adaptive vocal-tract filter baseline u_base(x_past) AND
-           bottleneck FiLM modulation (gamma, beta) directly from the live speech stream
-         * ZERO per-speaker enrollment training (0.0s setup for unseen strangers & cross-lingual Chinese!)
-         * ZERO pre-trained per-speaker header (causal running prefix covers 0..1.65s cold-start!)
-         * Trained ONLY on 12 disjoint English VCTK speakers using 2019 AdaIN-VC + Mechanism A + Mechanism C!
-"""
+"""Static/dynamic filter decomposition and multi-speaker online causal FiLM network (Mech D)."""
 
 from __future__ import annotations
 
